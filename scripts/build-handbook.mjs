@@ -24,3 +24,6 @@ ${body}
 </html>
 `);
 console.log("built public/guides/handbook.html");
+
+/* בסיס הידע של הצ׳טבוט נבנה מאותו מקור, באותה ריצה — כדי שלא ייפרד מהדף */
+await import("./build-handbook-kb.mjs");

@@ -8,6 +8,7 @@
     "start": "next start"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "^1.14.0",
     "@calcom/embed-react": "^1.5.3",
     "@supabase/supabase-js": "^2.110.7",
     "@types/leaflet": "^1.9.22",

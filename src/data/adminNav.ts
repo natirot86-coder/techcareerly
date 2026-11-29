@@ -13,6 +13,8 @@ export const ADMIN_NAV = [
   { href: "/admin/analytics", icon: "📊", label: "אנליטיקות", owner: true },
   /* "מי צריך אותי היום" הוא שם של לשונית בתוך המסך — שם המסך עצמו (4.11) */
   { href: "/admin/coordinator", icon: "🧭", label: "מסך הרכזים" },
+  /* הצ׳טבוט של תיק החפיפה (30.11) — owner עד שהתיק יאושר; אז מסירים את owner ומדליקים HANDBOOK_BOT_LIVE */
+  { href: "/admin/handbook", icon: "💬", label: "שאלות על התהליך", owner: true },
   { href: "/admin/program", icon: "👥", label: "סגל ושיוך" },
   { href: "/admin/events", icon: "📅", label: "לוח האירועים" },
   { href: "/admin/institutions", icon: "🏛️", label: "מוסדות" },
