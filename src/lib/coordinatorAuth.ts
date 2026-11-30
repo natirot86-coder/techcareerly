@@ -36,6 +36,12 @@ export function isOwnerIdentity(): boolean {
   return getCoordinatorIdentity()?.role === "owner";
 }
 
+/** מנהלת או בעלים — מי שרואה את כולם (כמו canSeeEveryone בשרת) */
+export function isManagerIdentity(): boolean {
+  const r = getCoordinatorIdentity()?.role;
+  return r === "manager" || r === "owner";
+}
+
 export async function sendCoordinatorOtp(phone: string): Promise<string | null> {
   if (!supabase) return "Supabase לא מוגדר — חסרים משתני סביבה";
   await supabase.auth.signOut().catch(() => { /* ignore */ });

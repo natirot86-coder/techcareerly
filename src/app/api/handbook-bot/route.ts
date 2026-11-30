@@ -9,11 +9,11 @@
  *        יוצאת במייל: לנתי, ולמאיה רק כש-HANDBOOK_BOT_NOTIFY_LIVE=1.
  * GET  — השאלות שנשאלו (מנהלת/בעלים), לדף "מה הכי לא מובן".
  *
- * ⚠️ **עד אישור התיק — רק owner.** HANDBOOK_BOT_LIVE=1 פותח לכל הרכזים.
+ * ⚠️ **עד אישור התיק — מנהלת ובעלים בלבד** (מאיה בודקת אותו). HANDBOOK_BOT_LIVE=1 פותח לכל הרכזים.
  */
 import { NextRequest, NextResponse, after } from "next/server";
 import { createClient } from "@supabase/supabase-js";
-import { verifyCoordinator, isOwner, canSeeEveryone } from "@/lib/serverCoordinatorAuth";
+import { verifyCoordinator, canSeeEveryone } from "@/lib/serverCoordinatorAuth";
 import { sendMail } from "@/lib/mail";
 import { MODEL, HANDBOOK_URL, TITLE, askHandbook, type Turn } from "@/lib/handbookBot";
 
@@ -29,7 +29,7 @@ function db() {
 export async function POST(req: NextRequest) {
   const auth = await verifyCoordinator(req);
   if (!auth.ok) return NextResponse.json({ error: auth.error }, { status: auth.status });
-  if (process.env.HANDBOOK_BOT_LIVE !== "1" && !isOwner(auth.role)) {
+  if (process.env.HANDBOOK_BOT_LIVE !== "1" && !canSeeEveryone(auth.role)) {
     return NextResponse.json({ error: "הבוט עוד לא פתוח — הוא ייפתח אחרי שתיק החפיפה יאושר" }, { status: 403 });
   }
   const key = process.env.ANTHROPIC_API_KEY;

@@ -13,7 +13,7 @@ import Link from "next/link";
 import { useState, useEffect } from "react";
 import { usePathname } from "next/navigation";
 import { ADMIN_NAV as NAV } from "@/data/adminNav";
-import { coordinatorSignOut, getLoginLabel, isOwnerIdentity } from "@/lib/coordinatorAuth";
+import { coordinatorSignOut, getLoginLabel, isOwnerIdentity, isManagerIdentity } from "@/lib/coordinatorAuth";
 
 const NAVY = "#023e8a";
 const HEEBO = { fontFamily: "'Heebo', sans-serif", fontWeight: 900 };
@@ -28,12 +28,14 @@ function useLoginLabel() {
   const [label, setLabel] = useState<string | null>(null);
   /* ברירת מחדל: מסתירים. עדיף לגלות פריט אחרי טעינה מאשר להבהב כפתור אסור */
   const [owner, setOwner] = useState(false);
-  useEffect(() => { setLabel(getLoginLabel()); setOwner(isOwnerIdentity()); }, []);
-  return { label, owner };
+  const [manager, setManager] = useState(false);
+  useEffect(() => { setLabel(getLoginLabel()); setOwner(isOwnerIdentity()); setManager(isManagerIdentity()); }, []);
+  return { label, owner, manager };
 }
 
-/** פריטים שמיועדים לניהול המוצר בלבד מוסתרים מרכזות (8.10) */
-const navFor = (owner: boolean) => NAV.filter(i => !("owner" in i && i.owner) || owner);
+/** פריטים שמיועדים לניהול המוצר בלבד מוסתרים מרכזות (8.10); `manager` — גם למנהלת (30.11) */
+const navFor = (owner: boolean, manager = false) => NAV.filter(i =>
+  ("owner" in i && i.owner) ? owner : ("manager" in i && i.manager) ? manager : true);
 
 /*
  * ניווט מלא (לא router.push) בכוונה: AdminGate יושב ב-layout מעל כל מסכי
@@ -49,7 +51,7 @@ async function handleSignOut() {
 /** הגרסה לדסקטופ — עמודה קבועה בצד ימין (RTL), תמיד גלויה */
 export function AdminSidebar() {
   const isActive = useActive();
-  const { label: loginLabel, owner } = useLoginLabel();
+  const { label: loginLabel, owner, manager } = useLoginLabel();
   return (
     <aside
       dir="rtl"
@@ -80,7 +82,7 @@ export function AdminSidebar() {
       </div>
 
       <nav className="flex-1 flex flex-col gap-0.5 px-3 py-4">
-        {navFor(owner).map((item) => {
+        {navFor(owner, manager).map((item) => {
           const active = isActive(item.href);
           return (
             <Link
@@ -115,9 +117,9 @@ export function AdminSidebar() {
 /** הגרסה למובייל — פס עליון עם טאבים גוללים, כדי לא לגנוב עוד מסך גובה */
 export function AdminTopBar() {
   const isActive = useActive();
-  const { label: loginLabel, owner } = useLoginLabel();
+  const { label: loginLabel, owner, manager } = useLoginLabel();
   /* שם המסך הנוכחי בראש — בטלפון אין סיידבר שמראה איפה נמצאים (4.11) */
-  const current = navFor(owner).find(i => isActive(i.href));
+  const current = navFor(owner, manager).find(i => isActive(i.href));
   return (
     <div dir="rtl" className="md:hidden sticky top-0 z-40" style={{ background: "#fff", borderBottom: "1px solid rgba(0,0,0,0.08)" }}>
       <div className="px-4 pt-3 pb-1 flex items-center justify-between gap-3">
@@ -138,7 +140,7 @@ export function AdminTopBar() {
         <Link href="/map" className="text-[11px] font-bold shrink-0" style={{ color: "rgba(0,0,0,0.4)" }}>מפת האפליקציה ←</Link>
       </div>
       <nav className="flex gap-1.5 px-3 pb-2.5 overflow-x-auto">
-        {navFor(owner).map((item) => {
+        {navFor(owner, manager).map((item) => {
           const active = isActive(item.href);
           return (
             <Link
