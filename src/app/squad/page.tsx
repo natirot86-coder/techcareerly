@@ -18,6 +18,8 @@ import BottomNav from "@/components/ui/BottomNav";
 import EventsList, { useEvents } from "@/components/ui/EventsList";
 import { CHANNELS } from "@/data/community";
 import { myCoordinator } from "@/lib/candidate";
+import RecordedTalks from "@/components/RecordedTalks";
+import { RECORDINGS } from "@/data/recordings";
 
 const NAVY = "#023e8a";
 const ORANGE = "#fb8500";
@@ -113,6 +115,9 @@ export default function SquadPage() {
             </div>
           </section>
         )}
+
+        {/* ── הרצאות מוקלטות — כל הוובינרים במקום אחד. בדף כל תחום מופיעות רק שלו ── */}
+        <RecordedTalks items={RECORDINGS} from="squad" title="וובינרים מוקלטים" />
 
         {/* ── בוגר ────────────────────────────────────────────────── */}
         <section>

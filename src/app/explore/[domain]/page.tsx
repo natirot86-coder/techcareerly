@@ -3,6 +3,8 @@ import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import BottomNav from "@/components/ui/BottomNav";
+import RecordedTalks from "@/components/RecordedTalks";
+import { recordingsFor } from "@/data/recordings";
 
 const HEEBO = { fontFamily: "'Heebo', sans-serif", fontWeight: 900 };
 
@@ -2380,6 +2382,9 @@ export default function DomainPage() {
       {/* Content */}
       <div className="flex-1 max-w-[720px] mx-auto w-full px-[22px] md:px-6 pt-6 pb-28">
         <ContentComponent />
+        {/* העשרה, לא טעימה — הצפייה לא נספרת בשתי הטעימות שפותחות את פגישה 2 */}
+        <RecordedTalks items={recordingsFor(domain as string)} from="domain" color={meta.color}
+          intro="וובינרים שהתקיימו בתוכנית על התחום הזה, מוקלטים במלואם. הם ארוכים — אפשר לצפות רק בחלק. הטעימה עצמה היא הכפתור למטה." />
       </div>
 
       {/* Sticky CTA */}

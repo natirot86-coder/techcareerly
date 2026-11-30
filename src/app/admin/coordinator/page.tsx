@@ -18,6 +18,7 @@ import ParticipantEdit from "./ParticipantEdit";
 import { coordinatorAuthHeaders } from "@/lib/coordinatorAuth";
 import { isPreProgram } from "@/data/meetings";
 import { parseWebinarColumn } from "@/lib/webinars";
+import { recordingById } from "@/data/recordings";
 import { meetingKind } from "@/lib/personIdentity";
 import { JOURNEY } from "@/data/journey";
 
@@ -261,6 +262,8 @@ function describe(e: Ev): string {
     case "intro_done":             return "סיים/ה את המבוא לעולם ההייטק 🌍";
     case "waiting_prep_open":      return "קרא/ה את ההכנה לפגישה";
     case "waiting_booked_self_declared": return "סימן/ה 'כבר קבעתי'";
+    case "recording_open":         return `פתח/ה הקלטה: ${recordingById(s(p.id))?.title ?? s(p.id)} 🎥`;
+    case "recording_slides":       return `פתח/ה מצגת: ${recordingById(s(p.id))?.title ?? s(p.id)}`;
     default: {
       const extra = Object.values(p).map(s).filter(Boolean).join(" · ");
       return extra ? `${e.name} · ${extra}` : e.name;
@@ -1197,6 +1200,14 @@ function JourneyMap({ p: person, onBack, onSaved, webinars }: { p: Person; onBac
               icon: "🎥", title: "השתתף/ה בוובינר",
               body: web.map(w => `${w.topic}${w.day ? ` (${w.day})` : ""}`).join(" · ")
                 + (web.some(w => w.domain) ? " — נקודת פתיחה טובה: מה תפס אותו/ה שם?" : ""),
+            });
+
+            // 0ב — הקלטות שפתח/ה באפליקציה (30.11). פתיחת נגן אינה צפייה — לכן "פתח/ה" ולא "צפה/תה"
+            const recs = [...new Set(evs.filter(e => e.name === "recording_open").map(e => S((e.props as Record<string, unknown>)?.id)))]
+              .map(id => recordingById(id)?.title).filter(Boolean);
+            if (recs.length) cards.push({
+              icon: "🎬", title: "פתח/ה הקלטה של וובינר",
+              body: recs.join(" · ") + " — לא ידוע כמה צפה/תה. אפשר לשאול מה תפס.",
             });
 
             // 1 — במה מתעניין/ת: פתרונות ומלגות שנפתחו, מהחדש לישן, בלי כפולים

@@ -37,6 +37,8 @@ import { logEvent, cachedCohort, myCoordinator } from "@/lib/candidate";
 import { type CohortId } from "@/data/journey";
 import { WhyDegreeCard, WhyDegreeDone, WHY_DEGREE_TOTAL } from "./WhyDegree";
 import BottomNav from "@/components/ui/BottomNav";
+import RecordedTalks from "@/components/RecordedTalks";
+import { recordingsFor } from "@/data/recordings";
 
 const NAVY = "#023e8a";
 const ORANGE = "#fb8500";
@@ -223,6 +225,11 @@ export default function WaitingPage() {
           <>
             <Back onClick={() => setScreen("home")} />
             <Prep who={who} booked={booked} onHome={() => setScreen("home")} />
+            {/* רשות בלבד — הפגישה לא דורשת הכנה. הוובינר מתאר את התוכנית לקהל הרחב, לא לבוגרים */}
+            {cohort !== "alumni" && (
+              <RecordedTalks items={recordingsFor(null)} from="waiting" track={!previewing} title="רק אם בא לך לשמוע עוד"
+                intro="לא חובה ולא הכנה לפגישה. זו הקלטה מלאה של וובינר החשיפה לתוכנית — ארוכה, ואפשר לצפות רק בחלק." />
+            )}
           </>
         )}
       </div>
