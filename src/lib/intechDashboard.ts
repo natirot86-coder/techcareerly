@@ -28,6 +28,7 @@ import { normPhone } from "@/lib/monday";
 import { clusterPeople } from "@/lib/personIdentity";
 import { matchCoordinator, type CoordinatorRow } from "@/lib/coordinatorLookup";
 import { BEFORE_FIRST_CALL, COL_FIRST_CALL, COL_STATUS, COL_COORD, ilDate } from "@/lib/intechHistory";
+import { fetchAll } from "@/lib/fetchAll";
 
 const INTECH_BOARD = process.env.MONDAY_INTECH_BOARD ?? "18433888639";
 const COL_PHONE = "text_mm7tmnqc";
@@ -134,8 +135,8 @@ async function boardItems(): Promise<BoardItem[] | null> {
  * "דיווח בלבד" לעולם לא כאן (נתי: רק בדוח למאיה, לא באפליקציה).
  */
 async function starts(db: SupabaseClient, now: Date, items: BoardItem[], coords: Coord[]): Promise<{ events: Event[]; undated: number }> {
-  const { data } = await db.from("cal_bookings")
-    .select("trigger, title, start_time, coordinator_id, attendee_phone, attendee_email");
+  const { data } = await fetchAll(() => db.from("cal_bookings")
+    .select("trigger, title, start_time, coordinator_id, attendee_phone, attendee_email").order("id"));
   const valid = (data ?? []).filter(b =>
     b.trigger !== "BOOKING_CANCELLED" && b.start_time &&
     !(b.title ?? "").includes("ראיון קורס") &&
@@ -146,8 +147,8 @@ async function starts(db: SupabaseClient, now: Date, items: BoardItem[], coords:
   const started = items.filter(it => STARTED_STATUSES.includes(v(it, COL_STATUS)));
   /* ⚠️ רק שינוי של אדם. "בתהליך פעיל" נכתב אוטומטית ברגע הקביעה ב-Cal (מחשבון
      האפליקציה) — ספירה שלו הייתה מקדימה את ההתחלה מהפגישה לקביעה */
-  const { data: log } = await db.from("intech_status_log").select("item_id, changed_at")
-    .eq("column_id", COL_STATUS).in("to_value", STARTED_STATUSES).neq("user_id", APP_MONDAY_USER).order("changed_at");
+  const { data: log } = await fetchAll(() => db.from("intech_status_log").select("item_id, changed_at")
+    .eq("column_id", COL_STATUS).in("to_value", STARTED_STATUSES).neq("user_id", APP_MONDAY_USER).order("changed_at").order("item_id"));
   const firstLog = new Map<string, string>();
   for (const r of log ?? []) if (!firstLog.has(String(r.item_id))) firstLog.set(String(r.item_id), r.changed_at as string);
 
@@ -180,8 +181,8 @@ async function enrollments(db: SupabaseClient, items: BoardItem[], coords: Coord
   };
 
   /* מהלוח: הפעם הראשונה שהסטטוס הפך ל"נרשמ/ה ללימודים" */
-  const { data: log } = await db.from("intech_status_log").select("item_id, changed_at")
-    .eq("column_id", COL_STATUS).eq("to_value", ENROLLED).order("changed_at");
+  const { data: log } = await fetchAll(() => db.from("intech_status_log").select("item_id, changed_at")
+    .eq("column_id", COL_STATUS).eq("to_value", ENROLLED).order("changed_at").order("item_id"));
   const firstLog = new Map<string, string>();
   for (const r of log ?? []) if (!firstLog.has(String(r.item_id))) firstLog.set(String(r.item_id), r.changed_at);
   let undated = 0;

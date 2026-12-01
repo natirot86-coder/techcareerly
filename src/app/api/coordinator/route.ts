@@ -18,6 +18,7 @@ import { verifyCoordinator, canSeeEveryone } from "@/lib/serverCoordinatorAuth";
 import { mondayBoard, mondaySetCoordinator, type BoardRow } from "@/lib/monday";
 import { clusterPeople, meetingKind, phoneKey } from "@/lib/personIdentity";
 import { findDuplicates, type DupGroup } from "@/lib/duplicates";
+import { fetchAll } from "@/lib/fetchAll";
 
 export const dynamic = "force-dynamic";
 
@@ -39,16 +40,20 @@ export async function GET(req: NextRequest) {
 
   const db = createClient(url, secret, { auth: { persistSession: false } });
 
+  /*
+    ⚠️ fetchAll ולא קריאה ישירה (1.12): Supabase מחזיר עד 1,000 שורות לבקשה
+    ומתעלם מ-.limit() גבוה יותר בשקט. עד היום האירועים נחתכו ב-9.11, ומי שלא
+    נכנס מאז הופיע עם מפת מסע ריקה — גם בשלב 5. וטבלת המשתתפים כבר מעל 1,000.
+  */
   const [candidates, events, tasks, scct, ranks] = await Promise.all([
-    db.from("candidates")
+    fetchAll(() => db.from("candidates")
       .select("id, first_name, last_name, gender, age, status, region, current_stage, last_active_at, created_at, chosen_domain, coordinator_id, cohort, phone, phone_verified, onboarding_completed_at, is_test, tag")
-      .order("last_active_at", { ascending: false }),
-    db.from("funnel_events")
+      .order("last_active_at", { ascending: false, nullsFirst: false }).order("id")),
+    fetchAll(() => db.from("funnel_events")
       .select("candidate_id, name, props, created_at")
-      .order("created_at", { ascending: false })
-      .limit(2000),
-    db.from("plan_tasks")
-      .select("candidate_id, title, due_date, status, open_count"),
+      .order("created_at", { ascending: false }).order("id")),
+    fetchAll(() => db.from("plan_tasks")
+      .select("candidate_id, title, due_date, status, open_count").order("candidate_id")),
     db.from("scct_scores")
       .select("candidate_id, domain_id, interest, self_efficacy"),
     // לאן הוא הלך: הדירוג מהחשיפה. מוצג לצד התחום שנבחר בסוף
@@ -670,9 +675,9 @@ export type PersonContext = {
 
 async function withPersonContext(db: SupabaseClient, mine: Booking[]) {
   if (!mine.length) return mine;
-  const { data, error } = await db.from("cal_bookings")
+  const { data, error } = await fetchAll(() => db.from("cal_bookings")
     .select("id, title, start_time, attendee_name, attendee_phone, attendee_email, trigger, outcome, uid:raw->>uid, puid:raw->payload->>uid, movedFrom:raw->payload->>rescheduleUid")
-    .neq("trigger", "BOOKING_CANCELLED");
+    .neq("trigger", "BOOKING_CANCELLED").order("id"));
   if (error) throw new Error(error.message);
   const raw = (data ?? []) as AllBooking[];
   const moved = new Set(raw.map(b => b.movedFrom).filter(Boolean));

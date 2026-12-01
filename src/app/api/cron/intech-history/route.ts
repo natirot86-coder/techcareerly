@@ -43,6 +43,7 @@ async function setupRunItems(): Promise<Set<string>> {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL, key = process.env.SUPABASE_SECRET_KEY;
   if (!url || !key) return new Set();
   const { createClient } = await import("@supabase/supabase-js");
+  /* row-cap-ok: חלון זמן סגור של הרצת ההקמה (4.10) — לא גדל */
   const { data } = await createClient(url, key, { auth: { persistSession: false } })
     .from("intech_status_log").select("item_id")
     .eq("user_id", APP_USER).eq("column_id", COL_STATUS).eq("from_value", BEFORE_FIRST_CALL)

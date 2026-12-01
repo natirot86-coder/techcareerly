@@ -8,6 +8,7 @@
  */
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { mondayEnsureParticipant } from "@/lib/monday";
+import { fetchAll } from "@/lib/fetchAll";
 
 type Cand = {
   id: string; first_name: string | null; last_name: string | null; phone: string | null;
@@ -43,8 +44,8 @@ export async function ensureBoardRowFor(db: SupabaseClient, candidateId: string)
 
 /** בדיקת הבוקר — `dry` מחזיר מי *היה* נוצר; `limit` לכתיבה הדרגתית */
 export async function ensureAllVerifiedOnBoard(db: SupabaseClient, opts: { dry: boolean; limit?: number }) {
-  const { data } = await db.from("candidates").select(COLS)
-    .eq("phone_verified", true).eq("is_test", false).not("phone", "is", null);
+  const { data } = await fetchAll(() => db.from("candidates").select(COLS)
+    .eq("phone_verified", true).eq("is_test", false).not("phone", "is", null).order("id"));
   const names = await coordinatorNames(db);
   const out = { checked: 0, created: [] as string[], wouldCreate: [] as string[], failed: [] as string[] };
   for (const c of (data ?? []) as Cand[]) {

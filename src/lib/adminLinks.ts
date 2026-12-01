@@ -14,6 +14,7 @@
  */
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { normPhone } from "@/lib/monday";
+import { fetchAll } from "@/lib/fetchAll";
 
 export const COL_ADMIN_LINK = "link_mm9cwbwk";
 const COL_PHONE = "text_mm7tmnqc";
@@ -56,10 +57,13 @@ async function boardItems(): Promise<Item[] | null> {
 export const adminUrlFor = (candidateId: string) => `${APP}/admin/coordinator?p=${candidateId}`;
 
 export async function syncAdminLinks(db: SupabaseClient, opts: { dry: boolean; limit?: number; candidateId?: string }) {
-  let q = db.from("candidates").select("id, first_name, phone")
-    .eq("phone_verified", true).eq("is_test", false).not("phone", "is", null);
-  if (opts.candidateId) q = q.eq("id", opts.candidateId);
-  const { data: cands } = await q;
+  const make = () => {
+    // row-cap-ok: נקרא דרך fetchAll(make) מיד למטה
+    const q = db.from("candidates").select("id, first_name, phone")
+      .eq("phone_verified", true).eq("is_test", false).not("phone", "is", null).order("id");
+    return opts.candidateId ? q.eq("id", opts.candidateId) : q;
+  };
+  const { data: cands } = await fetchAll(make);
   const items = await boardItems();
   if (!items) return { skipped: "monday unavailable" };
 

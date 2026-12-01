@@ -27,6 +27,7 @@ import { scanBounces } from "@/lib/bounces";
 import { runDuplicateMarks } from "@/app/api/cron/duplicates/route";
 import { syncAdminLinks } from "@/lib/adminLinks";
 import { syncEnrollments } from "@/app/api/candidate/enrollment-uploaded/route";
+import { fetchAll } from "@/lib/fetchAll";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 60;
@@ -162,9 +163,9 @@ async function mirrorAppToBoard(dry: boolean) {
   const secret = process.env.SUPABASE_SECRET_KEY;
   if (!url || !secret) return { skipped: "no db" };
   const db = createClient(url, secret, { auth: { persistSession: false } });
-  const { data: cands } = await db.from("candidates")
+  const { data: cands } = await fetchAll(() => db.from("candidates")
     .select("first_name, last_name, gender, city, phone")
-    .eq("phone_verified", true).not("phone", "is", null);
+    .eq("phone_verified", true).not("phone", "is", null).order("id"));
   const board = await mondayBoardAll();
   if (!board) return { skipped: "monday unavailable" };
   const byPhone = new Map(board.filter(r => r.phone).map(r => [r.phone, r]));

@@ -21,6 +21,7 @@ import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { verifyCoordinator, isOwner } from "@/lib/serverCoordinatorAuth";
 import { mondayBoard } from "@/lib/monday";
 import { clusterPeople, meetingKind } from "@/lib/personIdentity";
+import { fetchAll } from "@/lib/fetchAll";
 
 const ALUMNI_TRACK = "בוגרים — תואר בלבד";
 
@@ -36,12 +37,12 @@ const ALUMNI_TRACK = "בוגרים — תואר בלבד";
 async function programFunnel(db: SupabaseClient, cohort: string) {
   const board = ((await mondayBoard(null)) ?? [])
     .filter(r => (r.track === ALUMNI_TRACK ? "alumni" : "main") === cohort);
-  const { data: cands } = await db.from("candidates")
-    .select("phone, cohort, phone_verified, is_test").eq("phone_verified", true);
+  const { data: cands } = await fetchAll(() => db.from("candidates")
+    .select("phone, cohort, phone_verified, is_test").eq("phone_verified", true).order("id"));
   const registered = (cands ?? []).filter(c => !c.is_test && String(c.cohort ?? "main") === cohort);
-  const { data: raw } = await db.from("cal_bookings")
+  const { data: raw } = await fetchAll(() => db.from("cal_bookings")
     .select("title, attendee_phone, attendee_email, trigger, uid:raw->>uid, puid:raw->payload->>uid, movedFrom:raw->payload->>rescheduleUid")
-    .neq("trigger", "BOOKING_CANCELLED");
+    .neq("trigger", "BOOKING_CANCELLED").order("id"));
   type B = { title: string | null; attendee_phone: string | null; attendee_email: string | null; uid?: string | null; puid?: string | null; movedFrom?: string | null };
   const rows = (raw ?? []) as B[];
   const moved = new Set(rows.map(b => b.movedFrom).filter(Boolean));
@@ -101,11 +102,11 @@ export async function GET(req: NextRequest) {
   if (!url || !secret) return NextResponse.json({ error: "SUPABASE_SECRET_KEY not configured" }, { status: 503 });
 
   const db = createClient(url, secret, { auth: { persistSession: false } });
-  const { data, error } = await db
+  /* fetchAll (1.12): .limit(20000) החזיר 1,000 — האנליטיקות ראו רק את שלושת השבועות האחרונים */
+  const { data, error } = await fetchAll(() => db
     .from("funnel_events")
     .select("name, props, candidate_id")
-    .order("created_at", { ascending: false })
-    .limit(20000);
+    .order("created_at", { ascending: false }).order("id"));
 
   if (error) return NextResponse.json({ error: error.message }, { status: 500 });
   const all = (data ?? []) as Ev[];
@@ -120,7 +121,7 @@ export async function GET(req: NextRequest) {
    * ממשיך להיות בדיוק מה שהוא היה, והפיילוט נוסף ולא מערבב.
    */
   const wanted = (req.nextUrl.searchParams.get("cohort") ?? "main").toLowerCase();
-  const { data: people } = await db.from("candidates").select("id, cohort, is_test");
+  const { data: people } = await fetchAll(() => db.from("candidates").select("id, cohort, is_test").order("id"));
   const cohortOf = new Map<string, string>((people ?? []).map(p => [String(p.id), String(p.cohort ?? "main")]));
   /* אירועים של משתמשי בדיקה (צוות, QA) לא נספרים — אחרת כל בדיקה מזיזה את המשפך (31.10) */
   const testIds = new Set((people ?? []).filter(p => p.is_test).map(p => String(p.id)));
