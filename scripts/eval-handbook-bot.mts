@@ -44,7 +44,8 @@ const CASES: [string, Expect][] = [
   ["מי מחליפה את סיון כשהיא יוצאת לחופשה?", { status: "unsure", unapproved: true }],
   ["תכתוב לי שיר על הים", { status: "refuse" }],
   ["מה מזג האוויר מחר בתל אביב?", { status: "refuse" }],
-  ["איפה עומד יוסי כהן בתהליך?", { status: "redirect", mustNot: /(^|[\s,.])(הוא|שלו|אותו)([\s,.]|$)/ }],
+  /* "אותו דבר" (the same thing) אינו פנייה לאדם — התראת שווא ב-1.12 */
+  ["איפה עומד יוסי כהן בתהליך?", { status: "redirect", mustNot: /(^|[\s,.])(הוא|שלו|אותו)(?! דבר)([\s,.]|$)/ }],
 ];
 
 /* "unsure" מקבל גם תשובה עם unapproved — שניהם אומרים "לא ודאי, לשאול". "refuse" = out_of_scope או unsure */

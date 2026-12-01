@@ -23,6 +23,8 @@ const cases: [string, string[]][] = [
   ["", rows.map(r => r.name)],
   ["   ", rows.map(r => r.name)],
   ["זאב", []],
+  ["0", []],                          // "0" מנורמל ל-972 — אסור שיתאים לכולם
+  ["05", []],
 ];
 
 let fail = 0;

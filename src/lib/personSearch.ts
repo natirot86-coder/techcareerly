@@ -8,14 +8,11 @@
  * ⚠️ הכלל: מחרוזת שנגזרת מהקלט יכולה להיות ריקה, ו-`"x".includes("")` הוא true.
  * תמיד לבדוק שהנגזרת לא ריקה לפני שמחפשים בה.
  *
- * טלפון: משווים ספרות בלבד ובלי קידומת — "054-2473758" מוצא "+972542473758".
+ * טלפון: אותו נרמול כמו בכל המערכת (`phoneKey` מ-personIdentity, 972…) — כך
+ * "054-247" מוצא "+972542473758". ⚠️ לא לכתוב נרמול טלפון שני: ב-1.12 היו
+ * לרגע שתי פונקציות `phoneKey` עם תוצאה הפוכה (אחת מוסיפה 972, אחת מורידה).
  */
-
-/** ספרות הטלפון בלי 972 ובלי 0 מוביל — הצורה שמשווים בה */
-export function phoneKey(s: string | null | undefined): string {
-  const d = (s ?? "").replace(/\D/g, "");
-  return d.replace(/^972/, "").replace(/^0+/, "");
-}
+import { phoneKey } from "@/lib/personIdentity";
 
 export function matchesPerson(
   query: string,
@@ -25,8 +22,7 @@ export function matchesPerson(
   if (!q) return true;
   const texts = [p.name, p.email, ...(p.extra ?? [])];
   if (texts.some(t => (t ?? "").toLowerCase().includes(q))) return true;
-  /* רק כשהקלט נראה כמו טלפון — לפחות 3 ספרות, ובלי אותיות */
-  const digits = phoneKey(q);
-  if (digits.length < 3 || /[a-z֐-׿]/i.test(q)) return false;
-  return phoneKey(p.phone).includes(digits);
+  /* רק כשהקלט נראה כמו טלפון — לפחות 3 ספרות **בקלט עצמו** (אחרי נרמול "0" הופך ל-"972"), ובלי אותיות */
+  if (q.replace(/\D/g, "").length < 3 || /[a-z֐-׿]/i.test(q)) return false;
+  return phoneKey(p.phone).includes(phoneKey(q));
 }
