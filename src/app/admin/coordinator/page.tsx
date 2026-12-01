@@ -19,6 +19,7 @@ import { coordinatorAuthHeaders } from "@/lib/coordinatorAuth";
 import { isPreProgram } from "@/data/meetings";
 import { parseWebinarColumn } from "@/lib/webinars";
 import { recordingById } from "@/data/recordings";
+import { matchesPerson } from "@/lib/personSearch";
 import { meetingKind } from "@/lib/personIdentity";
 import { JOURNEY } from "@/data/journey";
 
@@ -2592,9 +2593,8 @@ export default function CoordinatorPage() {
           const order = ["נרשמ/ה ללימודים", "סיימ/ה תהליך", "בתהליך פעיל", "נשלח קישור", "לפני שיחה ראשונה", "לא מעוניין/ת"];
           const rank = (st: string) => { const i = order.indexOf(st); return i < 0 ? order.length : i; };
           const q = search.trim().toLowerCase();
-          const filtered = !q ? rows : rows.filter(r =>
-            r.name.toLowerCase().includes(q) || (r.phone ?? "").includes(q.replace(/\D/g, "")) ||
-            (r.email ?? "").toLowerCase().includes(q));
+          /* matchesPerson ולא includes ידני — הגרסה הקודמת החזירה את כל הרשימה לכל חיפוש שם (1.12) */
+          const filtered = !q ? rows : rows.filter(r => matchesPerson(q, { name: r.name, phone: r.phone, email: r.email }));
           const sorted = [...filtered].sort((a, b) =>
             /* ליד חם בראש "לפני שיחה ראשונה" (2.11) */
             (bigFilter === "before" ? Number(!!parseWebinarColumn(b.webinars).length) - Number(!!parseWebinarColumn(a.webinars).length) : 0) ||

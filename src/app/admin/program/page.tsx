@@ -17,6 +17,7 @@ import Link from "next/link";
 import { COORDINATOR_ROSTER, type CoordinatorProfile } from "@/data/coordinators";
 import { coordinatorAuthHeaders } from "@/lib/coordinatorAuth";
 import { DOMAIN_LABEL, type Domain } from "@/data/institutions";
+import { matchesPerson } from "@/lib/personSearch";
 
 const NAVY = "#023e8a";
 
@@ -413,14 +414,9 @@ export default function ProgramAdmin() {
             </div>
           ) : (() => {
             const q = search.trim().toLowerCase();
+            /* טלפון דרך matchesPerson — "054…" מוצא "+972…" (1.12) */
             const filtered = !q ? people : people.filter(p =>
-              p.name.toLowerCase().includes(q) ||
-              p.id.toLowerCase().includes(q) ||
-              (p.phone ?? "").toLowerCase().includes(q) ||
-              (p.region ?? "").toLowerCase().includes(q) ||
-              (p.domain ?? "").toLowerCase().includes(q) ||
-              (p.tag ?? "").toLowerCase().includes(q)
-            );
+              matchesPerson(q, { name: p.name, phone: p.phone, extra: [p.id, p.region, p.domain, p.tag] }));
             return (
             <div className="rounded-2xl overflow-hidden" style={{ border: "1px solid rgba(0,0,0,0.1)" }}>
               {q && (
