@@ -15,7 +15,7 @@ import { NextRequest, NextResponse, after } from "next/server";
 import { createClient } from "@supabase/supabase-js";
 import { verifyCoordinator, canSeeEveryone } from "@/lib/serverCoordinatorAuth";
 import { sendMail } from "@/lib/mail";
-import { MODEL, HANDBOOK_URL, TITLE, askHandbook, type Turn } from "@/lib/handbookBot";
+import { MODEL, HANDBOOK_URL, TITLE, askHandbook, type Turn, type HandbookUpdate } from "@/lib/handbookBot";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 60;
@@ -39,17 +39,23 @@ export async function POST(req: NextRequest) {
   const question = String(body?.question ?? "").trim().slice(0, 1000);
   if (!question) return NextResponse.json({ error: "חסרה שאלה" }, { status: 400 });
   const history = Array.isArray(body?.history) ? body!.history : [];
-  const { result: out, status, raw } = await askHandbook(question, history, key);
-  const result = out ?? { answer: "משהו השתבש בתשובה. אפשר לנסות שוב, ואם זה חוזר — לכתוב לנתי.", status: "error", unapproved: false, ask_who: "nati", sources: [] as string[], topic: "אחר" };
+  const client = db();
+  /* העדכונים הפעילים (2.12) — נקראים בכל שאלה, כך שעדכון של מאיה זמין מיד, בלי deploy */
+  const { data: upd } = client
+    ? await client.from("handbook_updates").select("id, title, body, section, author_name, created_at")
+        .is("deleted_at", null).is("merged_at", null).order("created_at", { ascending: false }).limit(200)
+    : { data: [] };
+  const updates = (upd ?? []) as HandbookUpdate[];
+  const { result: out, status, raw } = await askHandbook(question, history, key, updates);
+  const result = out ?? { answer: "משהו השתבש בתשובה. אפשר לנסות שוב, ואם זה חוזר — לכתוב לנתי.", status: "error", unapproved: false, ask_who: "nati", sources: [] as string[], updates_used: [] as number[], topic: "אחר" };
   if (!out) console.error("[handbook-bot]", status, JSON.stringify(raw).slice(0, 300));
 
-  const client = db();
   let rowId: number | null = null;
   if (client) {
     const { data } = await client.from("handbook_questions").insert({
       coordinator_id: auth.coordinatorId, coordinator_name: auth.name, question,
       answer: result.answer, status: result.status, unapproved: result.unapproved,
-      ask_who: result.ask_who, topic: result.topic, sources: result.sources, model: MODEL,
+      ask_who: result.ask_who, topic: result.topic, sources: result.sources, updates_used: result.updates_used, model: MODEL,
     }).select("id").single();
     rowId = data?.id ?? null;
   }
@@ -77,6 +83,8 @@ export async function POST(req: NextRequest) {
   return NextResponse.json({
     ...result,
     sources: result.sources.map(id => ({ id, title: TITLE[id] ?? id, url: `${HANDBOOK_URL}#${id}` })),
+    updates: result.updates_used.map(id => updates.find(u => u.id === id)).filter(Boolean)
+      .map(u => ({ id: u!.id, title: u!.title, author: u!.author_name, date: u!.created_at })),
     live: process.env.HANDBOOK_BOT_LIVE === "1",
   });
 }
@@ -88,7 +96,7 @@ export async function GET(req: NextRequest) {
   const client = db();
   if (!client) return NextResponse.json({ error: "no db" }, { status: 503 });
   const { data } = await client.from("handbook_questions")
-    .select("id, asked_at, coordinator_name, question, answer, status, unapproved, ask_who, topic, sources")
+    .select("id, asked_at, coordinator_name, question, answer, status, unapproved, ask_who, topic, sources, answered_update_id")
     .order("asked_at", { ascending: false }).limit(300);
   return NextResponse.json({ questions: data ?? [], live: process.env.HANDBOOK_BOT_LIVE === "1" });
 }

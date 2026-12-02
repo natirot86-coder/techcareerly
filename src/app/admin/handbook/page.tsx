@@ -4,10 +4,13 @@
  *
  * עונה רק מתוך התיק, ומפנה לפרק. אין ודאות ⇒ אומר ומפנה למאיה או לנתי.
  * לשונית שנייה (מנהלת/בעלים): השאלות שנשאלו, לפי נושא — "מה הכי לא מובן".
- * עד אישור התיק הבוט פתוח רק ל-owner (ראה /api/handbook-bot).
+ * עד אישור התיק הבוט פתוח למנהלת ולבעלים (ראה /api/handbook-bot).
+ * לשונית שלישית (2.12): "עדכונים לבוט" — מאיה מוסיפה תוכן עדכני והבוט קורא אותו
+ * בשאלה הבאה, בלי לחכות לעדכון התיק. מהשאלות שלא נענו: "לענות ולהוסיף לבוט".
  */
 import { useEffect, useRef, useState } from "react";
 import { coordinatorAuthHeaders } from "@/lib/coordinatorAuth";
+import UpdatesPanel, { type Draft, dateHe } from "./UpdatesPanel";
 
 const NAVY = "#023e8a";
 const ORANGE = "#fb8500";
@@ -15,10 +18,12 @@ const HEEBO = { fontFamily: "'Heebo', sans-serif" } as const;
 const HANDBOOK = "https://hasifaapp.vercel.app/guides/handbook.html";
 
 type Source = { id: string; title: string; url: string };
-type Reply = { answer: string; status: string; unapproved: boolean; ask_who: string; sources: Source[]; topic: string };
+type UpdRef = { id: number; title: string; author: string | null; date: string };
+type Reply = { answer: string; status: string; unapproved: boolean; ask_who: string; sources: Source[]; updates?: UpdRef[]; topic: string };
 type Turn = { q: string; r: Reply | null; err?: string };
 type Logged = { id: number; asked_at: string; coordinator_name: string | null; question: string; answer: string | null;
-  status: string; unapproved: boolean; ask_who: string | null; topic: string | null };
+  status: string; unapproved: boolean; ask_who: string | null; topic: string | null; answered_update_id: number | null };
+
 
 const EXAMPLES = [
   "מה עושים כשמשתתף/ת לא ענה/תה לטלפון?",
@@ -31,7 +36,8 @@ const EXAMPLES = [
 const WHO = (w: string) => (w === "nati" ? "נתי" : "מאיה");
 
 export default function HandbookBotPage() {
-  const [tab, setTab] = useState<"chat" | "log">("chat");
+  const [tab, setTab] = useState<"chat" | "log" | "updates">("chat");
+  const [draft, setDraft] = useState<Draft | null>(null);
   const [turns, setTurns] = useState<Turn[]>([]);
   const [q, setQ] = useState("");
   const [busy, setBusy] = useState(false);
@@ -79,7 +85,7 @@ export default function HandbookBotPage() {
 
       {canLog && (
         <div style={{ display: "flex", gap: 6, marginBottom: 14 }}>
-          {([["chat", "לשאול"], ["log", `השאלות שנשאלו${log ? ` (${log.length})` : ""}`]] as const).map(([k, l]) => (
+          {([["chat", "לשאול"], ["log", `השאלות שנשאלו${log ? ` (${log.length})` : ""}`], ["updates", "עדכונים לבוט"]] as const).map(([k, l]) => (
             <button key={k} onClick={() => setTab(k)} style={{ border: "none", cursor: "pointer", fontSize: 13.5, fontWeight: 800,
               borderRadius: 999, padding: "6px 14px", background: tab === k ? NAVY : "rgba(2,62,138,0.07)", color: tab === k ? "#fff" : NAVY, ...HEEBO }}>{l}</button>
           ))}
@@ -116,6 +122,14 @@ export default function HandbookBotPage() {
                         </div>
                       )}
                       <div style={{ whiteSpace: "pre-line" }}>{t.r.answer}</div>
+                      {(t.r.updates ?? []).length > 0 && (
+                        <div style={{ display: "flex", flexWrap: "wrap", gap: 6, marginTop: 10 }}>
+                          {t.r.updates!.map(u => (
+                            <span key={u.id} style={{ fontSize: 12.5, fontWeight: 700, color: "#0f7a52", background: "rgba(15,122,82,0.08)",
+                              borderRadius: 999, padding: "2px 10px" }}>📝 עדכון של {u.author ?? "ההנהלה"} · {dateHe(u.date)}: {u.title}</span>
+                          ))}
+                        </div>
+                      )}
                       {t.r.sources.length > 0 && (
                         <div style={{ display: "flex", flexWrap: "wrap", gap: 6, marginTop: 10 }}>
                           <span style={{ fontSize: 12, color: "rgba(0,0,0,0.45)", fontWeight: 700 }}>מתוך התיק:</span>
@@ -143,17 +157,21 @@ export default function HandbookBotPage() {
         </>
       )}
 
-      {tab === "log" && log && <QuestionsLog log={log} />}
+      {tab === "log" && log && <QuestionsLog log={log} onAnswer={x => { setDraft({ title: x.question, body: "", section: "", fromQuestionId: x.id }); setTab("updates"); }} />}
+      {tab === "updates" && canLog && <UpdatesPanel draft={draft} setDraft={setDraft} onSaved={async () => {
+        const r = await fetch("/api/handbook-bot", { headers: await coordinatorAuthHeaders() });
+        if (r.ok) setLog((await r.json()).questions);
+      }} />}
     </div>
   );
 }
 
 /* השאלות לפי נושא — הנושא עם הכי הרבה שאלות בלי תשובה ודאית ראשון */
-function QuestionsLog({ log }: { log: Logged[] }) {
+function QuestionsLog({ log, onAnswer }: { log: Logged[]; onAnswer: (x: Logged) => void }) {
   if (!log.length) return <div style={{ color: "rgba(0,0,0,0.5)", fontSize: 14 }}>עוד לא נשאלו שאלות.</div>;
   const groups = new Map<string, Logged[]>();
   for (const x of log) groups.set(x.topic ?? "אחר", [...(groups.get(x.topic ?? "אחר") ?? []), x]);
-  const open = (xs: Logged[]) => xs.filter(x => x.status !== "answered").length;
+  const open = (xs: Logged[]) => xs.filter(x => x.status !== "answered" && !x.answered_update_id).length;
   const sorted = [...groups.entries()].sort((a, b) => open(b[1]) - open(a[1]) || b[1].length - a[1].length);
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
@@ -166,13 +184,19 @@ function QuestionsLog({ log }: { log: Logged[] }) {
             {xs.map(x => (
               <div key={x.id} style={{ borderTop: "1px solid rgba(0,0,0,0.06)", paddingTop: 8 }}>
                 <div style={{ fontSize: 14.5, fontWeight: 700 }}>
-                  {x.status !== "answered" && <span style={{ color: "#b45309" }}>⏳ </span>}{x.question}
+                  {x.status !== "answered" && !x.answered_update_id && <span style={{ color: "#b45309" }}>⏳ </span>}{x.question}
                 </div>
                 <div style={{ fontSize: 12, color: "rgba(0,0,0,0.45)" }}>
                   {x.coordinator_name ?? "רכז/ת"} · {new Date(x.asked_at).toLocaleDateString("he-IL")}
                   {x.status === "unsure" ? ` · הופנה ל${WHO(x.ask_who ?? "maya")}` : ""}{x.unapproved ? " · נשען על שורה לא מאושרת" : ""}
                 </div>
                 {x.answer && <div style={{ fontSize: 13.5, color: "rgba(0,0,0,0.65)", marginTop: 4, whiteSpace: "pre-line" }}>{x.answer}</div>}
+                {x.answered_update_id
+                  ? <div style={{ fontSize: 12.5, fontWeight: 700, color: "#0f7a52", marginTop: 4 }}>✓ נענתה בעדכון לבוט</div>
+                  : x.status === "unsure" && (
+                    <button onClick={() => onAnswer(x)} style={{ marginTop: 6, border: "none", cursor: "pointer", borderRadius: 999,
+                      padding: "4px 12px", fontSize: 12.5, fontWeight: 800, color: "#fff", background: ORANGE, ...HEEBO }}>לענות ולהוסיף לבוט ←</button>
+                  )}
               </div>
             ))}
           </div>
