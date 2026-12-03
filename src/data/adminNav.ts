@@ -13,8 +13,9 @@ export const ADMIN_NAV = [
   { href: "/admin/analytics", icon: "📊", label: "אנליטיקות", owner: true },
   /* "מי צריך אותי היום" הוא שם של לשונית בתוך המסך — שם המסך עצמו (4.11) */
   { href: "/admin/coordinator", icon: "🧭", label: "מסך הרכזים" },
-  /* הצ׳טבוט של תיק החפיפה (30.11) — מנהלת ובעלים עד שהתיק יאושר; אז מסירים את manager ומדליקים HANDBOOK_BOT_LIVE */
-  { href: "/admin/handbook", icon: "💬", label: "שאלות על התהליך", manager: true },
+  /* הצ׳טבוט של תיק החפיפה (30.11) — פתוח לכל הרכזים מ-3.12 (נתי, HANDBOOK_BOT_LIVE=1).
+     רכז/ת רואה רק "לשאול"; השאלות שנשאלו והעדכונים לבוט — מנהלת ובעלים בלבד (נאכף בשרת) */
+  { href: "/admin/handbook", icon: "💬", label: "שאלות על התהליך" },
   { href: "/admin/program", icon: "👥", label: "סגל ושיוך" },
   { href: "/admin/events", icon: "📅", label: "לוח האירועים" },
   { href: "/admin/institutions", icon: "🏛️", label: "מוסדות" },

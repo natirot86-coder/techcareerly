@@ -9,7 +9,7 @@
  *        יוצאת במייל: לנתי, ולמאיה רק כש-HANDBOOK_BOT_NOTIFY_LIVE=1.
  * GET  — השאלות שנשאלו (מנהלת/בעלים), לדף "מה הכי לא מובן".
  *
- * ⚠️ **עד אישור התיק — מנהלת ובעלים בלבד** (מאיה בודקת אותו). HANDBOOK_BOT_LIVE=1 פותח לכל הרכזים.
+ * פתוח לכל הרכזים מ-3.12 (HANDBOOK_BOT_LIVE=1, נתי). GET — רשימת השאלות — נשאר למנהלת ולבעלים.
  */
 import { NextRequest, NextResponse, after } from "next/server";
 import { createClient } from "@supabase/supabase-js";
