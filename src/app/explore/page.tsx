@@ -27,9 +27,9 @@ function MeetingCard({ doneCount }: { doneCount: number }) {
   const unlocked = doneCount >= need;
 
   const copyByState = [
-    need === 1
-      ? "כבר סגרת על תחום? טעימה אחת בו — 20 דקות של עשייה — ואפשר לדבר ברצינות. הטעימה היא בדיקת מציאות, לא מבחן."
-      : "שיחה בלי טעימות = 20 דקות של 'לא יודע מה אני רוצה'. שיחה אחרי לפחות 2 טעימות = שיחה שמגיעה לאיפשהו — וכל טעימה נוספת מחדדת.",
+    need === 0
+      ? "כבר סגרת על תחום, ומסלולי הלימוד פתוחים לך. הטעימות כאן אם תרצה/י לבדוק את עצמך — 20 דקות, בלי מבחן."
+      :"שיחה בלי טעימות = 20 דקות של 'לא יודע מה אני רוצה'. שיחה אחרי לפחות 2 טעימות = שיחה שמגיעה לאיפשהו — וכל טעימה נוספת מחדדת.",
     "כמעט שם — עוד טעימה אחת ואפשר לדבר ברצינות.",
     "אפשר לקבוע — וכל טעימה נוספת תחדד את הבחירה בפגישה.",
   ];
@@ -96,7 +96,7 @@ function MeetingCard({ doneCount }: { doneCount: number }) {
         </div>
 
         <div className="text-[10.5px] mb-1 text-left" style={{ color: "rgba(0,0,0,0.35)" }}>
-          {need === 1 ? "טעימה אחת בתחום שבחרת פותחת את הפגישה" : "לפחות שתי טעימות פותחות את הפגישה"} · וכל אחת נוספת מחדדת
+          {need === 0 ? "הפגישה פתוחה — הרכז/ת כבר פתח/ה לך את מסלולי הלימוד" : "לפחות שתי טעימות פותחות את הפגישה · וכל אחת נוספת מחדדת"}
         </div>
 
         <div className="text-[12px] leading-[1.65]" style={{ color: "rgba(0,0,0,0.45)" }}>
@@ -176,13 +176,22 @@ export default function ExplorePage() {
             <span className="font-bold" style={{ color: "rgba(0,0,0,0.7)" }}>בגלידריה חדשה — טועמים לפני שמזמינים.</span>{" "}
             קריירה? אותו דבר: כל כרטיס הוא טעימה אמיתית מהתחום (~20 דקות של עשייה, לא קריאה).
             <span className="font-bold" style={{ color: "rgba(0,0,0,0.7)" }}>{fastTrack
-              ? ` כבר בחרת כיוון — ${DOMAIN_HE_SHORT[fastTrack] ?? fastTrack}. טעימה אחת בו פותחת את הפגישה, ואם מתחשק — כל תחום אחר פתוח.`
+              ? ` כבר בחרת כיוון — ${DOMAIN_HE_SHORT[fastTrack] ?? fastTrack} — ומסלולי הלימוד כבר פתוחים לך. הטעימות כאן אם מתחשק לבדוק, בלי חובה.`
               : " התחילו ממה שסיקרן אתכם — לפחות שתי טעימות — כדי שיהיה את מה להשוות, וכל אחת נוספת מחדדת."}</span>{" "}
             אין סדר נכון, אין בוחן, ואי אפשר לטעות 😄
           </div>
         </div>
 
         {/* Meeting card — always visible, locks/unlocks at 2 */}
+        {/* מסלול מקוצר (9.12): הצעד הבא הוא מסלולי הלימוד, לא עוד טעימה — אז הוא ראשון במסך */}
+        {fastTrack && (
+          <Link href="/paths" className="block rounded-2xl p-4 mb-4"
+            style={{ background: "linear-gradient(135deg, #023e8a, #0353b5)", color: "#fff", textDecoration: "none" }}>
+            <div className="text-[11px] font-bold" style={{ opacity: 0.8 }}>⚡ מסלול מקוצר</div>
+            <div className="text-[16px] font-black mt-0.5">למסלולי הלימוד ב{DOMAIN_HE_SHORT[fastTrack] ?? fastTrack} ←</div>
+            <div className="text-[12px] mt-1" style={{ opacity: 0.85 }}>הרכז/ת פתח/ה לך את השלב הבא. הטעימות למטה נשארות פתוחות אם תרצה/י.</div>
+          </Link>
+        )}
         <MeetingCard doneCount={completed.length} />
 
       </div>

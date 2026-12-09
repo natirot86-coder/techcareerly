@@ -736,7 +736,7 @@ function FastTrackControl({ p, onSaved }: { p: Person; onSaved: () => void }) {
         <div style={{ position: "absolute", top: "110%", insetInlineStart: 0, zIndex: 20, background: "#fff", border: "1px solid rgba(2,62,138,0.18)",
           borderRadius: 12, padding: 12, boxShadow: "0 8px 24px rgba(2,62,138,.12)", width: 260, fontFamily: "'Heebo', sans-serif" }}>
           <div style={{ fontSize: 12.5, color: "#5c554c", lineHeight: 1.6, marginBottom: 8 }}>
-            כבר סגור/ה על תחום? טעימה <b>אחת</b> בו פותחת את פגישה 2, והוא יסומן כראשי בשלב המסלולים.
+            כבר סגור/ה על תחום? <b>מסלולי הלימוד נפתחים לו/ה מיד</b>, בלי טעימות ובלי לחכות לפגישה 2, והתחום מסומן כראשי. הטעימות נשארות פתוחות אם ירצה/תרצה.
           </div>
           <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
             {Object.entries(DOMAIN_HE).map(([id, he]) => (

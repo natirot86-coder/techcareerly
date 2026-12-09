@@ -979,6 +979,8 @@ export default function PathsPage() {
       } catch { }
       setAskMeeting2(ask);
       if (params.has("demo")) m2Done = true;
+      /* מסלול מקוצר (נתי 9.12): מתחילים ישר כאן — השער, המוסדות והחסמים פתוחים בלי לחכות לפגישה 2 */
+      if (fastTrackDomain(localStorage)) m2Done = true;
       setPrepMode(!m2Done);
 
       /*

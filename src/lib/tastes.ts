@@ -24,9 +24,12 @@ export function fastTrackDomain(ls: Reader): string | null {
   return v && (TASTE_DOMAINS as readonly string[]).includes(v) ? v : null;
 }
 
-/** כמה טעימות שלמות צריך — 1 במסלול המקוצר, 2 בכל השאר. **כל המסכים קוראים מכאן.** */
+/**
+ * כמה טעימות שלמות צריך — **0 במסלול המקוצר** (נתי 9.12: "שישר יתחיל במסלולי לימוד"),
+ * 2 בכל השאר. **כל המסכים קוראים מכאן.** הטעימות נשארות פתוחות למי שרוצה.
+ */
 export function tastesNeeded(ls: Reader): number {
-  return fastTrackDomain(ls) ? 1 : TASTES_FOR_MEETING_2;
+  return fastTrackDomain(ls) ? 0 : TASTES_FOR_MEETING_2;
 }
 
 function journey(ls: Reader, d: string): Record<string, unknown> | null {
