@@ -68,9 +68,9 @@ export const majorsFor = (domain: Domain) => MAJORS.filter(m => m.domains.includ
 
 /**
  * מהנדסאי לתואר — קיצור דרך שמכללות נותנות לבעלי תעודת הנדסאי (חשמל/אלקטרוניקה).
- * **רק מה שאומת באתר המוסד עצמו.** סמי שמעון (״אופק״ — כמחצית התואר כבר בהנדסאות)
- * ורופין (בלי פסיכומטרי, שכ״ל 3 שנים) — ממצאים חזקים, אבל מתקצירי חיפוש כי האתרים
- * חסמו את הסוכן ⇒ לא מוצגים עד אימות ידני.
+ * **רק מה שאומת באתר המוסד עצמו.** סמי שמעון ורופין אומתו 9.12 מהטקסט שנתי הדביק מהאתרים
+ * (הסוכנים נחסמו). ⚠️ ״כמחצית התואר כבר בהנדסאות״ (SCE) ו״בלי פסיכומטרי, שכ״ל 3 שנים״ (רופין)
+ * **לא** מופיעים בדפי המחלקה — נשארו בחוץ עד שיימצא מקור.
  * כמעט בכולן: דיפלומה מ-6 השנים האחרונות.
  */
 export const TECH_TO_DEGREE: { institution: string; what: string; url: string; checked: string }[] = [
@@ -90,6 +90,18 @@ export const TECH_TO_DEGREE: { institution: string; what: string; url: string; c
     institution: "אורט בראודה",
     what: "קבלה להנדסאים בממוצע משוקלל 85, ופטור של 7.5 נקודות זכות",
     url: "https://w3.braude.ac.il/department/elec/bsc-elec/",
+    checked: "2026-12-09",
+  },
+  {
+    institution: "סמי שמעון (SCE) — אשדוד",
+    what: "״תוכנית אופק — הנדסאים להנדסה ותוכנית לאנשים עובדים״: הנדסאי מוסמך משלים תואר בהנדסת חשמל על סמך פטורים, בשעות אחה״צ, על פני 4 שנים",
+    url: "https://www.sce.ac.il/academic-units1/ashdod/engineering/electrical-engineering",
+    checked: "2026-12-09",
+  },
+  {
+    institution: "המרכז האקדמי רופין",
+    what: "מסלול ערב בהנדסת חשמל ואלקטרוניקה (2 ערבים + שישי, 12 סמסטרים) ו״מלגות להנדסאים המתקבלים״",
+    url: "https://www.ruppin.ac.il/faculties/ba/electric-engineering/",
     checked: "2026-12-09",
   },
 ];

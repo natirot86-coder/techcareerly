@@ -12,6 +12,7 @@
  */
 import { useEffect, useState } from "react";
 import { coordinatorAuthHeaders } from "@/lib/coordinatorAuth";
+import FastTrackControl from "./FastTrackControl";
 
 const NAVY = "#023e8a";
 
@@ -147,6 +148,13 @@ export default function ParticipantEdit({ itemId, candidateId, onClose, onSaved 
         {err && <div style={{ fontSize: 12.5, color: "#dc2626", fontWeight: 700, lineHeight: 1.6 }}>{err}</div>}
         {warn && <div style={{ fontSize: 12.5, color: "#b45309", fontWeight: 700, lineHeight: 1.6 }}>{warn}</div>}
 
+        {/* מסלול מקוצר — כאן נתי חיפש אותו (9.12). נשמר מיד, לא דרך "שמירה" של הטופס */}
+        {candidateId && (
+          <div style={{ display: "flex", alignItems: "center", gap: 10, padding: "10px 12px", borderRadius: 10, background: "rgba(251,133,0,0.06)", fontSize: 12.5, color: "#5c554c", flexWrap: "wrap" }}>
+            <FastTrackControl candidateId={candidateId} onSaved={() => {}} />
+            <span>סגור/ה על תחום? נפתח ישר למסלולי הלימוד. נשמר מיד.</span>
+          </div>
+        )}
         <div style={{ display: "flex", gap: 8, marginTop: 4 }}>
           <button onClick={save} disabled={saving || !draft}
             style={{ flex: 1, padding: 11, borderRadius: 12, border: "none", background: NAVY, color: "#fff", fontSize: 14.5, fontWeight: 900, cursor: saving ? "default" : "pointer", opacity: saving || !draft ? 0.6 : 1, fontFamily: "'Heebo', sans-serif" }}>

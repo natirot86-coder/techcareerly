@@ -15,6 +15,7 @@ import { useState, useEffect, useCallback, useMemo, useRef } from "react";
 import { FUNDING } from "@/data/scholarships";
 import Link from "next/link";
 import ParticipantEdit from "./ParticipantEdit";
+import FastTrackControl from "./FastTrackControl";
 import { coordinatorAuthHeaders } from "@/lib/coordinatorAuth";
 import { isPreProgram } from "@/data/meetings";
 import { parseWebinarColumn } from "@/lib/webinars";
@@ -704,58 +705,6 @@ const NODE_COLOR: Record<Station["state"], { bg: string; border: string; icon: s
   future:  { bg: "#fbf9f5", border: "#e2ddd3", icon: "#a8a195" },
 };
 
-/**
- * מסלול מקוצר (9.12, נתי) — למי שכבר סגור/ה על תחום. הרכז/ת מסמן/ת אחרי פגישה 1,
- * ופגישה 2 נפתחת למשתתף/ת אחרי טעימה **אחת** בתחום (לא שתיים). בחירה, לא דילוג:
- * "אני יודע מה אני רוצה" הרבה פעמים אומר שמכירים את השם של התחום ולא את העבודה.
- */
-function FastTrackControl({ p, onSaved }: { p: Person; onSaved: () => void }) {
-  const [open, setOpen] = useState(false);
-  const [busy, setBusy] = useState(false);
-  const [err, setErr] = useState("");
-  async function save(domain: string | null) {
-    setBusy(true); setErr("");
-    try {
-      const r = await fetch("/api/coordinator/fast-track", { method: "POST",
-        headers: { "Content-Type": "application/json", ...(await coordinatorAuthHeaders()) },
-        body: JSON.stringify({ candidateId: p.id, domain }) });
-      const j = await r.json();
-      if (!r.ok) { setErr(j.error ?? "לא נשמר"); return; }
-      setOpen(false); onSaved();
-    } catch { setErr("אין חיבור"); } finally { setBusy(false); }
-  }
-  const btn = { border: "1px solid rgba(2,62,138,0.18)", background: p.fastTrack ? "rgba(251,133,0,0.1)" : "#fff",
-    color: p.fastTrack ? "#b45309" : NAVY, borderRadius: 999, padding: "4px 12px", fontSize: 12.5, fontWeight: 800,
-    cursor: "pointer", fontFamily: "'Heebo', sans-serif" } as const;
-  return (
-    <span style={{ position: "relative", display: "inline-block" }}>
-      <button onClick={() => setOpen(o => !o)} title="פגישה 2 אחרי טעימה אחת בתחום שכבר בחר/ה" style={btn}>
-        {p.fastTrack ? `⚡ מסלול מקוצר: ${DOMAIN_HE[p.fastTrack] ?? p.fastTrack}` : "⚡ מסלול מקוצר"}
-      </button>
-      {open && (
-        <div style={{ position: "absolute", top: "110%", insetInlineStart: 0, zIndex: 20, background: "#fff", border: "1px solid rgba(2,62,138,0.18)",
-          borderRadius: 12, padding: 12, boxShadow: "0 8px 24px rgba(2,62,138,.12)", width: 260, fontFamily: "'Heebo', sans-serif" }}>
-          <div style={{ fontSize: 12.5, color: "#5c554c", lineHeight: 1.6, marginBottom: 8 }}>
-            כבר סגור/ה על תחום? <b>מסלולי הלימוד נפתחים לו/ה מיד</b>, בלי טעימות ובלי לחכות לפגישה 2, והתחום מסומן כראשי. הטעימות נשארות פתוחות אם ירצה/תרצה.
-          </div>
-          <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
-            {Object.entries(DOMAIN_HE).map(([id, he]) => (
-              <button key={id} disabled={busy} onClick={() => save(id)} style={{ border: "1px solid rgba(2,62,138,0.15)", borderRadius: 999,
-                padding: "3px 10px", fontSize: 12, cursor: "pointer", fontFamily: "'Heebo', sans-serif",
-                background: p.fastTrack === id ? ORANGE : "#fff", color: p.fastTrack === id ? "#fff" : NAVY }}>{he}</button>
-            ))}
-          </div>
-          {p.fastTrack && (
-            <button disabled={busy} onClick={() => save(null)} style={{ marginTop: 8, border: "none", background: "none", cursor: "pointer",
-              color: "#b42318", fontSize: 12.5, fontWeight: 700, padding: 0, fontFamily: "'Heebo', sans-serif" }}>ביטול המסלול המקוצר</button>
-          )}
-          {err && <div style={{ color: "#b42318", fontSize: 12, marginTop: 6 }}>{err}</div>}
-        </div>
-      )}
-    </span>
-  );
-}
-
 function JourneyMap({ p: person, onBack, onSaved, webinars }: { p: Person; onBack: () => void; onSaved: () => void; webinars?: string }) {
   /* עדכון אופטימי אחרי הזנת טלפון — כדי שלא צריך לטעון מחדש את כל התור */
   const [phoneOverride, setPhoneOverride] = useState<string | null>(null);
@@ -871,7 +820,7 @@ function JourneyMap({ p: person, onBack, onSaved, webinars }: { p: Person; onBac
               >
                 ✏️ עריכת פרטים
               </button>
-              <FastTrackControl p={p} onSaved={onSaved} />
+              <FastTrackControl candidateId={p.id} current={p.fastTrack} onSaved={onSaved} />
               <button
                 onClick={() => setShowStatus(true)}
                 title="סטטוס הליווי (פעיל / בסיכון / דרוש טיפול) וגיל"

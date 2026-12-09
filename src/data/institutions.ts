@@ -468,6 +468,9 @@ export const INSTITUTIONS: Institution[] = [
     // אומת 18.8.2026: עתידים לתעשייה והייטק פועלת במוסד הזה
     programIds: ["atudim"],
     name: "אוניברסיטת אריאל",
+    sources: {
+      "ee": { url: "https://www.ariel.ac.il/university/minisite/eng/ee/", checked: "2026-12-09", officialName: "הנדסת חשמל ואלקטרוניקה (+ תוכנית כפולה עם פיזיקה למצטיינים)" },
+    },
     track: "degree",
     why: "הנדסת מחשבים ותוכנה, עם מסלולי קבלה מגוונים כולל בגרות בלבד.",
     tag: "פחות מתאים", tagColor: "#6b7280",
@@ -602,6 +605,9 @@ export const INSTITUTIONS: Institution[] = [
     domains: ["code", "networks", "hardware"],
     status: "needs-check",
     name: "סמי שמעון (SCE) — קמפוס אשדוד",
+    sources: {
+      "ee": { url: "https://www.sce.ac.il/academic-units1/ashdod/engineering/electrical-engineering", checked: "2026-12-09", officialName: "הנדסת חשמל ואלקטרוניקה — ״תוכנית אופק: הנדסאים להנדסה ותוכנית לאנשים עובדים״; הנדסאי מוסמך משלים תואר על סמך פטורים, אחה״צ, 4 שנים. קבלה: פסיכומטרי 580, מתמטיקה 5 יח׳ 80+, פיזיקה 5 יח׳ 75+ (מכינה למי שלא)" },
+    },
     why: "הקמפוס השני של SCE — אותם תארים בהנדסה, קרוב יותר למי שגר באשדוד והסביבה. שימו לב: זכאות ייעוד 44 תלויה במיקום הקמפוס — יש לבדוק כל קמפוס בנפרד.",
     location: "אשדוד",
     city: "אשדוד",
@@ -1802,6 +1808,9 @@ export const INSTITUTIONS: Institution[] = [
     id: "ruppin",
     degreeIds: ["cs", "ee", "industrial-eng"],
     name: "המרכז האקדמי רופין",
+    sources: {
+      "ee": { url: "https://www.ruppin.ac.il/faculties/ba/electric-engineering/", checked: "2026-12-09", officialName: "הנדסת חשמל ואלקטרוניקה — יום (4 שנים) או ערב (12 סמסטרים: 2 ערבים 16–22 + שישי 8–14); מלגות להנדסאים המתקבלים" },
+    },
     track: "degree",
     why: "מכללה מתוקצבת בעמק חפר — הנדסה ומדעי המחשב בשכר לימוד אוניברסיטאי, עם מוניטין של קבלה נגישה יחסית.",
     tag: "מתוקצב", tagColor: "#2563eb",
