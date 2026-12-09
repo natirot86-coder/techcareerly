@@ -8,6 +8,7 @@
 import { useState, useEffect } from "react";
 import Link from "next/link";
 import { INSTITUTIONS, DOMAIN_LABEL, type Institution, type Track, type Domain } from "@/data/institutions";
+import { loadDraft, saveDraft } from "@/lib/adminDraft";
 import { coursesNeedingAttention, STATE_LABEL } from "@/data/courses";
 import { FUNDING } from "@/data/scholarships";
 
@@ -67,30 +68,17 @@ export default function AdminInstitutionsPage() {
   const [toast, setToast] = useState("");
 
   useEffect(() => {
-    try {
-      const saved = localStorage.getItem(STORE_KEY);
-      if (saved) {
-        /*
-         * מיזוג, לא החלפה. קודם הרשימה השמורה החליפה את רשימת הקוד כולה —
-         * ולכן מוסד חדש שנכנס בקוד לא הופיע אצל מי שערך פעם משהו (נתי ראה
-         * 69 כשבקוד היו 81). הבסיס תמיד הקוד הטרי; עריכות יושבות עליו לפי id.
-         */
-        const stored: Institution[] = JSON.parse(saved);
-        const editedById = new Map(stored.map(i => [i.id, i]));
-        const codeIds = new Set(INSTITUTIONS.map(i => i.id));
-        setItems([
-          ...INSTITUTIONS.map(i => editedById.get(i.id) ?? i),
-          ...stored.filter(i => !codeIds.has(i.id)),
-        ]);
-        setDirty(true);
-      }
-    } catch { /* ignore */ }
+    /*
+     * מיזוג, לא החלפה (20.8), ומ-9.12 נשמרות רק העריכות (adminDraft) — כדי ששינוי
+     * בקוד במוסד קיים לא ייבלע בטיוטה שמכילה את כל הרשימה.
+     */
+    const d = loadDraft(STORE_KEY, INSTITUTIONS);
+    if (d) { setItems(d.items); setDirty(d.changes > 0); }
   }, []);
 
   function persist(next: Institution[]) {
     setItems(next);
-    setDirty(true);
-    localStorage.setItem(STORE_KEY, JSON.stringify(next));
+    setDirty(saveDraft(STORE_KEY, next, INSTITUTIONS) > 0);
   }
 
   function update(id: string, key: keyof Institution, value: string) {

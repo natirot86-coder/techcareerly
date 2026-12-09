@@ -16,6 +16,7 @@ import { useState, useEffect } from "react";
 import Link from "next/link";
 import { DEGREES, ENTRY_LABEL, type Degree } from "@/data/degrees";
 import { INSTITUTIONS, DOMAIN_LABEL, type Domain } from "@/data/institutions";
+import { loadDraft, saveDraft } from "@/lib/adminDraft";
 import { FUNDING } from "@/data/scholarships";
 
 const HEEBO = { fontFamily: "'Heebo', sans-serif", fontWeight: 900 };
@@ -33,30 +34,17 @@ export default function AdminDegreesPage() {
   const [toast, setToast] = useState("");
 
   useEffect(() => {
-    try {
-      const saved = localStorage.getItem(STORE_KEY);
-      if (saved) {
-        /*
-         * מיזוג, לא החלפה — אותו תיקון כמו בלוח המוסדות (20.8): טיוטה ישנה
-         * דרסה את רשימת הקוד, ולכן תואר חדש שנכנס בקוד לא הופיע למי שערך פעם.
-         * הבסיס תמיד הקוד הטרי; עריכות מקומיות יושבות עליו לפי id.
-         */
-        const stored: Degree[] = JSON.parse(saved);
-        const editedById = new Map(stored.map(d => [d.id, d]));
-        const codeIds = new Set(DEGREES.map(d => d.id));
-        setItems([
-          ...DEGREES.map(d => editedById.get(d.id) ?? d),
-          ...stored.filter(d => !codeIds.has(d.id)),
-        ]);
-        setDirty(true);
-      }
-    } catch { /* ignore */ }
+    /*
+     * מיזוג, לא החלפה (20.8), ומ-9.12 נשמרות רק העריכות (adminDraft). קודם נשמרה כל
+     * הרשימה, ולכן תיקון "הנדסת חשמל ⇐ חומרה" בקוד לא נראה למי שערך פעם תואר כלשהו.
+     */
+    const d = loadDraft(STORE_KEY, DEGREES);
+    if (d) { setItems(d.items); setDirty(d.changes > 0); }
   }, []);
 
   function persist(next: Degree[]) {
     setItems(next);
-    setDirty(true);
-    localStorage.setItem(STORE_KEY, JSON.stringify(next));
+    setDirty(saveDraft(STORE_KEY, next, DEGREES) > 0);
   }
   function flash(m: string) { setToast(m); setTimeout(() => setToast(""), 1800); }
   function exportJson() {
@@ -441,11 +429,11 @@ function ExpansionPanel({ degree, color, onToggle }: {
   function requestVerification(programId: string) {
     try {
       const KEY = "admin-scholarships-draft";
-      const items = JSON.parse(localStorage.getItem(KEY) ?? "null") ?? FUNDING;
-      const next = items.map((f: { id: string; notes?: string }) => f.id === programId
+      const items = loadDraft(KEY, FUNDING)?.items ?? FUNDING;
+      const next = items.map(f => f.id === programId
         ? { ...f, notes: `${f.notes ?? ""} 📞 לאמת: האם התוכנית פתוחה לתואר ${degree.name}.`.trim() }
         : f);
-      localStorage.setItem(KEY, JSON.stringify(next));
+      saveDraft(KEY, next, FUNDING);
       alert("נוסף לרשימת הטלפונים בלוח המלגות 📞");
     } catch { /* ignore */ }
   }
@@ -566,13 +554,9 @@ function CoverageMatrix({ degrees }: { degrees: Degree[] }) {
   const [insts, setInsts] = useState(() => INSTITUTIONS.filter(i => i.track === "degree" && i.status !== "hidden"));
 
   useEffect(() => {
-    try {
-      const saved = localStorage.getItem("admin-institutions-draft");
-      if (saved) {
-        const draft = JSON.parse(saved) as typeof INSTITUTIONS;
-        setInsts(draft.filter(i => i.track === "degree" && i.status !== "hidden"));
-      }
-    } catch { /* ignore */ }
+    /* אותה טיוטה כמו לוח המוסדות — ממוזגת על הקוד, לא מחליפה אותו (9.12) */
+    const d = loadDraft("admin-institutions-draft", INSTITUTIONS);
+    if (d) setInsts(d.items.filter(i => i.track === "degree" && i.status !== "hidden"));
   }, []);
 
   function toggleCell(instId: string, degId: string) {
@@ -582,13 +566,9 @@ function CoverageMatrix({ degrees }: { degrees: Degree[] }) {
         const cur = i.degreeIds ?? [];
         return { ...i, degreeIds: cur.includes(degId) ? cur.filter(x => x !== degId) : [...cur, degId] };
       });
-      // שמירה לטיוטה המלאה — כולל מוסדות שאינם בתצוגה
-      try {
-        const saved = localStorage.getItem("admin-institutions-draft");
-        const full = saved ? (JSON.parse(saved) as typeof INSTITUTIONS) : INSTITUTIONS;
-        const merged = full.map(f => next.find(n => n.id === f.id) ?? f);
-        localStorage.setItem("admin-institutions-draft", JSON.stringify(merged));
-      } catch { /* ignore */ }
+      // שמירה לטיוטת המוסדות — רק העריכות, כולל מוסדות שאינם בתצוגה
+      const full = loadDraft("admin-institutions-draft", INSTITUTIONS)?.items ?? INSTITUTIONS;
+      saveDraft("admin-institutions-draft", full.map(f => next.find(n => n.id === f.id) ?? f), INSTITUTIONS);
       return next;
     });
   }

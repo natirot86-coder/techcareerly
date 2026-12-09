@@ -13,6 +13,7 @@ import { useState, useEffect } from "react";
 import Link from "next/link";
 import { COURSES, courseState, STATE_LABEL, type Course, type CourseState } from "@/data/courses";
 import { INSTITUTIONS } from "@/data/institutions";
+import { loadDraft, saveDraft } from "@/lib/adminDraft";
 import { FUNDING } from "@/data/scholarships";
 
 const HEEBO = { fontFamily: "'Heebo', sans-serif", fontWeight: 900 };
@@ -67,16 +68,14 @@ export default function AdminCoursesPage() {
   const [toast, setToast] = useState("");
 
   useEffect(() => {
-    try {
-      const saved = localStorage.getItem(STORE_KEY);
-      if (saved) { setItems(JSON.parse(saved)); setDirty(true); }
-    } catch { /* ignore */ }
+    /* הקוד הוא הבסיס והטיוטה רק העריכות (9.12) — קודם הטיוטה החליפה את COURSES כולו */
+    const d = loadDraft(STORE_KEY, COURSES);
+    if (d) { setItems(d.items); setDirty(d.changes > 0); }
   }, []);
 
   function persist(next: Course[]) {
     setItems(next);
-    setDirty(true);
-    localStorage.setItem(STORE_KEY, JSON.stringify(next));
+    setDirty(saveDraft(STORE_KEY, next, COURSES) > 0);
   }
   const update = (id: string, key: keyof Course, value: string) =>
     persist(items.map(c => (c.id === id ? { ...c, [key]: value || undefined } : c)));

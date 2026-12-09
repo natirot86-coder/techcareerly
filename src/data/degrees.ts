@@ -241,7 +241,9 @@ export const DEGREES: Degree[] = [
     name: "הנדסת חשמל / מחשבים",
     kind: "B.Sc‏ · 4 שנים",
     salary: 33300, employment: 84, inTech: 18,
-    domains: ["networks", "cyber"],
+    /* hardware נוסף 9.12 — "מוביל ל: חומרה · Embedded" אבל לא היה מסומן לתחום, ולכן מי שבחר
+       "חומרה ואלקטרוניקה" ראה רשימת תארים ריקה, ומסך המיפוי הציג "אין תארים — משימת מחקר" */
+    domains: ["hardware", "networks", "cyber"],
     leadsTo: "חומרה · Embedded · VLSI · סייבר OT. הגרסה המשולבת (מחשבים-חשמל): 45,300 ₪ — השיא בטבלה",
     caveat: "רק 18% מגיעים לתוכנה — זו בחירה בחומרה, לא דלת לתוכנה.",
     entryBar: "high",

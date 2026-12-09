@@ -13,6 +13,7 @@ import { useState, useEffect } from "react";
 import Link from "next/link";
 import { FUNDING, KIND_LABEL, scoreFunding, type Funding, type FundingKind } from "@/data/scholarships";
 import { INSTITUTIONS } from "@/data/institutions";
+import { loadDraft, saveDraft } from "@/lib/adminDraft";
 
 const HEEBO = { fontFamily: "'Heebo', sans-serif", fontWeight: 900 };
 const NAVY = "#023e8a";
@@ -70,16 +71,14 @@ export default function AdminScholarshipsPage() {
   const [toast, setToast] = useState("");
 
   useEffect(() => {
-    try {
-      const saved = localStorage.getItem(STORE_KEY);
-      if (saved) { setItems(JSON.parse(saved)); setDirty(true); }
-    } catch { /* ignore */ }
+    /* הקוד הוא הבסיס והטיוטה רק העריכות (9.12) — קודם הטיוטה החליפה את FUNDING כולו */
+    const d = loadDraft(STORE_KEY, FUNDING);
+    if (d) { setItems(d.items); setDirty(d.changes > 0); }
   }, []);
 
   function persist(next: Funding[]) {
     setItems(next);
-    setDirty(true);
-    localStorage.setItem(STORE_KEY, JSON.stringify(next));
+    setDirty(saveDraft(STORE_KEY, next, FUNDING) > 0);
   }
 
   function update(id: string, key: keyof Funding, value: string) {
