@@ -3,7 +3,7 @@ import { useState, useEffect } from "react";
 import Link from "next/link";
 import BottomNav from "@/components/ui/BottomNav";
 import JourneyStrip from "@/components/ui/JourneyStrip";
-import { completedTastes, startedTastes, tastesNeeded, TASTES_FOR_MEETING_2 } from "@/lib/tastes";
+import { completedTastes, startedTastes, tastesNeeded, fastTrackDomain, TASTES_FOR_MEETING_2 } from "@/lib/tastes";
 
 const HEEBO = { fontFamily: "'Heebo', sans-serif", fontWeight: 900 };
 const ORANGE = "#fb8500";
@@ -13,7 +13,7 @@ const DOMAINS = [
   { id: "code",      badge: "פ",  label: "פיתוח תוכנה",      desc: "בונים אפליקציות, אתרים ומערכות",         color: "#3b82f6", img: "/domains/domain-code.jpeg" },
   { id: "data",      badge: "ד",  label: "דאטה ואנליטיקס",   desc: "מוצאים תובנות בתוך ים של מידע",           color: "#0d9488", img: "/domains/domain-data.jpeg" },
   { id: "networks",  badge: "ר",  label: "רשתות ותקשורת",    desc: "בונים את התשתית שמחזיקה את האינטרנט",     color: "#2563eb", img: "/domains/domain-networks.jpeg" },
-  { id: "hardware",  badge: "ח",  label: "חומרה ואלקטרוניקה", desc: "בונים את השבבים והמכשירים עצמם — כולל מכטרוניקה", color: "#7c2d12", img: "/domains/domain-code.jpeg" },
+  { id: "hardware",  badge: "ח",  label: "חומרה ואלקטרוניקה", desc: "בונים את הכרטיסים, השבבים והמכשירים עצמם", color: "#7c2d12", img: "/domains/domain-code.jpeg" },
   { id: "cyber",     badge: "ס",  label: "סייבר",             desc: "מגנים על מידע ומערכות מפני תקיפות",       color: "#dc2626", img: "/domains/domain-cyber.jpeg" },
   { id: "ai",        badge: "AI", label: "AI ובינה מלאכותית", desc: "מלמדים מחשבים לחשוב ולהחליט",             color: "#7c3aed", img: "/domains/domain-ai.jpeg" },
   { id: "ux",        badge: "UX", label: "עיצוב UX/UI",       desc: "יוצרים חוויות שמרגישות נכון",             color: "#db2777", img: "/domains/domain-ux.jpeg" },
@@ -27,7 +27,9 @@ function MeetingCard({ doneCount }: { doneCount: number }) {
   const unlocked = doneCount >= need;
 
   const copyByState = [
-    "שיחה בלי טעימות = 20 דקות של 'לא יודע מה אני רוצה'. שיחה אחרי לפחות 2 טעימות = שיחה שמגיעה לאיפשהו — וכל טעימה נוספת מחדדת.",
+    need === 1
+      ? "כבר סגרת על תחום? טעימה אחת בו — 20 דקות של עשייה — ואפשר לדבר ברצינות. הטעימה היא בדיקת מציאות, לא מבחן."
+      : "שיחה בלי טעימות = 20 דקות של 'לא יודע מה אני רוצה'. שיחה אחרי לפחות 2 טעימות = שיחה שמגיעה לאיפשהו — וכל טעימה נוספת מחדדת.",
     "כמעט שם — עוד טעימה אחת ואפשר לדבר ברצינות.",
     "אפשר לקבוע — וכל טעימה נוספת תחדד את הבחירה בפגישה.",
   ];
@@ -94,7 +96,7 @@ function MeetingCard({ doneCount }: { doneCount: number }) {
         </div>
 
         <div className="text-[10.5px] mb-1 text-left" style={{ color: "rgba(0,0,0,0.35)" }}>
-          לפחות שתי טעימות פותחות את הפגישה · וכל אחת נוספת מחדדת
+          {need === 1 ? "טעימה אחת בתחום שבחרת פותחת את הפגישה" : "לפחות שתי טעימות פותחות את הפגישה"} · וכל אחת נוספת מחדדת
         </div>
 
         <div className="text-[12px] leading-[1.65]" style={{ color: "rgba(0,0,0,0.45)" }}>
@@ -123,12 +125,17 @@ function MeetingCard({ doneCount }: { doneCount: number }) {
   );
 }
 
+const DOMAIN_HE_SHORT: Record<string, string> = Object.fromEntries(DOMAINS.map(d => [d.id, d.label]));
+
 export default function ExplorePage() {
   const [completed, setCompleted] = useState<string[]>([]);
+  /* מסלול מקוצר (9.12) — התחום שהרכז/ת סימן/ה; משנה את הנוסח, לא את הכרטיסים */
+  const [fastTrack, setFastTrack] = useState<string | null>(null);
   /** מי שהתחיל/ה ולא סיים/ה — "נשאר רק הסיכום" אחרי התעלומה, אחרת "התחלת" (22.11) */
   const [partial, setPartial] = useState<Record<string, "summary" | "started">>({});
 
   useEffect(() => {
+    setFastTrack(fastTrackDomain(localStorage));
     setCompleted(completedTastes(localStorage));
     const p: Record<string, "summary" | "started"> = {};
     for (const d of startedTastes(localStorage)) {
@@ -168,7 +175,9 @@ export default function ExplorePage() {
           <div className="px-4 py-3.5 text-[13px] leading-[1.75]" style={{ color: "rgba(0,0,0,0.55)" }}>
             <span className="font-bold" style={{ color: "rgba(0,0,0,0.7)" }}>בגלידריה חדשה — טועמים לפני שמזמינים.</span>{" "}
             קריירה? אותו דבר: כל כרטיס הוא טעימה אמיתית מהתחום (~20 דקות של עשייה, לא קריאה).
-            <span className="font-bold" style={{ color: "rgba(0,0,0,0.7)" }}> התחילו ממה שסיקרן אתכם — לפחות שתי טעימות — כדי שיהיה את מה להשוות, וכל אחת נוספת מחדדת.</span>{" "}
+            <span className="font-bold" style={{ color: "rgba(0,0,0,0.7)" }}>{fastTrack
+              ? ` כבר בחרת כיוון — ${DOMAIN_HE_SHORT[fastTrack] ?? fastTrack}. טעימה אחת בו פותחת את הפגישה, ואם מתחשק — כל תחום אחר פתוח.`
+              : " התחילו ממה שסיקרן אתכם — לפחות שתי טעימות — כדי שיהיה את מה להשוות, וכל אחת נוספת מחדדת."}</span>{" "}
             אין סדר נכון, אין בוחן, ואי אפשר לטעות 😄
           </div>
         </div>
