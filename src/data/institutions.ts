@@ -90,6 +90,20 @@ export type Institution = {
   degreeIds?: string[];
 
   /**
+   * מגמות ההנדסאים שהמכללה מלמדת (מזהים מ-majors.ts) — רק למה״ט (9.12).
+   * **התחומים של מכללה נגזרים מהמגמות** (ראה סוף הקובץ), במקום סימון גורף של
+   * "תוכנה + רשתות" לכל המכללות — זה מה שהשאיר את "חומרה" ריקה ואת "רשתות" מלאה מדי.
+   */
+  majorIds?: string[];
+
+  /**
+   * סימוכין לכל תואר או מגמה — מפתח = מזהה התואר/המגמה (9.12, בקשת נתי:
+   * "ליד המקום שבו מאמתים — קישור לסימוכין"). קישור לדף התוכנית באתר המוסד,
+   * מתי נבדק, והשם הרשמי כפי שהמוסד קורא לו. בלי סימוכין = עוד לא נבדק.
+   */
+  sources?: Record<string, { url: string; checked: string; officialName?: string }>;
+
+  /**
    * הדלתות של המוסד — התוכניות שדרכן נכנסים אליו. **רשימה ולא ערך יחיד**:
    * לבן-גוריון נכנסים גם דרך סיקט וגם דרך עתידים, ואלה שתי אפשרויות שונות
    * לאותו אדם. הראשונה ברשימה היא זו שמובילה בתצוגה ("סיקט · בן-גוריון").
@@ -126,6 +140,8 @@ export type Institution = {
   verified: string;
 };
 
+import { majorById } from "./majors";
+
 const NAVY = "#023e8a";
 const ORANGE = "#fb8500";
 
@@ -136,6 +152,10 @@ export const INSTITUTIONS: Institution[] = [
     degreeIds: ["cs", "ai", "software-eng", "ee", "info-systems-eng", "info-systems-ba", "industrial-eng", "statistics", "math", "psych-ux", "data-eng", "neuro"],
     programIds: ["sicket", "atudim"],
     name: "אוניברסיטת בן-גוריון",
+    sources: {
+      "ee": { url: "https://www.bgu.ac.il/u/faculties/engineering/departments/school-of-electrical-and-computer-engineering/message/", checked: "2026-12-09", officialName: "הנדסת חשמל ומחשבים" },
+      "ce": { url: "https://www.bgu.ac.il/u/faculties/engineering/departments/school-of-electrical-and-computer-engineering/message/", checked: "2026-12-09", officialName: "הנדסת מחשבים" },
+    },
     track: "degree",
     why: "המסלול הייעודי הקונקרטי ביותר בארץ: פסיכומטרי עד 100 נקודות מתחת לסף עדיין נשקל, רכז ייעודי לאורך כל התואר, קרן דוד עד 12,000 ₪, סבסוד מעונות והחזרי נסיעות. פארק ההייטק גב-ים צמוד לקמפוס עם צינור התמחויות אמיתי.",
     tag: "מסלול ייעודי", tagColor: ORANGE,
@@ -220,6 +240,10 @@ export const INSTITUTIONS: Institution[] = [
     degreeIds: ["cs", "ee", "industrial-eng", "statistics", "math", "psych-ux", "neuro"],
     programIds: ["tau-admas", "atudim"],
     name: "אוניברסיטת תל אביב",
+    sources: {
+      "ee": { url: "https://www.tau.ac.il/study-program?safa=1&tcid=7622&shana=2026", checked: "2026-12-09", officialName: "הנדסת חשמל" },
+      "ce": { url: "https://www.tau.ac.il/study-program?safa=1&shana=2026&tcid=8031", checked: "2026-12-09", officialName: "הנדסת מחשבים" },
+    },
     track: "degree",
     why: "תוכנית ייעודית לסטודנטים יוצאי אתיופיה באוניברסיטה מובילה: מלגות שכר לימוד ומחיה, צוות יועצות אישי, ליווי אקדמי, סדנאות למידה וסיוע כספי לשירותים במהלך הלימודים. והכי חשוב — יש מסלול קבלה חלופי למי שלא עומד בתנאי הקבלה הרגילים, ונציג קבלה מיוחדת יוצר קשר.",
     tag: "מסלול ייעודי", tagColor: ORANGE,
@@ -358,6 +382,9 @@ export const INSTITUTIONS: Institution[] = [
     id: "afeka",
     degreeIds: ["cs", "software-eng", "ee", "info-systems-eng", "industrial-eng", "statistics"],
     name: "אפקה תל-אביב",
+    sources: {
+      "ee": { url: "https://www.afeka.ac.il/academic-departments/bsc/electrical-engineering/", checked: "2026-12-09", officialName: "הנדסת חשמל" },
+    },
     track: "degree",
     why: "קבלה על בסיס בגרות בלבד, במוצהר ומנומק. בלב חגורת ההייטק, עם מכינות ״בדרך לאפקה״ למי שלא עומד בסף.",
     tag: "בגרות בלבד", tagColor: NAVY,
@@ -469,6 +496,11 @@ export const INSTITUTIONS: Institution[] = [
   {
     id: "ort",
     name: "אורט ישראל",
+    majorIds: ["m-electronics","m-medical"],
+    sources: {
+      "m-electronics": { url: "https://c.ort.org.il/course/הנדסאי-אלקטרוניקה-2/", checked: "2026-12-09", officialName: "הנדסאי אלקטרוניקה (בראודה · ק׳ ביאליק · סינגאלובסקי · רחובות)" },
+      "m-medical": { url: "https://c.ort.org.il/course/לימודי-מכשור-רפואי/", checked: "2026-12-09", officialName: "הנדסאי מכשור רפואי (בראודה · סינגאלובסקי)" },
+    },
     track: "mahat",
     why: "רשת ענפה ברחבי הארץ, לימודי ערב, מוכרת מאוד על ידי מעסיקים.",
     tag: "נפוץ", tagColor: "#2563eb",
@@ -496,6 +528,9 @@ export const INSTITUTIONS: Institution[] = [
     // אומת 18.8.2026: עתידים לתעשייה והייטק פועלת במוסד הזה
     programIds: ["atudim"],
     name: "מכון טכנולוגי חולון (HIT)",
+    sources: {
+      "ee": { url: "https://www.hit.ac.il/academic/electrical-and-electronics-engineering/bsc/", checked: "2026-12-09", officialName: "הנדסת חשמל ואלקטרוניקה" },
+    },
     track: "degree",
     why: "לימודי אחר הצהריים וערב למי שעובד. קבלה אפשרית בממוצע בגרות 102 ללא פסיכומטרי. שימו לב: מעל גיל 30 נדרשת מכינה.",
     tag: "לעובדים", tagColor: NAVY,
@@ -577,6 +612,10 @@ export const INSTITUTIONS: Institution[] = [
   {
     id: "shenkar",
     name: "מכללת שנקר",
+    majorIds: ["m-electronics"],
+    sources: {
+      "m-electronics": { url: "https://handesaim.shenkar.ac.il/לימודים-לתואר-הנדסאי/הנדסאי-אלקטרוניקה/", checked: "2026-12-09", officialName: "הנדסאי אלקטרוניקה – התמחות במערכות בינה" },
+    },
     track: "mahat",
     why: "הנדסת תוכנה עם התמחויות ב-AI וסייבר. משנה ג׳ הסטודנטים מתחילים לעבוד בפיתוח.",
     tag: "מסלול לעבודה", tagColor: "#db2777",
@@ -1187,6 +1226,9 @@ export const INSTITUTIONS: Institution[] = [
     id: "azrieli-eng",
     degreeIds: ["software-eng", "ee", "industrial-eng"],
     name: "מכללת עזריאלי להנדסה ירושלים",
+    sources: {
+      "ee": { url: "https://www.jce.ac.il/degree-in-engineering/electrical-and-electronics-engineering", checked: "2026-12-09", officialName: "הנדסת חשמל ואלקטרוניקה" },
+    },
     track: "degree",
     why: "מכללת הנדסה מתוקצבת בירושלים — תוכנה, חשמל, תעשייה וניהול. תואר הנדסי מלא בשכר לימוד מתוקצב.",
     tag: "מתוקצב", tagColor: "#2563eb",
@@ -1703,6 +1745,10 @@ export const INSTITUTIONS: Institution[] = [
     programIds: ["atudim"],
     degreeIds: ["cs", "software-eng", "ee", "info-systems-eng", "industrial-eng", "math", "data-eng"],
     name: "הטכניון",
+    sources: {
+      "ee": { url: "https://ece.technion.ac.il/degree-studies-programs/undergraduate-studies/study-programs-courses/", checked: "2026-12-09", officialName: "הנדסת חשמל" },
+      "ce": { url: "https://ece.technion.ac.il/degree-studies-programs/undergraduate-studies/study-programs-courses/", checked: "2026-12-09", officialName: "הנדסת מחשבים" },
+    },
     track: "degree",
     why: "המוסד הטכנולוגי המוביל בישראל, ואחד מארבעת מוסדות המכינה של TechLeaders — כלומר יש דלת ייעודית לקהל שלנו דרך מכינה ממומנת, לא דרך סף הקבלה.",
     warn: "בלי מכינה — סף קבלה מהגבוהים בארץ. הדרך פנימה היא המכינה, לא הרישום הישיר.",
@@ -1729,6 +1775,10 @@ export const INSTITUTIONS: Institution[] = [
     programIds: ["atudim"],
     degreeIds: ["cs", "software-eng", "ee", "industrial-eng", "statistics", "math", "info-systems-ba", "psych-ux", "data-eng", "neuro"],
     name: "אוניברסיטת בר-אילן",
+    sources: {
+      "ee": { url: "https://engineering.biu.ac.il/tracks/Electrical_Engineering", checked: "2026-12-09", officialName: "הנדסת חשמל" },
+      "ce": { url: "https://engineering.biu.ac.il/tracks/computers-engineering", checked: "2026-12-09", officialName: "הנדסת מחשבים" },
+    },
     track: "degree",
     why: "אוניברסיטה מתוקצבת ברמת גן, מוסד מכינה של TechLeaders — ונתי הצביע על תוכנית יואל כדלת ייעודית שדורשת חקירה.",
     tag: "TechLeaders", tagColor: "#2563eb",
@@ -1777,6 +1827,9 @@ export const INSTITUTIONS: Institution[] = [
     programIds: ["atudim"],
     degreeIds: ["cs", "software-eng", "ee", "info-systems-eng", "industrial-eng", "math"],
     name: "אורט בראודה — מכללה אקדמית להנדסה",
+    sources: {
+      "ee": { url: "https://w3.braude.ac.il/department/elec/bsc-elec/", checked: "2026-12-09", officialName: "הנדסת חשמל ואלקטרוניקה" },
+    },
     track: "degree",
     why: "מכללת הנדסה אקדמית מתוקצבת בכרמיאל — האופציה ההנדסית החזקה של הצפון, ותושבי הצפון זכאים שם למלגות הפריפריה.",
     tag: "צפון", tagColor: "#2563eb",
@@ -1803,6 +1856,9 @@ export const INSTITUTIONS: Institution[] = [
     programIds: ["atudim"],
     degreeIds: ["cs", "ai", "ee", "statistics", "math", "psych-ux", "neuro"],
     name: "האוניברסיטה העברית",
+    sources: {
+      "ee": { url: "https://info.huji.ac.il/bachelor/Electrical-Engineering-and-Applied-Physics", checked: "2026-12-09", officialName: "הנדסת חשמל ופיזיקה יישומית" },
+    },
     track: "degree",
     why: "מוסד מכינה של TechLeaders בירושלים — הדלת לקהל שלנו היא המכינה הממומנת, לא הרישום הישיר.",
     warn: "בלי מכינה — סף קבלה גבוה. הדרך פנימה היא המכינה.",
@@ -1896,6 +1952,12 @@ export const INSTITUTIONS: Institution[] = [
   {
     id: "mahat-tcb",
     name: "המכללה הטכנולוגית באר שבע",
+    majorIds: ["m-electronics","m-control","m-medical"],
+    sources: {
+      "m-electronics": { url: "https://www.tcb.ac.il/מסלולי-לימוד/הנדסאי-אלקטרוניקה-מחשבים/", checked: "2026-12-09", officialName: "הנדסאי אלקטרוניקה – מחשבים · וגם תקשורת (עתידאים-אלביט)" },
+      "m-control": { url: "https://www.tcb.ac.il/מסלולי-לימוד/הנדסאי-מכשור-ובקרה/", checked: "2026-12-09", officialName: "הנדסאי בקרה ואוטומציה" },
+      "m-medical": { url: "https://www.tcb.ac.il/מסלולי-לימוד/הנדסאי-הנדסה-רפואית/", checked: "2026-12-09", officialName: "הנדסאי מכשור רפואי" },
+    },
     track: "mahat",
     why: "ההיצע הטכנולוגי העשיר ביותר בדרום במסלול הנדסאים — כולל מגמת מערכות מידע, תוכנה ואלקטרוניקה.",
     tag: "מה״ט", tagColor: "#7c3aed",
@@ -1922,6 +1984,10 @@ export const INSTITUTIONS: Institution[] = [
   {
     id: "mahat-atid-bs",
     name: "מכללת עתיד — באר שבע",
+    majorIds: ["m-control"],
+    sources: {
+      "m-control": { url: "https://atid.org.il/college/beer-sheva/", checked: "2026-12-09", officialName: "הנדסאי בקרה ואוטומציה" },
+    },
     track: "mahat",
     why: "רשת עתיד הארצית, קמפוס באר שבע — הנדסאי תוכנה וחשמל בדרום.",
     tag: "מה״ט", tagColor: "#7c3aed",
@@ -1948,6 +2014,11 @@ export const INSTITUTIONS: Institution[] = [
   {
     id: "mahat-ashkelon",
     name: "המכללה האזורית אשקלון (מה״ט)",
+    majorIds: ["m-electronics","m-medical"],
+    sources: {
+      "m-electronics": { url: "https://handesaim-ashkelon.co.il/electronics-engineer", checked: "2026-12-09", officialName: "הנדסאי.ת אלקטרוניקה (התמחות תקשורת)" },
+      "m-medical": { url: "https://handesaim-ashkelon.co.il/medical-engineering", checked: "2026-12-09", officialName: "הנדסה רפואית, התמחות מכשור רפואי" },
+    },
     track: "mahat",
     why: "הנדסאי תוכנה ואלקטרוניקה באשקלון — נגיש לדרום ולעוטף.",
     tag: "מה״ט", tagColor: "#7c3aed",
@@ -1974,6 +2045,10 @@ export const INSTITUTIONS: Institution[] = [
   {
     id: "mahat-minhal-ashdod",
     name: "המכללה למינהל — אשדוד (מה״ט)",
+    majorIds: ["m-medical"],
+    sources: {
+      "m-medical": { url: "https://www.college.org.il/extensions/אשדוד/", checked: "2026-12-09", officialName: "הנדסאי מכשור רפואי" },
+    },
     track: "mahat",
     why: "הנדסאים באשדוד — חשמל, מכטרוניקה ותעו״נ.",
     tag: "מה״ט", tagColor: "#7c3aed",
@@ -2000,6 +2075,11 @@ export const INSTITUTIONS: Institution[] = [
   {
     id: "mahat-negev-sapir",
     name: "מכללת הנגב ע״ש ספיר — שדרות",
+    majorIds: ["m-medical","m-control"],
+    sources: {
+      "m-medical": { url: "https://www.sapir.ac.il/handasaim/medical_devices", checked: "2026-12-09", officialName: "הנדסה רפואית – מכשור רפואי" },
+      "m-control": { url: "https://www.sapir.ac.il/handasaim/automation", checked: "2026-12-09", officialName: "הנדסאי בקרה ואוטומציה" },
+    },
     track: "mahat",
     why: "הנדסאים בקמפוס ספיר (שער הנגב, צמוד לשדרות): חשמל, מכטרוניקה, תעו״נ ובקרה ואוטומציה.",
     tag: "מה״ט", tagColor: "#7c3aed",
@@ -2051,6 +2131,10 @@ export const INSTITUTIONS: Institution[] = [
   {
     id: "mahat-minhal-rishon",
     name: "המכללה למינהל — ראשון לציון (מה״ט)",
+    majorIds: ["m-medical"],
+    sources: {
+      "m-medical": { url: "https://www.college.org.il/extensions/ראשון-לציון/", checked: "2026-12-09", officialName: "הנדסאי מכשור רפואי" },
+    },
     track: "mahat",
     why: "הנדסאים בראשון לציון — תוכנה-סייבר, חשמל ותעו״נ (מוסד פרטי של המכללה למינהל).",
     tag: "מה״ט", tagColor: "#7c3aed",
@@ -2077,6 +2161,10 @@ export const INSTITUTIONS: Institution[] = [
   {
     id: "mahat-ruppin",
     name: "המכללה הטכנולוגית רופין (מה״ט)",
+    majorIds: ["m-control"],
+    sources: {
+      "m-control": { url: "https://ruppin-tech.co.il/departments/automation/", checked: "2026-12-09", officialName: "הנדסאי בקרה ואוטומציה" },
+    },
     track: "mahat",
     why: "הנדסאי תוכנה ומכטרוניקה בעמק חפר — נגיש מנתניה וחדרה.",
     tag: "מה״ט", tagColor: "#7c3aed",
@@ -2102,6 +2190,10 @@ export const INSTITUTIONS: Institution[] = [
   {
     id: "mahat-handasaim-ta",
     name: "הנדסאים תל אביב",
+    majorIds: ["m-medical"],
+    sources: {
+      "m-medical": { url: "https://cts.org.il/הנדסאי-רפואי/", checked: "2026-12-09", officialName: "הנדסאי מכשור רפואי" },
+    },
     track: "mahat",
     why: "בית ספר ייעודי להנדסאים בתל אביב — תוכנה, חשמל ובקרה.",
     tag: "מה״ט", tagColor: "#7c3aed",
@@ -2128,6 +2220,10 @@ export const INSTITUTIONS: Institution[] = [
   {
     id: "mahat-arazi-haifa",
     name: "בית הספר הארצי להנדסאים — חיפה",
+    majorIds: ["m-electronics"],
+    sources: {
+      "m-electronics": { url: "https://pet.ac.il/הנדסת_אלקטרוניקה", checked: "2026-12-09", officialName: "הנדסאי אלקטרוניקה ומחשבים" },
+    },
     track: "mahat",
     why: "הוותיק בצפון — היחיד שאומתו בו כל חמש מגמות הטק: תוכנה, אלקטרוניקה, חשמל, מכונות ותעו״נ. בקרית הטכניון.",
     tag: "מה״ט", tagColor: "#7c3aed",
@@ -2350,6 +2446,15 @@ export function visibleFor(track: Track, domains: Domain[]): Institution[] {
   const all = visibleByTrack(track);
   if (!domains.length) return all;
   return all.filter(i => i.domains.some(d => domains.includes(d)));
+}
+
+/**
+ * התחומים של מכללת מה״ט נגזרים מהמגמות שלה (9.12). **מוסיף ולא מחליף** — מגמות התוכנה
+ * והתקשורת עוד לא נחקרו, ולכן הסימון הידני (code, networks) נשאר עד אז. ראה majors.ts.
+ */
+for (const i of INSTITUTIONS) {
+  if (!i.majorIds?.length) continue;
+  for (const id of i.majorIds) for (const d of majorById(id)?.domains ?? []) if (!i.domains.includes(d)) i.domains.push(d);
 }
 
 /** האם בכלל קיים מסלול כזה בתחום הזה */

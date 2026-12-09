@@ -430,8 +430,22 @@ export const STATE_LABEL: Record<CourseState, string> = {
 };
 
 /** מה שהמועמד רואה. קורס שהמחזור שלו עבר נעלם מעצמו */
+/**
+ * 9.12 (נתי): קורס שהמחזור שלו עבר **נשאר מוצג**, אחרון ברשימה, עם "המחזור הבא עוד לא
+ * פורסם". עד היום הוא נעלם — ומאז אוגוסט אף אחד לא עדכן תאריכים, אז 14 מ-18 הקורסים
+ * נעלמו בשקט וסיון ראתה "אין קורסים" בפיתוח תוכנה. נעלם רק מי שסומן hidden.
+ */
 export function visibleCourses(today = new Date()): Course[] {
-  return COURSES.filter(c => c.status !== "hidden" && courseState(c, today) !== "passed");
+  const rank = (c: Course) => (courseState(c, today) === "passed" ? 1 : 0);
+  return COURSES.filter(c => c.status !== "hidden").sort((a, b) => rank(a) - rank(b));
+}
+
+/** המשפט על המחזור, למשתתף/ת — מצב "עבר" אומר שלא ידוע, לא שאין */
+export function cohortNote(c: Course, today = new Date()): string | null {
+  const st = courseState(c, today);
+  if (st === "passed") return "המחזור שפרסמנו כבר התחיל, והבא עוד לא פורסם — כדאי לשאול את הרכז/ת או בדף הקורס";
+  if (st === "unknown") return "אין מחזור מפורסם באתר — המועד נקבע מול מרכז המידע";
+  return null;
 }
 
 export function coursesFor(institutionId: string, today = new Date()): Course[] {

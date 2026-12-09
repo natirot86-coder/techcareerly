@@ -12,7 +12,9 @@ import { DOMAIN_LABEL, type Domain } from "@/data/institutions";
 import { savePathsAnswers, saveChosenDomains, logEvent, cachedCohort } from "@/lib/candidate";
 import { gateMeetingFor, meetingLabelFor, stageCountFor, isCohort, type CohortId } from "@/data/journey";
 import AlumniIntake from "./AlumniIntake";
-import { visibleCourses, type Course } from "@/data/courses";
+import { visibleCourses, cohortNote, type Course } from "@/data/courses";
+import { majorsFor, TECH_TO_DEGREE, type Major } from "@/data/majors";
+import { freshness } from "@/lib/freshness";
 import { degreesFor, ENTRY_LABEL, HAVE_CHIPS, type Degree } from "@/data/degrees";
 import { FUNDING } from "@/data/scholarships";
 import dynamic from "next/dynamic";
@@ -2324,6 +2326,7 @@ export default function PathsPage() {
           ) : (
           <>
           {activeTrack === "bootcamp" && <WrappedCourses domains={instDomains} />}
+          {activeTrack === "mahat" && <MahatPicker domains={instDomains} />}
           {activeTrack === "degree" && <DegreePicker domains={instDomains} have={hasOf(answers)}
             list={shortlist.map(s => s.name)}
             onToggleList={(name) => shortlist.find(s => s.name === name)
@@ -2386,6 +2389,7 @@ export default function PathsPage() {
                     >
                       {inList ? "✓ ברשימה שלי" : "+ הוסף לרשימה"}
                     </button>
+                    <span className="mr-auto self-center"><Checked verified={inst.verified} /></span>
                   </div>
                 </div>
               );
@@ -3065,7 +3069,16 @@ function WrappedCourses({ domains }: { domains: Domain[] }) {
                 לדעת לפני: {c.catch}
               </div>
             )}
-            <div className="text-[11.5px] font-bold mt-2.5" style={{ color: ORANGE }}>לדף הקורס ←</div>
+            {/* מחזור שעבר אינו "אין קורס" (9.12) — אומרים שלא ידוע, ולמי לפנות */}
+            {cohortNote(c) && (
+              <div className="text-[11px] leading-[1.6] mt-2 px-2.5 py-1.5 rounded-lg" style={{ background: "rgba(2,62,138,0.05)", color: "#1e3a8a" }}>
+                ⏳ {cohortNote(c)}
+              </div>
+            )}
+            <div className="flex items-center justify-between mt-2.5">
+              <div className="text-[11.5px] font-bold" style={{ color: ORANGE }}>לדף הקורס ←</div>
+              <Checked verified={c.verified} />
+            </div>
           </a>
         ))}
       </div>
@@ -3393,6 +3406,91 @@ function courseWhere(c: Course): string | null {
   // נפילה למוסד רק כשלמחזור אין מיקום משלו, וזו הערכה ולא עובדה
   const inst = INSTITUTIONS.find(i => i.id === c.institutionId);
   return inst?.address ?? inst?.city ?? null;
+}
+
+/**
+ * "עודכן 13.8.2026" בפינה של כל כרטיס (הצעת סיון, 9.12) — כדי שידעו איך להתייחס לנתון.
+ * זה מתי **אנחנו** בדקנו, לא מתי המוסד שינה. ישן = כתום/אדום. בלי תאריך = "לא אומת".
+ */
+function Checked({ verified }: { verified?: string | null }) {
+  const f = freshness(verified);
+  return <span className="text-[10.5px] whitespace-nowrap" style={{ color: f.color }} title="מתי בדקנו את הנתונים האלה לאחרונה">{f.label}</span>;
+}
+
+/**
+ * מגמות הנדסאים לתחום (9.12) — השכבה שהייתה חסרה: תחום ← מגמה ← מכללה.
+ * כל מגמה עם המכללות שמלמדות אותה **ועם קישור לדף המגמה באתר המכללה** (הסימוכין).
+ * "ליבה" לפני "קרוב", ולכל "קרוב" שורת אמת. ובסוף — "מהנדסאי לתואר": בחומרה זה מסלול
+ * שלישי אמיתי, לא הערה. מוצג רק בתחומים שיש להם מגמות ממופות (כרגע: חומרה).
+ */
+function MahatPicker({ domains }: { domains: Domain[] }) {
+  const majors = [...new Map(domains.flatMap(d => majorsFor(d)).map(m => [m.id, m])).values()]
+    .sort((a, b) => (a.fit === "core" ? 0 : 1) - (b.fit === "core" ? 0 : 1));
+  if (!majors.length) return null;
+  const colleges = (m: Major) => INSTITUTIONS.filter(i => i.track === "mahat" && i.status !== "hidden" && (i.majorIds ?? []).includes(m.id));
+  return (
+    <div className="mb-6">
+      <div className="text-[13px] font-black mb-1" style={{ color: NAVY }}>המגמות — מה לומדים, ואיפה</div>
+      <div className="text-[11.5px] mb-3" style={{ color: "rgba(0,0,0,0.45)" }}>
+        בהנדסאות הבחירה האמיתית היא המגמה. המכללה היא שאלה של מקום.
+      </div>
+      <div className="flex flex-col gap-3">
+        {majors.map(m => {
+          const list = colleges(m);
+          return (
+            <div key={m.id} className="rounded-2xl p-4" style={{ background: "#fff", border: m.fit === "core" ? `1.5px solid ${ORANGE}59` : "1px solid rgba(2,62,138,0.12)" }}>
+              <div className="flex items-start justify-between gap-2">
+                <div>
+                  <div className="text-[14px] font-black" style={{ color: NAVY }}>{m.short}</div>
+                  <div className="text-[11px]" style={{ color: "rgba(0,0,0,0.4)" }}>{m.name}</div>
+                </div>
+                <span className="text-[10.5px] font-bold px-2 py-0.5 rounded-full shrink-0"
+                  style={{ background: m.fit === "core" ? `${ORANGE}1f` : "rgba(2,62,138,0.07)", color: m.fit === "core" ? "#b45309" : NAVY }}>
+                  {m.fit === "core" ? "הליבה של התחום" : "קרוב לתחום"}
+                </span>
+              </div>
+              <div className="text-[12px] leading-[1.65] mt-1.5" style={{ color: "rgba(0,0,0,0.6)" }}>מוביל ל: {m.leadsTo}</div>
+              {m.note && <div className="text-[11.5px] leading-[1.6] mt-1.5" style={{ color: "#5c554c" }}>{m.note}</div>}
+              <div className="text-[11.5px] font-bold mt-3 mb-1.5" style={{ color: NAVY }}>
+                {list.length ? `איפה: ${list.length} מכללות` : "לא מצאנו מכללה עם המגמה הזו — לשאול את הרכז/ת"}
+              </div>
+              <div className="flex flex-col gap-1.5">
+                {list.map(i => {
+                  const src = i.sources?.[m.id];
+                  return (
+                    <div key={i.id} className="flex items-center justify-between gap-2 text-[12px]">
+                      <span style={{ color: "#1c1a16" }}>{i.name}{src?.officialName ? <span style={{ color: "rgba(0,0,0,0.45)" }}> · {src.officialName}</span> : null}</span>
+                      {src?.url
+                        ? <a href={src.url} target="_blank" rel="noopener noreferrer" className="font-bold shrink-0" style={{ color: NAVY }}>לדף המגמה ↗</a>
+                        : <Checked verified={i.verified} />}
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          );
+        })}
+      </div>
+
+      {domains.includes("hardware") && TECH_TO_DEGREE.length > 0 && (
+        <div className="rounded-2xl p-4 mt-4" style={{ background: "rgba(5,150,105,0.06)", border: "1px solid rgba(5,150,105,0.25)" }}>
+          <div className="text-[13px] font-black" style={{ color: "#047857" }}>🎓 מהנדסאי לתואר — מסלול שלישי</div>
+          <div className="text-[12px] leading-[1.65] mt-1" style={{ color: "#3d4653" }}>
+            מתחילים לעבוד אחרי שנתיים, וממשיכים לתואר כשחלק ממנו כבר מאחוריך. מכללות מקבלות תעודת הנדסאי
+            בלי פסיכומטרי ועם פטור מחלק מהלימודים — בדרך כלל בתנאי שהדיפלומה משש השנים האחרונות.
+          </div>
+          <div className="flex flex-col gap-1.5 mt-2.5">
+            {TECH_TO_DEGREE.map(t => (
+              <div key={t.institution} className="text-[12px] leading-[1.55]">
+                <span className="font-bold" style={{ color: NAVY }}>{t.institution}:</span> {t.what}{" "}
+                <a href={t.url} target="_blank" rel="noopener noreferrer" className="font-bold" style={{ color: "#047857" }}>↗</a>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+    </div>
+  );
 }
 
 function Chip13({ text, color }: { text: string; color: string }) {
