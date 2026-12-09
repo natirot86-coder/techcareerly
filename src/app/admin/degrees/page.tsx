@@ -17,6 +17,8 @@ import Link from "next/link";
 import { DEGREES, ENTRY_LABEL, type Degree } from "@/data/degrees";
 import { INSTITUTIONS, DOMAIN_LABEL, type Domain } from "@/data/institutions";
 import { loadDraft, saveDraft } from "@/lib/adminDraft";
+import CoverageGrid from "@/components/admin/CoverageGrid";
+import { isManagerIdentity, isOwnerIdentity } from "@/lib/coordinatorAuth";
 import { FUNDING } from "@/data/scholarships";
 
 const HEEBO = { fontFamily: "'Heebo', sans-serif", fontWeight: 900 };
@@ -29,7 +31,7 @@ const DOMAINS: Domain[] = ["data", "code", "cyber", "networks", "hardware", "ai"
 export default function AdminDegreesPage() {
   const [items, setItems] = useState<Degree[]>(DEGREES);
   const [activeDomain, setActiveDomain] = useState<Domain>("data");
-  const [view, setView] = useState<"map3" | "matrix" | "list">("map3");
+  const [view, setView] = useState<"coverage" | "map3" | "matrix" | "list">("coverage");
   const [dirty, setDirty] = useState(false);
   const [toast, setToast] = useState("");
 
@@ -95,7 +97,7 @@ export default function AdminDegreesPage() {
       <div style={{ background: "#fff", borderBottom: "1px solid rgba(0,0,0,0.08)", padding: "10px 24px", position: "sticky", top: 0, zIndex: 10 }}>
         <div style={{ maxWidth: 1080, margin: "0 auto", display: "flex", gap: 6, flexWrap: "wrap", alignItems: "center" }}>
           <div style={{ display: "flex", gap: 2, padding: 2, borderRadius: 9, background: "rgba(0,0,0,0.05)", marginLeft: 10 }}>
-            {([["map3", "מיפוי"], ["matrix", "מטריצת כיסוי"], ["list", "עריכת תארים"]] as const).map(([v, l]) => (
+            {([["coverage", "תחום × מסלול"], ["map3", "מיפוי"], ["matrix", "מטריצת כיסוי"], ["list", "עריכת תארים"]] as const).map(([v, l]) => (
               <button key={v} onClick={() => setView(v)}
                 style={{
                   fontSize: 12, fontWeight: 700, padding: "5px 13px", borderRadius: 7, border: "none", cursor: "pointer",
@@ -122,6 +124,8 @@ export default function AdminDegreesPage() {
 
       {view === "map3" && <Level3 items={items} onToggle={toggleInst} />}
 
+      {/* תחום × מסלול (9.12) — נגזר מהנתונים; רכזים במילים, מנהלים עם הסימונים הטכניים */}
+      {view === "coverage" && <div style={{ padding: "0 4px" }}><CoverageGrid manager={isManagerIdentity() || isOwnerIdentity()} /></div>}
       {view === "matrix" && <CoverageMatrix degrees={items} />}
 
       {view === "list" && (
