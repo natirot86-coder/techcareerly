@@ -279,6 +279,13 @@ export default function AdminInstitutionsPage() {
                   <button onClick={() => setOpenId(open ? null : inst.id)} className="flex-1 text-right flex items-center gap-3 min-w-0">
                     <span className="text-[13px]" style={{ color: "rgba(0,0,0,0.3)", transform: open ? "rotate(180deg)" : "none" }}>▾</span>
                     <span className="text-[13.5px] font-black truncate" style={{ color: NAVY }}>{inst.name}</span>
+                    {/* סימוכין ליד האישור (נתי 9.12): קישור לכל תואר/מגמה שנבדקו — או "בלי סימוכין" */}
+                    {inst.sources && Object.keys(inst.sources).length > 0
+                      ? Object.entries(inst.sources).map(([k, src]) => (
+                          <a key={k} href={src.url} target="_blank" rel="noopener noreferrer" title={`${src.officialName ?? k} · נבדק ${src.checked}`}
+                            className="text-[10.5px] font-bold px-1.5 py-0.5 rounded shrink-0" style={{ background: "rgba(5,150,105,0.1)", color: "#047857" }}>🔗 {k}</a>
+                        ))
+                      : <span className="text-[10.5px] font-bold px-1.5 py-0.5 rounded shrink-0" style={{ background: "rgba(251,133,0,0.1)", color: "#b45309" }}>בלי סימוכין</span>}
                     <span className="text-[10.5px] font-bold px-2 py-0.5 rounded-full shrink-0"
                       style={{ background: st.bg, color: st.color }}>{st.label}</span>
                     <span className="text-[11px] shrink-0" style={{ color: "rgba(0,0,0,0.35)" }}>{TRACK_LABEL[inst.track]}</span>

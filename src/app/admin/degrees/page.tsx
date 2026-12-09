@@ -618,6 +618,12 @@ function CoverageMatrix({ degrees }: { degrees: Degree[] }) {
                           }}>
                           {on ? "✓" : ""}
                         </button>
+                        {/* סימוכין ליד הסימון (נתי 9.12): 🔗 = נבדק באתר המוסד; ? = מסומן בלי מקור */}
+                        {on && (inst.sources?.[d.id]
+                          ? <a href={inst.sources[d.id].url} target="_blank" rel="noopener noreferrer"
+                              title={`${inst.sources[d.id].officialName ?? d.name} · נבדק ${inst.sources[d.id].checked}`}
+                              style={{ display: "block", fontSize: 10, color: "#047857", textDecoration: "none", marginTop: 2 }}>🔗</a>
+                          : <span title="מסומן בלי סימוכין — לא נבדק באתר המוסד" style={{ display: "block", fontSize: 10, color: "#b45309", marginTop: 2 }}>?</span>)}
                       </td>
                     );
                   })}

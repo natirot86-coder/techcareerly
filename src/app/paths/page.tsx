@@ -16,6 +16,7 @@ import { visibleCourses, cohortNote, type Course } from "@/data/courses";
 import { majorsFor, TECH_TO_DEGREE, type Major } from "@/data/majors";
 import { freshness } from "@/lib/freshness";
 import { fastTrackDomain } from "@/lib/tastes";
+import { CourseDetail, MajorDetail } from "./CourseDetail";
 import { degreesFor, ENTRY_LABEL, HAVE_CHIPS, type Degree } from "@/data/degrees";
 import { FUNDING } from "@/data/scholarships";
 import dynamic from "next/dynamic";
@@ -3039,8 +3040,7 @@ function WrappedCourses({ domains }: { domains: Domain[] }) {
       </div>
       <div className="flex flex-col gap-3">
         {courses.map((c: Course) => (
-          <a key={c.id} href={c.link} target="_blank" rel="noopener noreferrer"
-            className="block rounded-2xl p-4 active:scale-[0.99] transition-transform"
+          <div key={c.id} className="block rounded-2xl p-4"
             style={{ background: "#fff", border: "1.5px solid rgba(251,133,0,0.35)", boxShadow: "0 2px 10px rgba(251,133,0,0.08)" }}>
             <div className="flex items-start justify-between gap-2">
               <div className="text-[14px] font-black" style={{ color: NAVY }}>{c.name}</div>
@@ -3081,11 +3081,12 @@ function WrappedCourses({ domains }: { domains: Domain[] }) {
                 ⏳ {cohortNote(c)}
               </div>
             )}
+            <CourseDetail c={c} />
             <div className="flex items-center justify-between mt-2.5">
-              <div className="text-[11.5px] font-bold" style={{ color: ORANGE }}>לדף הקורס ←</div>
+              <a href={c.link} target="_blank" rel="noopener noreferrer" className="text-[11.5px] font-bold" style={{ color: ORANGE }}>לדף הקורס ↗</a>
               <Checked verified={c.verified} />
             </div>
-          </a>
+          </div>
         ))}
       </div>
     </div>
@@ -3457,6 +3458,7 @@ function MahatPicker({ domains }: { domains: Domain[] }) {
               </div>
               <div className="text-[12px] leading-[1.65] mt-1.5" style={{ color: "rgba(0,0,0,0.6)" }}>מוביל ל: {m.leadsTo}</div>
               {m.note && <div className="text-[11.5px] leading-[1.6] mt-1.5" style={{ color: "#5c554c" }}>{m.note}</div>}
+              <MajorDetail m={m} />
               <div className="text-[11.5px] font-bold mt-3 mb-1.5" style={{ color: NAVY }}>
                 {list.length ? `איפה: ${list.length} מכללות` : "לא מצאנו מכללה עם המגמה הזו — לשאול את הרכז/ת"}
               </div>
