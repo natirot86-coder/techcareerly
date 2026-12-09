@@ -3,7 +3,7 @@ import { useState, useEffect } from "react";
 import Link from "next/link";
 import BottomNav from "@/components/ui/BottomNav";
 import JourneyStrip from "@/components/ui/JourneyStrip";
-import { completedTastes, startedTastes, TASTES_FOR_MEETING_2 } from "@/lib/tastes";
+import { completedTastes, startedTastes, tastesNeeded, TASTES_FOR_MEETING_2 } from "@/lib/tastes";
 
 const HEEBO = { fontFamily: "'Heebo', sans-serif", fontWeight: 900 };
 const ORANGE = "#fb8500";
@@ -22,7 +22,9 @@ const DOMAINS = [
 ];
 
 function MeetingCard({ doneCount }: { doneCount: number }) {
-  const unlocked = doneCount >= TASTES_FOR_MEETING_2;
+  /* מסלול מקוצר (9.12): טעימה אחת במקום שתיים — ההגדרה ב-tastes.ts */
+  const need = typeof window !== "undefined" ? tastesNeeded(localStorage) : TASTES_FOR_MEETING_2;
+  const unlocked = doneCount >= need;
 
   const copyByState = [
     "שיחה בלי טעימות = 20 דקות של 'לא יודע מה אני רוצה'. שיחה אחרי לפחות 2 טעימות = שיחה שמגיעה לאיפשהו — וכל טעימה נוספת מחדדת.",
@@ -114,7 +116,7 @@ function MeetingCard({ doneCount }: { doneCount: number }) {
           className="py-3.5 text-center text-[12.5px] font-bold"
           style={{ background: "rgba(0,0,0,0.04)", color: "rgba(0,0,0,0.22)" }}
         >
-          {TASTES_FOR_MEETING_2 - doneCount === 1 ? "נפתח אחרי עוד טעימה אחת" : `נפתח אחרי ${Math.max(0, TASTES_FOR_MEETING_2 - doneCount)} טעימות נוספות`}
+          {need - doneCount === 1 ? "נפתח אחרי עוד טעימה אחת" : `נפתח אחרי ${Math.max(0, need - doneCount)} טעימות נוספות`}
         </div>
       )}
     </div>

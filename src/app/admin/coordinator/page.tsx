@@ -263,6 +263,7 @@ function describe(e: Ev): string {
     case "intro_done":             return "סיים/ה את המבוא לעולם ההייטק 🌍";
     case "waiting_prep_open":      return "קרא/ה את ההכנה לפגישה";
     case "waiting_booked_self_declared": return "סימן/ה 'כבר קבעתי'";
+    case "fast_track_set":          return s(p.domain) ? `${s(p.by)} סימן/ה מסלול מקוצר: ${dom(p.domain)} ⚡` : `${s(p.by)} ביטל/ה את המסלול המקוצר`;
     case "recording_open":         return `פתח/ה הקלטה: ${recordingById(s(p.id))?.title ?? s(p.id)} 🎥`;
     case "recording_slides":       return `פתח/ה מצגת: ${recordingById(s(p.id))?.title ?? s(p.id)}`;
     default: {
@@ -488,6 +489,8 @@ type Person = {
   coordinatorName?: string | null;
   phoneVerified?: boolean;
   cohort?: string;
+  /** מסלול מקוצר (9.12): התחום שהרכז/ת סימן/ה — פגישה 2 אחרי טעימה אחת. null = רגיל */
+  fastTrack?: string | null;
   /* השדות הגולמיים לעריכה (8.10) — name/anonymous למעלה נגזרים מהם */
   firstName?: string | null; lastName?: string | null;
   gender?: "male" | "female" | "other" | null; age?: number | null;
@@ -572,9 +575,13 @@ function buildStations(p: Person): Station[] {
       chips: m1ok ? [{ text: "״היה טוב״", kind: "quote" as const }]
         : m1missed ? [{ text: "לא הצליח/ה להגיע", kind: "alert" as const }] : [],
       events: [...by("meeting_open", pr => S(pr.n) === "1"), ...by("meeting_booked", pr => S(pr.n) === "1"), ...by("meeting1_checkin")] },
-    { done: tasted.length >= 2, only: ["main"] as const, id: "taste", stage: "טעימות הייטק", title: "טעימות תחומים", emoji: "🧪",
+    /* מסלול מקוצר (9.12): טעימה אחת מספיקה — אותה הגדרה כמו במסך המשתתף (tastes.ts) */
+    { done: tasted.length >= (p.fastTrack ? 1 : 2), only: ["main"] as const, id: "taste", stage: "טעימות הייטק", title: "טעימות תחומים", emoji: "🧪",
       date: latest("scct_done")?.at ?? latest("sim_start")?.at ?? null,
-      chips: tasted.length ? [{ text: "טעם/ה: " + tasted.map(dom).join(", "), kind: "info" as const }] : [],
+      chips: [
+        ...(p.fastTrack ? [{ text: `מסלול מקוצר: ${dom(p.fastTrack)} — טעימה אחת מספיקה`, kind: "info" as const }] : []),
+        ...(tasted.length ? [{ text: "טעם/ה: " + tasted.map(dom).join(", "), kind: "info" as const }] : []),
+      ],
       events: [...by("sim_start"), ...by("scct_done"), ...by("taste_done")] },
     /*
       המועמד עונה בעצמו אם הפגישה התקיימה (שכבה 2 של שער 27.8),
@@ -697,6 +704,58 @@ const NODE_COLOR: Record<Station["state"], { bg: string; border: string; icon: s
   future:  { bg: "#fbf9f5", border: "#e2ddd3", icon: "#a8a195" },
 };
 
+/**
+ * מסלול מקוצר (9.12, נתי) — למי שכבר סגור/ה על תחום. הרכז/ת מסמן/ת אחרי פגישה 1,
+ * ופגישה 2 נפתחת למשתתף/ת אחרי טעימה **אחת** בתחום (לא שתיים). בחירה, לא דילוג:
+ * "אני יודע מה אני רוצה" הרבה פעמים אומר שמכירים את השם של התחום ולא את העבודה.
+ */
+function FastTrackControl({ p, onSaved }: { p: Person; onSaved: () => void }) {
+  const [open, setOpen] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState("");
+  async function save(domain: string | null) {
+    setBusy(true); setErr("");
+    try {
+      const r = await fetch("/api/coordinator/fast-track", { method: "POST",
+        headers: { "Content-Type": "application/json", ...(await coordinatorAuthHeaders()) },
+        body: JSON.stringify({ candidateId: p.id, domain }) });
+      const j = await r.json();
+      if (!r.ok) { setErr(j.error ?? "לא נשמר"); return; }
+      setOpen(false); onSaved();
+    } catch { setErr("אין חיבור"); } finally { setBusy(false); }
+  }
+  const btn = { border: "1px solid rgba(2,62,138,0.18)", background: p.fastTrack ? "rgba(251,133,0,0.1)" : "#fff",
+    color: p.fastTrack ? "#b45309" : NAVY, borderRadius: 999, padding: "4px 12px", fontSize: 12.5, fontWeight: 800,
+    cursor: "pointer", fontFamily: "'Heebo', sans-serif" } as const;
+  return (
+    <span style={{ position: "relative", display: "inline-block" }}>
+      <button onClick={() => setOpen(o => !o)} title="פגישה 2 אחרי טעימה אחת בתחום שכבר בחר/ה" style={btn}>
+        {p.fastTrack ? `⚡ מסלול מקוצר: ${DOMAIN_HE[p.fastTrack] ?? p.fastTrack}` : "⚡ מסלול מקוצר"}
+      </button>
+      {open && (
+        <div style={{ position: "absolute", top: "110%", insetInlineStart: 0, zIndex: 20, background: "#fff", border: "1px solid rgba(2,62,138,0.18)",
+          borderRadius: 12, padding: 12, boxShadow: "0 8px 24px rgba(2,62,138,.12)", width: 260, fontFamily: "'Heebo', sans-serif" }}>
+          <div style={{ fontSize: 12.5, color: "#5c554c", lineHeight: 1.6, marginBottom: 8 }}>
+            כבר סגור/ה על תחום? טעימה <b>אחת</b> בו פותחת את פגישה 2, והוא יסומן כראשי בשלב המסלולים.
+          </div>
+          <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
+            {Object.entries(DOMAIN_HE).map(([id, he]) => (
+              <button key={id} disabled={busy} onClick={() => save(id)} style={{ border: "1px solid rgba(2,62,138,0.15)", borderRadius: 999,
+                padding: "3px 10px", fontSize: 12, cursor: "pointer", fontFamily: "'Heebo', sans-serif",
+                background: p.fastTrack === id ? ORANGE : "#fff", color: p.fastTrack === id ? "#fff" : NAVY }}>{he}</button>
+            ))}
+          </div>
+          {p.fastTrack && (
+            <button disabled={busy} onClick={() => save(null)} style={{ marginTop: 8, border: "none", background: "none", cursor: "pointer",
+              color: "#b42318", fontSize: 12.5, fontWeight: 700, padding: 0, fontFamily: "'Heebo', sans-serif" }}>ביטול המסלול המקוצר</button>
+          )}
+          {err && <div style={{ color: "#b42318", fontSize: 12, marginTop: 6 }}>{err}</div>}
+        </div>
+      )}
+    </span>
+  );
+}
+
 function JourneyMap({ p: person, onBack, onSaved, webinars }: { p: Person; onBack: () => void; onSaved: () => void; webinars?: string }) {
   /* עדכון אופטימי אחרי הזנת טלפון — כדי שלא צריך לטעון מחדש את כל התור */
   const [phoneOverride, setPhoneOverride] = useState<string | null>(null);
@@ -812,6 +871,7 @@ function JourneyMap({ p: person, onBack, onSaved, webinars }: { p: Person; onBac
               >
                 ✏️ עריכת פרטים
               </button>
+              <FastTrackControl p={p} onSaved={onSaved} />
               <button
                 onClick={() => setShowStatus(true)}
                 title="סטטוס הליווי (פעיל / בסיכון / דרוש טיפול) וגיל"

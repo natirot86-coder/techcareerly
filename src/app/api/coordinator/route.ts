@@ -47,7 +47,7 @@ export async function GET(req: NextRequest) {
   */
   const [candidates, events, tasks, scct, ranks] = await Promise.all([
     fetchAll(() => db.from("candidates")
-      .select("id, first_name, last_name, gender, age, status, region, current_stage, last_active_at, created_at, chosen_domain, coordinator_id, cohort, phone, phone_verified, onboarding_completed_at, is_test, tag")
+      .select("id, first_name, last_name, gender, age, status, region, current_stage, last_active_at, created_at, chosen_domain, coordinator_id, cohort, phone, phone_verified, onboarding_completed_at, is_test, tag, fast_track_domain")
       .order("last_active_at", { ascending: false, nullsFirst: false }).order("id")),
     fetchAll(() => db.from("funnel_events")
       .select("candidate_id, name, props, created_at")
@@ -285,6 +285,7 @@ export async function GET(req: NextRequest) {
       /* בוגרי טק-קריירה מדלגים על שלב הטעימות — בלי זה הם ייראו לרכזת
          תקועים לנצח בתחנה שאינה שלהם, ותור החילוץ יתמלא ברעש */
       cohort: c.cohort ?? "main",
+      fastTrack: (c.fast_track_domain as string | null) ?? null,
       ranked: myRanks,
       lastActive: iso(seenAt),
       lastAction: doing?.created_at ?? null,

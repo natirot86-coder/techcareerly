@@ -164,7 +164,12 @@ export async function refreshCohort(): Promise<CohortId> {
   if (q?.has("demo") && isCohort(q.get("cohort"))) return q.get("cohort") as CohortId;
   const c = await getCandidate();
   const v = isCohort(c?.cohort) ? c!.cohort : "main";
-  try { localStorage.setItem("cohort", v); } catch { /* ignore */ }
+  try {
+    localStorage.setItem("cohort", v);
+    /* מסלול מקוצר (9.12) — נגזר מהשרת בכל טעינה; ריק = המסלול הרגיל */
+    const ft = (c as { fast_track_domain?: string | null } | null)?.fast_track_domain;
+    if (ft) localStorage.setItem("fast-track", ft); else localStorage.removeItem("fast-track");
+  } catch { /* ignore */ }
   return v;
 }
 

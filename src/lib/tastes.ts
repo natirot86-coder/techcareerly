@@ -13,6 +13,22 @@ export const TASTES_FOR_MEETING_2 = 2;
 
 type Reader = Pick<Storage, "getItem">;
 
+/**
+ * מסלול מקוצר (9.12, נתי): מי שכבר סגור/ה על תחום. הרכז/ת מסמן/ת אחרי פגישה 1
+ * (`candidates.fast_track_domain`, מגיע לדפדפן דרך refreshCohort ⇐ `fast-track`).
+ * פגישה 2 נפתחת אחרי **טעימה אחת** — "אני יודע מה אני רוצה" הרבה פעמים אומר שמכירים
+ * את השם של התחום ולא את העבודה, ו-20 דקות הן בדיקת מציאות, לא חסם.
+ */
+export function fastTrackDomain(ls: Reader): string | null {
+  const v = ls.getItem("fast-track");
+  return v && (TASTE_DOMAINS as readonly string[]).includes(v) ? v : null;
+}
+
+/** כמה טעימות שלמות צריך — 1 במסלול המקוצר, 2 בכל השאר. **כל המסכים קוראים מכאן.** */
+export function tastesNeeded(ls: Reader): number {
+  return fastTrackDomain(ls) ? 1 : TASTES_FOR_MEETING_2;
+}
+
 function journey(ls: Reader, d: string): Record<string, unknown> | null {
   try { return JSON.parse(ls.getItem(`${d}-journey`) || "null"); } catch { return null; }
 }

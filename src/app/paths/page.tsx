@@ -15,6 +15,7 @@ import AlumniIntake from "./AlumniIntake";
 import { visibleCourses, cohortNote, type Course } from "@/data/courses";
 import { majorsFor, TECH_TO_DEGREE, type Major } from "@/data/majors";
 import { freshness } from "@/lib/freshness";
+import { fastTrackDomain } from "@/lib/tastes";
 import { degreesFor, ENTRY_LABEL, HAVE_CHIPS, type Degree } from "@/data/degrees";
 import { FUNDING } from "@/data/scholarships";
 import dynamic from "next/dynamic";
@@ -929,6 +930,9 @@ export default function PathsPage() {
       if (savedDomain) setChosenDomain(savedDomain);
       let picked: Domain[] = [];
       try { picked = JSON.parse(localStorage.getItem("paths-domains") ?? "[]"); } catch { }
+      /* מסלול מקוצר (9.12): התחום שהרכז/ת סימן/ה כבר מסומן כראשי — אפשר לשנות בשער */
+      const ft = fastTrackDomain(localStorage) as Domain | null;
+      if (!picked.length && ft) { picked = [ft]; localStorage.setItem("paths-domains", JSON.stringify(picked)); localStorage.setItem("paths-domain", ft); }
       if (picked.length) setPickedDomains(picked);
       const savedPhase = localStorage.getItem("paths-phase") as Phase | null;
       if (savedPhase) setPhase(savedPhase);

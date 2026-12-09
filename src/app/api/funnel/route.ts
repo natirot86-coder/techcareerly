@@ -121,8 +121,9 @@ export async function GET(req: NextRequest) {
    * ממשיך להיות בדיוק מה שהוא היה, והפיילוט נוסף ולא מערבב.
    */
   const wanted = (req.nextUrl.searchParams.get("cohort") ?? "main").toLowerCase();
-  const { data: people } = await fetchAll(() => db.from("candidates").select("id, cohort, is_test").order("id"));
-  const cohortOf = new Map<string, string>((people ?? []).map(p => [String(p.id), String(p.cohort ?? "main")]));
+  const { data: people } = await fetchAll(() => db.from("candidates").select("id, cohort, is_test, fast_track_domain").order("id"));
+  /* מסלול מקוצר (9.12) נספר כקוהורט משלו ("fast") — טעימה אחת במקום שתיים הייתה מצניחה את משפך הטעימות של כולם */
+  const cohortOf = new Map<string, string>((people ?? []).map(p => [String(p.id), p.fast_track_domain ? "fast" : String(p.cohort ?? "main")]));
   /* אירועים של משתמשי בדיקה (צוות, QA) לא נספרים — אחרת כל בדיקה מזיזה את המשפך (31.10) */
   const testIds = new Set((people ?? []).filter(p => p.is_test).map(p => String(p.id)));
 

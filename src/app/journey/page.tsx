@@ -22,7 +22,7 @@ import { useRouter } from "next/navigation";
 import { JOURNEY, journeyFor, type CohortId } from "@/data/journey";
 import { cachedCohort, signOutCandidate } from "@/lib/candidate";
 import { supabase } from "@/lib/supabase";
-import { completedTastes, startedTastes, TASTES_FOR_MEETING_2 } from "@/lib/tastes";
+import { completedTastes, startedTastes, tastesNeeded } from "@/lib/tastes";
 
 const NAVY = "#023e8a";
 const ORANGE = "#fb8500";
@@ -89,8 +89,8 @@ function buildStages(): { stages: Stage[]; current: number } {
       stops: [
         ...tasted.map(d => ({ label: `טעמת ${DOMAIN_HE[d]}`, done: true, href: `/explore/${d}` })),
         ...started.map(d => ({ label: `התחלת לטעום ${DOMAIN_HE[d]} — נשאר לסיים`, done: false, href: `/explore/${d}` })),
-        ...(tasted.length < TASTES_FOR_MEETING_2
-          ? [{ label: TASTES_FOR_MEETING_2 - tasted.length === 1 ? "עוד טעימה שלמה אחת והפגישה נפתחת" : `עוד ${TASTES_FOR_MEETING_2 - tasted.length} טעימות שלמות והפגישה נפתחת`, done: false, href: "/explore" }]
+        ...(tasted.length < tastesNeeded(localStorage)
+          ? [{ label: tastesNeeded(localStorage) - tasted.length === 1 ? "עוד טעימה שלמה אחת והפגישה נפתחת" : `עוד ${tastesNeeded(localStorage) - tasted.length} טעימות שלמות והפגישה נפתחת`, done: false, href: "/explore" }]
           : []),
         { label: "סיכמת את הטעימות", done: has("explore-results"), href: "/explore/results" },
       ],

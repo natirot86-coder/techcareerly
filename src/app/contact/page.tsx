@@ -6,7 +6,7 @@ import BottomNav from "@/components/ui/BottomNav";
 import Link from "next/link";
 import { currentMeeting, MEETING_META, genderMeetingWhat, type MeetingNum } from "@/data/meetings";
 import { logEvent, myCoordinator, cachedCohort } from "@/lib/candidate";
-import { completedTastes, TASTES_FOR_MEETING_2 } from "@/lib/tastes";
+import { completedTastes, tastesNeeded } from "@/lib/tastes";
 
 const HEEBO = { fontFamily: "'Heebo', sans-serif", fontWeight: 900 };
 
@@ -62,7 +62,7 @@ export default function ContactPage() {
       ? (Number(param) as MeetingNum)
       : currentMeeting(localStorage);
     const q = new URLSearchParams(window.location.search);
-    const missing = TASTES_FOR_MEETING_2 - completedTastes(localStorage).length;
+    const missing = tastesNeeded(localStorage) - completedTastes(localStorage).length;
     if (n === 2 && missing > 0 && cachedCohort() !== "alumni" && !q.has("demo")
         && localStorage.getItem("meeting-2-booked") !== "true") {
       setTastesMissing(missing);
