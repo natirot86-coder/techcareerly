@@ -15,6 +15,18 @@ import { TASTE_DOMAINS } from "@/lib/tastes";
 
 export const dynamic = "force-dynamic";
 
+/** GET ?candidateId= — המצב הנוכחי, כדי שהכפתור בטופס העריכה יציג "מסלול מקוצר: סייבר" ולא רק "מסלול מקוצר" */
+export async function GET(req: NextRequest) {
+  const auth = await verifyCoordinator(req);
+  if (!auth.ok) return NextResponse.json({ error: auth.error }, { status: auth.status });
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL, key = process.env.SUPABASE_SECRET_KEY;
+  if (!url || !key) return NextResponse.json({ error: "no db" }, { status: 503 });
+  const id = req.nextUrl.searchParams.get("candidateId") ?? "";
+  const { data } = await createClient(url, key, { auth: { persistSession: false } })
+    .from("candidates").select("fast_track_domain").eq("id", id).maybeSingle();
+  return NextResponse.json({ domain: data?.fast_track_domain ?? null });
+}
+
 export async function POST(req: NextRequest) {
   const auth = await verifyCoordinator(req);
   if (!auth.ok) return NextResponse.json({ error: auth.error }, { status: auth.status });

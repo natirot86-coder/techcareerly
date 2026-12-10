@@ -15,7 +15,7 @@
 
 import { useEffect } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
-import { touchActivity, syncTasteProgress, updateCurrentStage } from "@/lib/candidate";
+import { touchActivity, syncTasteProgress, updateCurrentStage, refreshCohort } from "@/lib/candidate";
 import { pullState, pushState } from "@/lib/stateSync";
 
 /* משיכה מהשרת פעם אחת לכל טעינת דף; משם והלאה רק שליחת הפרשים */
@@ -40,7 +40,7 @@ function deriveStage(): number {
   const attended = () => ["yes", "true"].includes(localStorage.getItem("meeting-1-attended") ?? "");
   return has("enrollment-doc-path") ? 6
     : has("plan-tasks") || has("plan-intro-seen") ? 5
-    : has("paths-quiz") || has("paths-journey") ? 4
+    : has("paths-quiz") || has("paths-journey") || has("fast-track") ? 4 /* מסלול מקוצר = ישר לשלב 4 (9.12) */
     : has("waiting-taste") && attended() ? 3
     : flag("meeting-1-booked") ? 2
     : 1;
@@ -101,6 +101,11 @@ export default function ResumeTracker() {
     */
     if (!pulledThisLoad) {
       pulledThisLoad = true;
+      /*
+        🐛 9.12: הקוהורט והמסלול המקוצר הגיעו לדפדפן רק דרך JourneyStrip (explore/paths/plan) —
+        מי שנחת ב-/journey או ב-/waiting לא קיבל את הסימון של הרכז/ת. מרעננים פעם בטעינה, מכאן.
+      */
+      void refreshCohort().catch(() => {});
       pullPromise = pullState().finally(() => { pullPromise = null; });
     } else if (pullPromise) {
       void pullPromise.then(() => pushState());

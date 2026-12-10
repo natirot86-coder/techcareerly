@@ -5,7 +5,7 @@
  * מופיע בשני מקומות: בכותרת מסך המשתתף/ת, ובטופס "עריכת פרטים" (שם נתי חיפש אותו).
  * ההגדרה של "כמה טעימות" — src/lib/tastes.ts. השרת: /api/coordinator/fast-track.
  */
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { coordinatorAuthHeaders } from "@/lib/coordinatorAuth";
 
 const NAVY = "#023e8a";
@@ -21,6 +21,14 @@ export default function FastTrackControl({ candidateId, current, onSaved }: { ca
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState("");
   const [value, setValue] = useState<string | null | undefined>(current);
+  /* בטופס העריכה לא יודעים את המצב הנוכחי — שואלים את השרת */
+  useEffect(() => {
+    if (current !== undefined) return;
+    (async () => {
+      const r = await fetch(`/api/coordinator/fast-track?candidateId=${encodeURIComponent(candidateId)}`, { headers: await coordinatorAuthHeaders() });
+      if (r.ok) setValue((await r.json()).domain ?? null);
+    })().catch(() => {});
+  }, [candidateId, current]);
   async function save(domain: string | null) {
     setBusy(true); setErr("");
     try {

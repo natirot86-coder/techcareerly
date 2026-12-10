@@ -29,7 +29,7 @@ export function deriveStage(): number {
   }
   return has("enrollment-doc-path") ? 6
     : has("plan-tasks") || has("plan-intro-seen") ? 5
-    : has("paths-quiz") || has("paths-journey") ? 4
+    : has("paths-quiz") || has("paths-journey") || has("fast-track") ? 4 /* מסלול מקוצר = ישר לשלב 4 (9.12) */
     : has("waiting-taste") && attended() ? 3
     : flag("meeting-1-booked") ? 2
     : 1;
