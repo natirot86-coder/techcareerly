@@ -149,10 +149,10 @@ export default function ParticipantEdit({ itemId, candidateId, onClose, onSaved 
         {warn && <div style={{ fontSize: 12.5, color: "#b45309", fontWeight: 700, lineHeight: 1.6 }}>{warn}</div>}
 
         {/* מסלול מקוצר — כאן נתי חיפש אותו (9.12). נשמר מיד, לא דרך "שמירה" של הטופס */}
-        {candidateId && (
+        {(candidateId || itemId) && (
           <div style={{ display: "flex", alignItems: "center", gap: 10, padding: "10px 12px", borderRadius: 10, background: "rgba(251,133,0,0.06)", fontSize: 12.5, color: "#5c554c", flexWrap: "wrap" }}>
-            <FastTrackControl candidateId={candidateId} onSaved={() => {}} />
-            <span>סגור/ה על תחום? נפתח ישר למסלולי הלימוד. נשמר מיד.</span>
+            <FastTrackControl candidateId={candidateId} itemId={candidateId ? undefined : itemId} onSaved={() => {}} />
+            <span>{candidateId ? "סגור/ה על תחום? נפתח ישר למסלולי הלימוד. נשמר מיד." : "סגור/ה על תחום? נשמר בלוח, ונכנס לאפליקציה ברגע שיירשם/תירשם."}</span>
           </div>
         )}
         <div style={{ display: "flex", gap: 8, marginTop: 4 }}>

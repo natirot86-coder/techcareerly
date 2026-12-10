@@ -20,6 +20,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
 import { normalizePhone } from "@/lib/candidate";
+import { mondayBoard, normPhone } from "@/lib/monday";
+import { fastTrackLabelToDomain } from "@/lib/tastes";
 
 export const dynamic = "force-dynamic";
 
@@ -54,6 +56,19 @@ export async function POST(req: NextRequest) {
     const { data: staff } = await db.from("coordinators").select("phone");
     const staffPhones = new Set((staff ?? []).map(s => normalizePhone(String(s.phone ?? ""))).filter(Boolean));
     if (staffPhones.has(phone)) await db.from("candidates").update({ is_test: true }).eq("id", user.id);
+  }
+
+  /*
+    מסלול מקוצר מהלוח (10.12): הרכז/ת סימן/ה בעמודת "מסלול מקוצר" לפני שנרשם/ה.
+    אחרי אימות הטלפון מעתיקים ל-candidates — **רק אם ריק**, כדי שסימון באפליקציה לא יידרס.
+  */
+  if (phone) {
+    try {
+      const row = (await mondayBoard(null))?.find(r => r.phone === normPhone(phone));
+      const ft = fastTrackLabelToDomain(row?.fastTrack);
+      if (ft) await db.from("candidates").update({ fast_track_domain: ft, fast_track_at: new Date().toISOString(), fast_track_by: "board" })
+        .eq("id", user.id).is("fast_track_domain", null);
+    } catch { /* הלוח לא זמין — ייעשה בכניסה הבאה */ }
   }
 
   const { data: rosterRow, error: rosterError } = await db

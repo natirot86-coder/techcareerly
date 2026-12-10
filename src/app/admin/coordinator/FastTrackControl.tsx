@@ -16,7 +16,8 @@ export const DOMAIN_HE: Record<string, string> = {
   ai: "בינה מלאכותית", ux: "UX/UI", marketing: "שיווק דיגיטלי", qa: "בדיקות תוכנה",
 };
 
-export default function FastTrackControl({ candidateId, current, onSaved }: { candidateId: string; current?: string | null; onSaved: () => void }) {
+/** candidateId — באפליקציה (נכתב ל-candidates ומשוקף ללוח) · itemId — רק בלוח (עוד לא נרשם/ה; נכתב לעמודה בלוח) */
+export default function FastTrackControl({ candidateId, itemId, current, onSaved }: { candidateId?: string; itemId?: string; current?: string | null; onSaved: () => void }) {
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState("");
@@ -25,16 +26,17 @@ export default function FastTrackControl({ candidateId, current, onSaved }: { ca
   useEffect(() => {
     if (current !== undefined) return;
     (async () => {
-      const r = await fetch(`/api/coordinator/fast-track?candidateId=${encodeURIComponent(candidateId)}`, { headers: await coordinatorAuthHeaders() });
+      const q = candidateId ? `candidateId=${encodeURIComponent(candidateId)}` : `itemId=${encodeURIComponent(itemId ?? "")}`;
+      const r = await fetch(`/api/coordinator/fast-track?${q}`, { headers: await coordinatorAuthHeaders() });
       if (r.ok) setValue((await r.json()).domain ?? null);
     })().catch(() => {});
-  }, [candidateId, current]);
+  }, [candidateId, itemId, current]);
   async function save(domain: string | null) {
     setBusy(true); setErr("");
     try {
       const r = await fetch("/api/coordinator/fast-track", { method: "POST",
         headers: { "Content-Type": "application/json", ...(await coordinatorAuthHeaders()) },
-        body: JSON.stringify({ candidateId, domain }) });
+        body: JSON.stringify(candidateId ? { candidateId, domain } : { itemId, domain }) });
       const j = await r.json();
       if (!r.ok) { setErr(j.error ?? "לא נשמר"); return; }
       setValue(domain); setOpen(false); onSaved();

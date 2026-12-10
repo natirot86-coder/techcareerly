@@ -336,6 +336,8 @@ export type BoardRow = {
   mailFail: string;
   /** תגי הוובינרים כפי שהם בלוח ("א, ב"), או "" */
   webinars: string;
+  /** "מסלול מקוצר" — תווית התחום בעברית כפי שהיא בלוח, או "" (10.12) */
+  fastTrack: string;
 };
 
 const COL_EXTRA = {
@@ -347,6 +349,13 @@ const COL_EXTRA = {
   mailed: "date_mm7tvfnx", mailFail: "text_mm7yz6ar",
   /* "השתתפות בוובינרים" — תגים, כמה לכל אדם (2.11). ראה src/lib/webinars.ts */
   webinars: "dropdown_mm8qn0gc",
+  /*
+   * "מסלול מקוצר" (10.12) — dropdown עם 9 תוויות התחומים (FAST_TRACK_LABELS ב-tastes.ts).
+   * הרכז/ת מסמן/ת בלוח (או מהאפליקציה — נכתב לכאן), והאפליקציה מעתיקה ל-candidates אחרי
+   * אימות הטלפון (sync-cohort). ⚠️ מזהה העמודה מ-ENV — העמודה נוצרת בממשק מאנדיי (10.12:
+   * יצירה דרך ה-API נחסמה); בלי MONDAY_COL_FAST_TRACK הכל no-op שקט.
+   */
+  fastTrack: process.env.MONDAY_COL_FAST_TRACK ?? "",
 } as const;
 
 /*
@@ -363,7 +372,8 @@ const PRE_PROGRAM_SOURCE = "בוגר שסיון דיברה איתו";
 /** כל השורות בלוח. `coordinatorName` ריק ⇒ הכל (מנהלת/owner) */
 export async function mondayBoard(coordinatorName?: string | null): Promise<BoardRow[] | null> {
   const ids = [COL.phone, COL.email, COL.coord, COL.status, COL.source, COL_EXTRA.src, COL_EXTRA.track,
-    COL_EXTRA.gender, COL_EXTRA.city, COL_EXTRA.clicked, COL_EXTRA.mailed, COL_EXTRA.mailFail, COL_EXTRA.webinars]
+    COL_EXTRA.gender, COL_EXTRA.city, COL_EXTRA.clicked, COL_EXTRA.mailed, COL_EXTRA.mailFail, COL_EXTRA.webinars,
+    ...(COL_EXTRA.fastTrack ? [COL_EXTRA.fastTrack] : [])]
     .map(c => `"${c}"`).join(", ");
   const data = await gql<{ boards: { items_page: { items: Item[] } }[] }>(
     `{ boards(ids: ${BOARD}) { items_page(limit: 500) { items { id name
@@ -389,6 +399,7 @@ export async function mondayBoard(coordinatorName?: string | null): Promise<Boar
       mailedAt: cv(it, COL_EXTRA.mailed),
       mailFail: cv(it, COL_EXTRA.mailFail),
       webinars: cv(it, COL_EXTRA.webinars),
+      fastTrack: COL_EXTRA.fastTrack ? cv(it, COL_EXTRA.fastTrack) : "",
     }))
     /* דיווח בלבד אינו משתתף — ראה STATUS.reportOnly */
     .filter(r => r.status !== STATUS.reportOnly)
@@ -471,13 +482,15 @@ export async function mondayRow(itemId: string): Promise<BoardRow | null> {
 /** כל השורות בלי סינוני התצוגה (דיווח בלבד / בוגרי אוגוסט) — לשימוש פנימי */
 async function mondayBoardAll(): Promise<BoardRow[] | null> {
   const ids = [COL.phone, COL.email, COL.coord, COL.status, COL.source, COL_EXTRA.src, COL_EXTRA.track,
-    COL_EXTRA.gender, COL_EXTRA.city, COL_EXTRA.clicked, COL_EXTRA.mailed, COL_EXTRA.mailFail, COL_EXTRA.webinars].map(c => `"${c}"`).join(", ");
+    COL_EXTRA.gender, COL_EXTRA.city, COL_EXTRA.clicked, COL_EXTRA.mailed, COL_EXTRA.mailFail, COL_EXTRA.webinars,
+    ...(COL_EXTRA.fastTrack ? [COL_EXTRA.fastTrack] : [])].map(c => `"${c}"`).join(", ");
   const data = await gql<{ boards: { items_page: { items: Item[] } }[] }>(
     `{ boards(ids: ${BOARD}) { items_page(limit: 500) { items { id name
        column_values(ids: [${ids}]) { id text } } } } }`
   );
   if (!data) return null;
   return (data.boards?.[0]?.items_page?.items ?? []).map(it => ({
+    fastTrack: COL_EXTRA.fastTrack ? cv(it, COL_EXTRA.fastTrack) : "",
     id: it.id, name: it.name.trim(), phone: normPhone(cv(it, COL.phone)), email: cv(it, COL.email),
     coordinator: cv(it, COL.coord), status: cv(it, COL.status),
     source: cv(it, COL_EXTRA.src) || cv(it, COL.source), track: cv(it, COL_EXTRA.track),
@@ -494,6 +507,36 @@ export { mondayBoardAll };
  * ולכן mondaySetCoordinator (שמחפש לפי טלפון) לא מוצא אותו. התווית
  * מתורגמת מול הקיימות ולא ממציאים חדשה. null בשם ⇒ מנקה.
  */
+/**
+ * "מסלול מקוצר" בלוח (10.12) — קריאה וכתיבה לפי שורה, וכתיבה לפי טלפון (מראה מהאפליקציה).
+ * null = אין עמודה (ENV חסר) או אין טוקן; false = לא נמצא.
+ */
+export async function mondayGetFastTrackById(itemId: string): Promise<string | null> {
+  if (!process.env.MONDAY_TOKEN || !COL_EXTRA.fastTrack) return null;
+  const data = await gql<{ items: Item[] }>(
+    `{ items(ids: [${JSON.stringify(itemId)}]) { id column_values(ids: ["${COL_EXTRA.fastTrack}"]) { id text } } }`);
+  const it = data?.items?.[0];
+  return it ? cv(it, COL_EXTRA.fastTrack) || "" : null;
+}
+export async function mondaySetFastTrackById(itemId: string, label: string | null): Promise<boolean | null> {
+  if (!process.env.MONDAY_TOKEN || !COL_EXTRA.fastTrack) return null;
+  const ok = await gql(
+    `mutation ($b: ID!, $i: ID!, $v: JSON!) { change_multiple_column_values(board_id: $b, item_id: $i, column_values: $v) { id } }`,
+    { b: BOARD, i: itemId, v: JSON.stringify({ [COL_EXTRA.fastTrack]: label ? { labels: [label] } : { labels: [] } }) }
+  );
+  return !!ok;
+}
+export async function mondaySetFastTrackByPhone(phone: string, label: string | null): Promise<boolean | null> {
+  if (!process.env.MONDAY_TOKEN || !COL_EXTRA.fastTrack) return null;
+  const p = normPhone(phone);
+  if (!p) return false;
+  const data = await gql<{ boards: { items_page: { items: Item[] } }[] }>(
+    `{ boards(ids: ${BOARD}) { items_page(limit: 500) { items { id column_values(ids: ["${COL.phone}"]) { id text } } } } }`);
+  const hit = (data?.boards?.[0]?.items_page?.items ?? []).find(it => normPhone(cv(it, COL.phone)) === p);
+  if (!hit) return false;
+  return mondaySetFastTrackById(hit.id, label);
+}
+
 export async function mondaySetCoordinatorById(itemId: string, coordinatorName: string | null): Promise<boolean | null> {
   if (!process.env.MONDAY_TOKEN) return null;
   const label = coordinatorName ? await resolveCoordLabel(coordinatorName) : null;

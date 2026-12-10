@@ -8,6 +8,14 @@
  */
 export const TASTE_DOMAINS = ["code", "data", "networks", "hardware", "cyber", "ai", "ux", "marketing", "qa"] as const;
 
+/** תוויות "מסלול מקוצר" — זהות בלוח אינטק (עמודת dropdown) ובאפליקציה. **מקום אחד.** */
+export const FAST_TRACK_LABELS: Record<(typeof TASTE_DOMAINS)[number], string> = {
+  code: "פיתוח תוכנה", data: "דאטה", networks: "רשתות", hardware: "חומרה ואלקטרוניקה", cyber: "סייבר",
+  ai: "בינה מלאכותית", ux: "UX/UI", marketing: "שיווק דיגיטלי", qa: "בדיקות תוכנה",
+};
+export const fastTrackLabelToDomain = (label: string | null | undefined): string | null =>
+  (Object.entries(FAST_TRACK_LABELS).find(([, he]) => he === (label ?? "").trim())?.[0]) ?? null;
+
 /** כמה טעימות צריך לפני פגישה 2 — מהמערך ("לפחות 2 טעימות") */
 export const TASTES_FOR_MEETING_2 = 2;
 
