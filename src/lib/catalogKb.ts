@@ -30,6 +30,11 @@ export type CatalogItem = {
   /** איפה זה באפליקציה — למשתתף/ת ולניהול */
   screen: string;
   url?: string;
+  /**
+   * מתי **אנחנו** בדקנו (ISO, יום) — מוצג על הצ'יפ בכל תשובה (נתי 10.12: "שהרכזת תדע אם לבדוק שוב").
+   * ריק = אין תאריך אימות — ואז זה מוצג כ"לא אומת", לא מוסתר.
+   */
+  checked?: string;
 };
 
 const TRACK_HE: Record<Track, string> = { degree: "תואר", mahat: "מה״ט (הנדסאים)", bootcamp: "הכשרה מקצועית", prep: "מכינה" };
@@ -38,20 +43,22 @@ const degName = (id: string) => DEGREES.find(d => d.id === id)?.name ?? id;
 const doms = (ds: readonly string[]) => ds.map(d => DOMAIN_LABEL[d as keyof typeof DOMAIN_LABEL] ?? d).join(", ");
 const dm = (x: { d: number; m: number }) => `${x.d}.${x.m}`;
 const verifiedLine = (v?: string | null) => { const d = parseVerified(v); return d ? `אומת אצלנו: ${d.getDate()}.${d.getMonth() + 1}.${d.getFullYear()}` : "לא אומת"; };
+/* ISO בלי toISOString — חצות מקומי ב-UTC+2 היה חוזר יום אחורה */
+const iso = (v?: string | null) => { const d = parseVerified(v); return d ? `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}` : undefined; };
 const line = (label: string, v?: string | number | null | boolean) => (v === undefined || v === null || v === "" || v === false ? null : `${label}: ${v}`);
 const join = (parts: (string | null)[]) => parts.filter(Boolean).join("\n");
 
 const items: CatalogItem[] = [];
 
 /* ── שכר לימוד ── */
-items.push({ id: "tuition", kind: "tuition", title: "שכר לימוד מתוקצב לתואר", unverified: false, screen: "שלב 5 — החשבון",
+items.push({ id: "tuition", kind: "tuition", title: "שכר לימוד מתוקצב לתואר", unverified: false, screen: "שלב 5 — החשבון", checked: "2026-08-15",
   text: `שכר הלימוד השנתי במוסד מתוקצב (אוניברסיטאות ומכללות ציבוריות), תשפ״ז: ${BUDGETED_TUITION.toLocaleString("he-IL")} ₪. מוסד פרטי — יקר יותר, לפי המוסד.` });
 
 /* ── מלגות ותוכניות ── */
 for (const f of FUNDING.filter(f => f.status !== "hidden")) {
   const unverified = f.status === "needs-check";
   items.push({
-    id: `funding:${f.id}`, kind: "scholarship", title: f.name, unverified, url: f.link,
+    id: `funding:${f.id}`, kind: "scholarship", title: f.name, unverified, url: f.link, checked: iso(f.verified),
     screen: "שלב 5 — מלגות והרשמה (/plan) · ניהול: /admin/scholarships",
     text: join([
       `${KIND_LABEL[f.kind]}${unverified ? " ⏳ לא מאומת — לבדוק לפני שמבטיחים" : ""}`,
@@ -77,8 +84,11 @@ for (const d of DEGREES.filter(d => d.status === "active")) {
   items.push({
     id: `degree:${d.id}`, kind: "degree", title: d.name, unverified: false,
     screen: "שלב 4 — מסלולי לימוד, כרטיס התואר · ניהול: /admin/degrees",
+    /* לתארים אין שדה אימות — התאריך הוא גיל הנתונים (עבודאטה + סקר מודעות, אוגוסט 2026; כותרת degrees.ts) */
+    checked: "2026-08-01",
     text: join([
       line("סוג", d.kind),
+      "נתוני שכר ותעסוקה: עבודאטה / משרד העבודה + סקר מודעות, אוגוסט 2026",
       d.salary ? `שכר ממוצע 5–6 שנים אחרי התואר (עבודאטה): ${d.salary.toLocaleString("he-IL")} ₪ לחודש — לא שכר התחלתי` : "שכר: אין נתון",
       d.employment ? `מועסקים: ${d.employment}%${d.inTech ? ` · מהם בענף ההייטק: ${d.inTech}%` : ""}` : null,
       `תחומים: ${doms(d.domains)}`,
@@ -108,6 +118,7 @@ for (const m of MAJORS) {
 }
 items.push({
   id: "tech-to-degree", kind: "tech-to-degree", title: "מהנדסאי/ת לתואר — נקודות זכות ופטורים", unverified: false,
+  checked: TECH_TO_DEGREE.map(t => t.checked).sort().at(-1),
   screen: "שלב 4 — מסלולי לימוד, מה״ט (״מהנדסאי לתואר״)",
   text: "מוסדות שמכירים בדיפלומת הנדסאי (חשמל/אלקטרוניקה) לקבלה או לפטור מנקודות זכות — רק מה שאומת באתר המוסד; ברוב המקרים דיפלומה מ-6 השנים האחרונות:\n" +
     TECH_TO_DEGREE.map(t => `- ${t.institution}: ${t.what} (${t.url}, אומת ${t.checked})`).join("\n") +
@@ -120,7 +131,7 @@ for (const c of COURSES.filter(c => c.status !== "hidden")) {
   const v = voucherFor(c.id, c.institutionId);
   const unverified = !parseVerified(c.verified) || st === "stale";
   items.push({
-    id: `course:${c.id}`, kind: "course", title: `${c.name} — ${instName(c.institutionId)}`, unverified, url: c.link,
+    id: `course:${c.id}`, kind: "course", title: `${c.name} — ${instName(c.institutionId)}`, unverified, url: c.link, checked: iso(c.verified),
     screen: "שלב 4 — מסלולי לימוד, הכשרה · ניהול: /admin/courses",
     text: join([
       `${unverified ? "⏳ לא אומת לאחרונה — " : ""}תחומים: ${doms(c.domains)}`,
@@ -141,7 +152,7 @@ for (const c of COURSES.filter(c => c.status !== "hidden")) {
 for (const i of INSTITUTIONS.filter(i => i.status !== "hidden")) {
   const unverified = i.status === "needs-check" || !parseVerified(i.verified);
   items.push({
-    id: `inst:${i.id}`, kind: "institution", title: i.name, unverified, url: i.link,
+    id: `inst:${i.id}`, kind: "institution", title: i.name, unverified, url: i.link, checked: iso(i.verified),
     screen: "שלב 4 — מסלולי לימוד, כרטיס המוסד · ניהול: /admin/institutions",
     text: join([
       `${TRACK_HE[i.track]}${i.city ? ` · ${i.city}` : ""}${unverified ? " ⏳ לא מאומת" : ""}`,
@@ -170,7 +181,7 @@ for (const m of Object.values(VOUCHER_MAJORS)) {
   tiers.set(k, [...(tiers.get(k) ?? []), m.name]);
 }
 items.push({
-  id: "vouchers", kind: "voucher", title: "שוברי הכשרה מקצועית של משרד העבודה", unverified: false,
+  id: "vouchers", kind: "voucher", title: "שוברי הכשרה מקצועית של משרד העבודה", unverified: false, checked: "2026-12-10",
   screen: "שלב 4 — תג 🎫 על כרטיס הקורס · ניהול: /admin/courses · תיק החפיפה, פרק השוברים",
   text: join([
     `תנאי זכאות (מאתר משרד העבודה, 10.12.2026): ${VOUCHER_ELIGIBILITY}`,

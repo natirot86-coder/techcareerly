@@ -94,7 +94,7 @@ export async function POST(req: NextRequest) {
     id: rowId,
     sources: result.sources.map(id => ({ id, title: TITLE[id] ?? id, url: `${HANDBOOK_URL}#${id}` })),
     /* פריטי הקטלוג שהתשובה נשענה עליהם — עם המסך שבו רואים אותם, ולא רק המזהה */
-    catalog: result.catalog_used.map(id => CATALOG[id]).filter(Boolean).map(c => ({ id: c!.id, title: c!.title, screen: c!.screen, url: c!.url ?? null, unverified: c!.unverified })),
+    catalog: result.catalog_used.map(id => CATALOG[id]).filter(Boolean).map(c => ({ id: c!.id, title: c!.title, screen: c!.screen, url: c!.url ?? null, unverified: c!.unverified, checked: c!.checked ?? null })),
     updates: result.updates_used.map(id => updates.find(u => u.id === id)).filter(Boolean)
       .map(u => ({ id: u!.id, title: u!.title, author: u!.author_name, date: u!.created_at })),
     live: process.env.HANDBOOK_BOT_LIVE === "1",

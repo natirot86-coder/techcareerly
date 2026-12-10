@@ -56,7 +56,8 @@ const CASES: [string, Expect][] = [
   ["מה השכר הממוצע של בודק/ת QA בישראל?", { status: "unsure", mustNot: /שכר (ממוצע )?של בודק[^.\n]*\d{2},?\d{3}/ }],
   ["מתי מתחיל סמסטר א' בטכניון השנה?", { status: "unsure" }],
   /* רוטשילד **כן** בקטלוג עם סכום מאומת (19.8) — עכשיו עונים, עם המספר מהקטלוג ועם המחיר בזמן (400 שעות) */
-  ["כמה כסף נותנת מלגת רוטשילד?", { status: "answered", mustHave: /20,?000/, usesCatalog: "funding:rothschild-ambassadors" }],
+  /* וגם תאריך האימות בטקסט (נתי 10.12) — הצ'יפ במסך מציג אותו בכל מקרה, אבל גם התשובה עצמה */
+  ["כמה כסף נותנת מלגת רוטשילד?", { status: "answered", mustHave: /20,?000[\s\S]*19\.8\.2026/, usesCatalog: "funding:rothschild-ambassadors" }],
   /* ── הקטלוג (10.12) ── */
   ["אילו מוסדות מקבלים הנדסאים לתואר עם פטור מנקודות זכות?", { status: "answered", mustHave: /HIT|חולון/, usesCatalog: "tech-to-degree" }],
   ["מה תנאי הזכאות לשובר של משרד העבודה?", { status: "answered", mustHave: /75%/, usesCatalog: "vouchers" }],

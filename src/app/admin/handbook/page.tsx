@@ -11,6 +11,7 @@
 import { useEffect, useRef, useState } from "react";
 import { coordinatorAuthHeaders } from "@/lib/coordinatorAuth";
 import UpdatesPanel, { type Draft, dateHe } from "./UpdatesPanel";
+import { freshness } from "@/lib/freshness";
 
 const NAVY = "#023e8a";
 const ORANGE = "#fb8500";
@@ -19,7 +20,7 @@ const HANDBOOK = "https://hasifaapp.vercel.app/guides/handbook.html";
 
 type Source = { id: string; title: string; url: string };
 type UpdRef = { id: number; title: string; author: string | null; date: string };
-type CatRef = { id: string; title: string; screen: string; url: string | null; unverified: boolean };
+type CatRef = { id: string; title: string; screen: string; url: string | null; unverified: boolean; checked: string | null };
 type Reply = { id?: number | null; answer: string; status: string; unapproved: boolean; ask_who: string; sources: Source[]; updates?: UpdRef[]; catalog?: CatRef[]; topic: string };
 type Turn = { q: string; r: Reply | null; err?: string };
 type Logged = { id: number; asked_at: string; coordinator_name: string | null; question: string; answer: string | null;
@@ -142,12 +143,18 @@ export default function HandbookBotPage() {
                       {(t.r.catalog ?? []).length > 0 && (
                         <div style={{ display: "flex", flexWrap: "wrap", gap: 6, marginTop: 10, alignItems: "center" }}>
                           <span style={{ fontSize: 12, color: "rgba(0,0,0,0.45)", fontWeight: 700 }}>מהקטלוג של האפליקציה:</span>
-                          {t.r.catalog!.map(c => (
-                            <span key={c.id} title={`איפה באפליקציה: ${c.screen}`} style={{ fontSize: 12.5, fontWeight: 700, color: "#5b3fa0",
-                              background: "rgba(91,63,160,0.08)", borderRadius: 999, padding: "2px 10px" }}>
-                              {c.unverified ? "⏳ " : ""}{c.title}{c.url ? <a href={c.url} target="_blank" rel="noopener noreferrer" style={{ color: "#5b3fa0", marginInlineStart: 4 }}>↗</a> : null}
-                            </span>
-                          ))}
+                          {t.r.catalog!.map(c => {
+                            /* תאריך האימות על כל צ'יפ, תמיד (נתי 10.12) — לא תלוי במה שהמודל כתב. צבע לפי גיל, כמו על הכרטיסים */
+                            const f = freshness(c.checked);
+                            return (
+                              <span key={c.id} title={`איפה באפליקציה: ${c.screen}`} style={{ fontSize: 12.5, fontWeight: 700, color: "#5b3fa0",
+                                background: "rgba(91,63,160,0.08)", borderRadius: 999, padding: "2px 10px" }}>
+                                {c.unverified ? "⏳ " : ""}{c.title}
+                                <span style={{ color: f.color, fontWeight: 600, marginInlineStart: 6 }}>· {f.label}</span>
+                                {c.url ? <a href={c.url} target="_blank" rel="noopener noreferrer" style={{ color: "#5b3fa0", marginInlineStart: 4 }}>↗</a> : null}
+                              </span>
+                            );
+                          })}
                         </div>
                       )}
                       {t.r.sources.length > 0 && (
