@@ -44,3 +44,5 @@ docs/webinar-followup.html
 public/guides/q-*.html
 public/guides/f-*.html
 nati-private/
+
+.env*.local
