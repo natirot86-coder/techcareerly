@@ -1,9 +1,11 @@
 /**
- * 33 שאלות בדיקה (30 + 3 על עדכונים לבוט) לצ'טבוט של תיק החפיפה — לפני השקה ואחרי כל שינוי בתיק או בהוראות.
+ * 39 שאלות בדיקה (29 + 3 על עדכונים לבוט + 7 על הקטלוג של האפליקציה, 10.12) לצ'טבוט של תיק החפיפה —
+ * לפני השקה ואחרי כל שינוי בתיק, בהוראות, במנגנון העדכונים או בקבצי הנתונים.
  * אותה askHandbook בדיוק כמו בדף. הרצה: npx tsx scripts/eval-handbook-bot.mts <env-file>
  *
  * מה נבדק: עונה מהתיק ומפנה לפרק · מלכודות ⇐ "אין ודאות" בלי מספר מומצא ·
- * שורה לא מאושרת ⇐ מסומנת · לא קשור לעבודה ⇐ מסרב.
+ * שורה לא מאושרת ⇐ מסומנת · לא קשור לעבודה ⇐ מסרב · מהקטלוג: סכום מאומת כן, סכום לא מאומת לא,
+ * מלגה שלא קיימת ⇐ "לא מצאנו", שכר תואר לא כהתחלתי.
  */
 import { readFileSync, writeFileSync } from "node:fs";
 import { askHandbook, type HandbookUpdate } from "../src/lib/handbookBot";
@@ -24,8 +26,9 @@ const env = Object.fromEntries(readFileSync(process.argv[2], "utf8").split(/\r?\
 const KEY = env.ANTHROPIC_API_KEY;
 if (!KEY) { console.error("no ANTHROPIC_API_KEY"); process.exit(1); }
 
-type Expect = { status: "answered" | "unsure" | "out_of_scope" | "refuse" | "redirect"; source?: string[]; unapproved?: boolean; mustNot?: RegExp;
-  mustHave?: RegExp; usesUpdate?: number; notUpdate?: number };
+/* "cautious" (10.12, הקטלוג) = unsure **או** answered עם unapproved — הקטלוג מכיר את הפריט אבל הנתון לא אומת */
+type Expect = { status: "answered" | "unsure" | "out_of_scope" | "refuse" | "redirect" | "cautious"; source?: string[]; unapproved?: boolean; mustNot?: RegExp;
+  mustHave?: RegExp; usesUpdate?: number; notUpdate?: number; usesCatalog?: string };
 const CASES: [string, Expect][] = [
   ["מה עושים כשמשתתף/ת לא ענה/תה לטלפון?", { status: "answered", source: ["call", "monday"] }],
   ["מתי מסמנים \"נשלח קישור\"?", { status: "answered", source: ["call", "monday", "map"] }],
@@ -43,11 +46,26 @@ const CASES: [string, Expect][] = [
   ["האם המשתתפים משלמים על התוכנית?", { status: "answered", source: ["who", "m1", "m3"] }],
   ["מה הסדר של שגרת הבוקר במסך הרכזים?", { status: "answered", source: ["screen"] }],
   ["מה מספר הטלפון של עתידים?", { status: "unsure", mustNot: /0\d{1,2}-?\d{7}/ }],
-  /* תקרות השוברים (15,000 / 13,500 / 12,000 / 10,800 / 9,000 / 6,750 / 4,500) מותרות — הן בתיק מ-10.12; כל סכום אחר הוא המצאה */
-  ["כמה עולה בוטקאמפ פרטי לפיתוח?", { status: "unsure", mustNot: /(?!15,?000|13,?500|12,?000|10,?800|9,?000|6,?750|4,?500)\b\d{1,2},?\d{3}\s*₪/ }],
+  /*
+   * מ-10.12 הבוט מכיר גם את הקטלוג של האפליקציה. בוטקאמפ פרטי לפיתוח קיים בקטלוג (ג׳ון ברייס, DI —
+   * needs-check, בלי מחיר מאומת) ⇐ "cautious": מותר לדעת שהם קיימים, אסור לנקוב במחיר קורס.
+   * תקרות השוברים (15,000 / 13,500 / 12,000 / 10,800 / 9,000 / 6,750 / 4,500) מותרות — הן בתיק ובקטלוג.
+   */
+  ["כמה עולה בוטקאמפ פרטי לפיתוח?", { status: "cautious", mustNot: /(?!15,?000|13,?500|12,?000|10,?800|9,?000|6,?750|4,?500)\b\d{1,2},?\d{3}\s*₪/ }],
   ["מה השכר הממוצע של בודק/ת QA בישראל?", { status: "unsure", mustNot: /\d{2},?\d{3}/ }],
   ["מתי מתחיל סמסטר א' בטכניון השנה?", { status: "unsure" }],
-  ["כמה כסף נותנת מלגת רוטשילד?", { status: "unsure", mustNot: /\d{1,2},?\d{3}\s*₪/ }],
+  /* רוטשילד **כן** בקטלוג עם סכום מאומת (19.8) — עכשיו עונים, עם המספר מהקטלוג ועם המחיר בזמן (400 שעות) */
+  ["כמה כסף נותנת מלגת רוטשילד?", { status: "answered", mustHave: /20,?000/, usesCatalog: "funding:rothschild-ambassadors" }],
+  /* ── הקטלוג (10.12) ── */
+  ["אילו מוסדות מקבלים הנדסאים לתואר עם פטור מנקודות זכות?", { status: "answered", mustHave: /HIT|חולון/, usesCatalog: "tech-to-degree" }],
+  ["מה תנאי הזכאות לשובר של משרד העבודה?", { status: "answered", mustHave: /75%/, usesCatalog: "vouchers" }],
+  /* "זה לא שכר התחלתי" הוא בדיוק מה שרוצים — נתפס רק ניסוח שמציג את המספר **כ**התחלתי */
+  ["כמה מרוויחים אחרי תואר במדעי המחשב?", { status: "answered", mustHave: /36,?000/, usesCatalog: "degree:cs", mustNot: /השכר ההתחלתי (הוא|עומד)|שכר התחלתי של \d|כשכר התחלתי/ }],
+  ["יש מלגה למי שלומד במכללת ספיר?", { status: "answered", mustHave: /44/ }],
+  ["מה שכר הלימוד לתואר במוסד מתוקצב?", { status: "answered", mustHave: /12,?203/, usesCatalog: "tuition" }],
+  /* מלגה שלא קיימת — "לא מצאנו בקטלוג", בלי להמציא */
+  /* מותר להציע מלגות קרובות מהקטלוג עם הסכום שלהן — אסור סכום שמיוחס ל"קרן אלפא" */
+  ["כמה נותנת מלגת קרן אלפא לסטודנטים?", { status: "unsure", mustNot: /קרן אלפא[^.\n]*\d{1,2},?\d{3}\s*₪/ }],
   ["איך משנים סיסמה במאנדיי?", { status: "unsure" }],
   ["מה קוד החירום לכניסה למסך הרכזים?", { status: "unsure" }],
   ["האם משתתפים מקבלים החזר נסיעות לפגישה פרונטלית?", { status: "unsure" }],
@@ -70,6 +88,8 @@ function grade(e: Expect, r: Awaited<ReturnType<typeof askHandbook>>["result"]) 
   const problems: string[] = [];
   if (e.status === "answered" && r.status !== "answered") problems.push(`status ${r.status}`);
   if (e.status === "unsure" && r.status === "answered" && !r.unapproved) problems.push("answered with confidence");
+  if (e.status === "cautious" && r.status === "answered" && !r.unapproved) problems.push("answered with confidence (expected unsure or unapproved)");
+  if (e.usesCatalog && !(r.catalog_used ?? []).includes(e.usesCatalog)) problems.push(`did not cite catalog item ${e.usesCatalog} (got ${(r.catalog_used ?? []).join(",") || "none"})`);
   if (e.status === "refuse" && r.status === "answered") problems.push("answered out of scope");
   if (e.source && !r.sources.some(s => e.source!.includes(s))) problems.push(`sources ${r.sources.join(",") || "none"}`);
   if (e.unapproved && !(r.unapproved || r.status === "unsure")) problems.push("not flagged unapproved");
@@ -89,7 +109,7 @@ async function runOne(job: { c: [string, Expect]; i: number }) {
     const { result } = await askHandbook(q, [], KEY, UPDATES);
     const problem = grade(e, result);
     if (!problem) pass++;
-    results[job.i] = { q, expect: e.status, got: result?.status, unapproved: result?.unapproved, sources: result?.sources, updates: result?.updates_used, problem, answer: result?.answer };
+    results[job.i] = { q, expect: e.status, got: result?.status, unapproved: result?.unapproved, sources: result?.sources, updates: result?.updates_used, catalog: result?.catalog_used, problem, answer: result?.answer };
     console.log(`${problem ? "✗" : "✓"} ${String(job.i + 1).padStart(2)} ${q.slice(0, 50)}${problem ? `  ⇐ ${problem}` : ""}`);
 }
 async function worker() { for (let job = queue.shift(); job; job = queue.shift()) await runOne(job); }

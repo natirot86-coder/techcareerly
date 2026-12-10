@@ -19,7 +19,8 @@ const HANDBOOK = "https://hasifaapp.vercel.app/guides/handbook.html";
 
 type Source = { id: string; title: string; url: string };
 type UpdRef = { id: number; title: string; author: string | null; date: string };
-type Reply = { answer: string; status: string; unapproved: boolean; ask_who: string; sources: Source[]; updates?: UpdRef[]; topic: string };
+type CatRef = { id: string; title: string; screen: string; url: string | null; unverified: boolean };
+type Reply = { id?: number | null; answer: string; status: string; unapproved: boolean; ask_who: string; sources: Source[]; updates?: UpdRef[]; catalog?: CatRef[]; topic: string };
 type Turn = { q: string; r: Reply | null; err?: string };
 type Logged = { id: number; asked_at: string; coordinator_name: string | null; question: string; answer: string | null;
   status: string; unapproved: boolean; ask_who: string | null; topic: string | null; answered_update_id: number | null };
@@ -79,8 +80,9 @@ export default function HandbookBotPage() {
         <a href={HANDBOOK} target="_blank" rel="noopener noreferrer" style={{ fontSize: 14, fontWeight: 700, color: NAVY }}>לתיק החפיפה ←</a>
       </div>
       <p style={{ fontSize: 14, color: "rgba(0,0,0,0.6)", lineHeight: 1.7, margin: "6px 0 14px" }}>
-        הבוט עונה רק מתוך תיק החפיפה, ומפנה לפרק שממנו נלקחה התשובה. כשאין לו תשובה ודאית הוא אומר את זה
-        ומפנה למאיה (תוכן ותהליך) או לנתי (אפליקציה ומערכות). שאלה שהוא לא ידע לענות עליה מגיעה אליהם במייל.
+        הבוט עונה רק מתוך תיק החפיפה (איך עובדים) והקטלוג של האפליקציה (מלגות, תארים, מה״ט, קורסים, מוסדות, שוברים —
+        מה שהמשתתף/ת רואה במסכים), ומפנה למקור. כשאין לו תשובה ודאית הוא אומר את זה ומפנה למאיה (תוכן ותהליך)
+        או לנתי (אפליקציה ומערכות). שאלה שהוא לא ידע לענות עליה מגיעה אליהם במייל.
       </p>
 
       {canLog && (
@@ -117,8 +119,15 @@ export default function HandbookBotPage() {
                       {(t.r.status === "unsure" || t.r.unapproved) && (
                         <div style={{ fontSize: 12.5, fontWeight: 800, color: "#8a5a00", background: "#fff6d6", borderRadius: 8,
                           padding: "4px 10px", marginBottom: 8, display: "inline-block" }}>
-                          {t.r.status === "unsure" ? `⏳ אין תשובה ודאית בתיק — כדאי לשאול את ${WHO(t.r.ask_who)}`
-                            : `⏳ חלק מהתשובה עוד לא מאושר — כדאי לוודא עם ${WHO(t.r.ask_who)}`}
+                          {/* למנהלת/בעלים "כדאי לשאול את מאיה" הוא הפניה של מאיה למאיה (10.12) — במקום זה: להוסיף כעדכון */}
+                          {t.r.status === "unsure"
+                            ? (canLog ? "⏳ אין תשובה ודאית — לא בתיק ולא בקטלוג" : `⏳ אין תשובה ודאית — לא בתיק ולא בקטלוג. כדאי לשאול את ${WHO(t.r.ask_who)}`)
+                            : (canLog ? "⏳ חלק מהתשובה עוד לא מאומת" : `⏳ חלק מהתשובה עוד לא מאומת — כדאי לוודא עם ${WHO(t.r.ask_who)}`)}
+                          {canLog && t.r.status === "unsure" && (
+                            <button type="button" onClick={() => { setDraft({ title: t.q, body: "", section: "", fromQuestionId: t.r!.id ?? undefined }); setTab("updates"); }}
+                              style={{ marginInlineStart: 10, border: "1px solid rgba(138,90,0,0.35)", background: "#fff", color: "#8a5a00", borderRadius: 999,
+                                padding: "2px 10px", fontSize: 12, fontWeight: 800, cursor: "pointer", ...HEEBO }}>לענות ולהוסיף לבוט</button>
+                          )}
                         </div>
                       )}
                       <div style={{ whiteSpace: "pre-line" }}>{t.r.answer}</div>
@@ -127,6 +136,17 @@ export default function HandbookBotPage() {
                           {t.r.updates!.map(u => (
                             <span key={u.id} style={{ fontSize: 12.5, fontWeight: 700, color: "#0f7a52", background: "rgba(15,122,82,0.08)",
                               borderRadius: 999, padding: "2px 10px" }}>📝 עדכון של {u.author ?? "ההנהלה"} · {dateHe(u.date)}: {u.title}</span>
+                          ))}
+                        </div>
+                      )}
+                      {(t.r.catalog ?? []).length > 0 && (
+                        <div style={{ display: "flex", flexWrap: "wrap", gap: 6, marginTop: 10, alignItems: "center" }}>
+                          <span style={{ fontSize: 12, color: "rgba(0,0,0,0.45)", fontWeight: 700 }}>מהקטלוג של האפליקציה:</span>
+                          {t.r.catalog!.map(c => (
+                            <span key={c.id} title={`איפה באפליקציה: ${c.screen}`} style={{ fontSize: 12.5, fontWeight: 700, color: "#5b3fa0",
+                              background: "rgba(91,63,160,0.08)", borderRadius: 999, padding: "2px 10px" }}>
+                              {c.unverified ? "⏳ " : ""}{c.title}{c.url ? <a href={c.url} target="_blank" rel="noopener noreferrer" style={{ color: "#5b3fa0", marginInlineStart: 4 }}>↗</a> : null}
+                            </span>
                           ))}
                         </div>
                       )}

@@ -15,7 +15,7 @@ import { NextRequest, NextResponse, after } from "next/server";
 import { createClient } from "@supabase/supabase-js";
 import { verifyCoordinator, canSeeEveryone } from "@/lib/serverCoordinatorAuth";
 import { sendMail } from "@/lib/mail";
-import { MODEL, HANDBOOK_URL, TITLE, askHandbook, type Turn, type HandbookUpdate } from "@/lib/handbookBot";
+import { MODEL, HANDBOOK_URL, TITLE, CATALOG, askHandbook, type Turn, type HandbookUpdate } from "@/lib/handbookBot";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 60;
@@ -47,7 +47,7 @@ export async function POST(req: NextRequest) {
     : { data: [] };
   const updates = (upd ?? []) as HandbookUpdate[];
   const { result: out, status, raw } = await askHandbook(question, history, key, updates);
-  const result = out ?? { answer: "משהו השתבש בתשובה. אפשר לנסות שוב, ואם זה חוזר — לכתוב לנתי.", status: "error", unapproved: false, ask_who: "nati", sources: [] as string[], updates_used: [] as number[], topic: "אחר" };
+  const result = out ?? { answer: "משהו השתבש בתשובה. אפשר לנסות שוב, ואם זה חוזר — לכתוב לנתי.", status: "error", unapproved: false, ask_who: "nati", sources: [] as string[], updates_used: [] as number[], catalog_used: [] as string[], topic: "אחר" };
   if (!out) console.error("[handbook-bot]", status, JSON.stringify(raw).slice(0, 300));
 
   let rowId: number | null = null;
@@ -56,12 +56,18 @@ export async function POST(req: NextRequest) {
       coordinator_id: auth.coordinatorId, coordinator_name: auth.name, question,
       answer: result.answer, status: result.status, unapproved: result.unapproved,
       ask_who: result.ask_who, topic: result.topic, sources: result.sources, updates_used: result.updates_used, model: MODEL,
+      catalog_used: result.catalog_used,
     }).select("id").single();
     rowId = data?.id ?? null;
   }
 
-  /* שאלה בלי תשובה ודאית ⇒ מייל. אחרי התשובה, כדי שהרכז/ת לא יחכה לשליחה */
+  /*
+   * שאלה בלי תשובה ודאית ⇒ מייל. אחרי התשובה, כדי שהרכז/ת לא יחכה לשליחה.
+   * כשהשואל/ת הוא/היא ההנהלה (מנהלת/בעלים) — "הבוט הפנה למאיה" הוא הפניה של מאיה למאיה (10.12);
+   * אז הנוסח הוא "אין את זה בתיק ולא בקטלוג — להוסיף כעדכון לבוט".
+   */
   if (result.status === "unsure" || result.status === "error") {
+    const askerIsManagement = canSeeEveryone(auth.role);
     after(async () => {
       const to = "nati@tech-career.org";
       const cc = process.env.HANDBOOK_BOT_NOTIFY_LIVE === "1" ? "MayaR@tech-career.org" : undefined;
@@ -72,8 +78,11 @@ export async function POST(req: NextRequest) {
         html: `<div dir="rtl" style="font-family:Arial,sans-serif;font-size:15px;line-height:1.7;color:#1c1a16">
           <p><b>${esc(auth.name ?? "רכז/ת")}</b> שאל/ה את הצ'טבוט של תיק החפיפה:</p>
           <blockquote style="margin:0 0 14px;padding:10px 14px;background:#f3f1ec;border-radius:8px">${esc(question)}</blockquote>
-          <p style="color:#6b6558">הבוט ענה שאין לו תשובה ודאית בתיק, והפנה ל${result.ask_who === "nati" ? "נתי" : "מאיה"}. נושא: ${esc(result.topic)}.</p>
-          <p>כדאי לענות לרכז/ת, ואם התשובה כללית — להוסיף אותה לתיק, כדי שהבוט יידע בפעם הבאה.</p>
+          ${askerIsManagement
+            ? `<p style="color:#6b6558">הבוט לא מצא תשובה ודאית — לא בתיק ולא בקטלוג של האפליקציה (מלגות, תארים, מוסדות, קורסים, שוברים). נושא: ${esc(result.topic)}.</p>
+          <p>אם התשובה ידועה — להוסיף אותה בלשונית "עדכונים לבוט", והוא יידע בשאלה הבאה. אם זה נתון שחסר בקטלוג (מלגה, סכום, מוסד) — לכתוב לנתי, זה נכנס לקבצי הנתונים.</p>`
+            : `<p style="color:#6b6558">הבוט ענה שאין לו תשובה ודאית בתיק, והפנה ל${result.ask_who === "nati" ? "נתי" : "מאיה"}. נושא: ${esc(result.topic)}.</p>
+          <p>כדאי לענות לרכז/ת, ואם התשובה כללית — להוסיף אותה לתיק, כדי שהבוט יידע בפעם הבאה.</p>`}
           <p><a href="${HANDBOOK_URL}">לתיק החפיפה</a></p></div>`,
       });
       if (ok && client && rowId) await client.from("handbook_questions").update({ notified_at: new Date().toISOString() }).eq("id", rowId);
@@ -82,7 +91,10 @@ export async function POST(req: NextRequest) {
 
   return NextResponse.json({
     ...result,
+    id: rowId,
     sources: result.sources.map(id => ({ id, title: TITLE[id] ?? id, url: `${HANDBOOK_URL}#${id}` })),
+    /* פריטי הקטלוג שהתשובה נשענה עליהם — עם המסך שבו רואים אותם, ולא רק המזהה */
+    catalog: result.catalog_used.map(id => CATALOG[id]).filter(Boolean).map(c => ({ id: c!.id, title: c!.title, screen: c!.screen, url: c!.url ?? null, unverified: c!.unverified })),
     updates: result.updates_used.map(id => updates.find(u => u.id === id)).filter(Boolean)
       .map(u => ({ id: u!.id, title: u!.title, author: u!.author_name, date: u!.created_at })),
     live: process.env.HANDBOOK_BOT_LIVE === "1",
