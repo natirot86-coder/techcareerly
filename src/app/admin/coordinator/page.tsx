@@ -2806,9 +2806,13 @@ export default function CoordinatorPage() {
           });
         })()}
 
-        {editRow && (
-          <ParticipantEdit itemId={editRow} onClose={() => setEditRow(null)} onSaved={() => { setEditRow(null); load(); }} />
-        )}
+        {editRow && (() => {
+          /* מי שכבר באפליקציה — המסלול המקוצר נכתב ל-candidates (ומשוקף ללוח), לא לעמודה בלוח (10.12) */
+          const row = data?.board?.find(r => r.id === editRow);
+          const digits = (row?.phone ?? "").replace(/\D/g, "");
+          const linked = digits ? [...(data?.quietList ?? []), ...(data?.needsAttention ?? [])].find(p => (p.phone ?? "").replace(/\D/g, "") === digits) : undefined;
+          return <ParticipantEdit itemId={editRow} appId={linked?.id} onClose={() => setEditRow(null)} onSaved={() => { setEditRow(null); load(); }} />;
+        })()}
 
         {data && (
           <button onClick={() => load()} style={{ marginTop: 8, fontSize: 12.5, fontWeight: 700, padding: "8px 16px", borderRadius: 9, border: "1px solid rgba(0,0,0,0.14)", background: "#fff", color: NAVY, cursor: "pointer" }}>

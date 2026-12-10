@@ -20,8 +20,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
 import { normalizePhone } from "@/lib/candidate";
-import { mondayBoard, normPhone } from "@/lib/monday";
-import { fastTrackLabelToDomain } from "@/lib/tastes";
+import { normPhone } from "@/lib/monday";
 
 export const dynamic = "force-dynamic";
 
@@ -59,16 +58,18 @@ export async function POST(req: NextRequest) {
   }
 
   /*
-    מסלול מקוצר מהלוח (10.12): הרכז/ת סימן/ה בעמודת "מסלול מקוצר" לפני שנרשם/ה.
-    אחרי אימות הטלפון מעתיקים ל-candidates — **רק אם ריק**, כדי שסימון באפליקציה לא יידרס.
+    מסלול מקוצר שסומן לפני ההרשמה (10.12, רק דרך האפליקציה): הרכז/ת סימן/ה בפגישה 1 ונשמר
+    ב-fast_track_pending לפי טלפון. אחרי אימות הטלפון מעבירים ל-candidates — **רק אם ריק** —
+    ומוחקים מהממתינים.
   */
   if (phone) {
-    try {
-      const row = (await mondayBoard(null))?.find(r => r.phone === normPhone(phone));
-      const ft = fastTrackLabelToDomain(row?.fastTrack);
-      if (ft) await db.from("candidates").update({ fast_track_domain: ft, fast_track_at: new Date().toISOString(), fast_track_by: "board" })
+    const { data: pend } = await db.from("fast_track_pending").select("domain, by_coordinator").eq("phone", normPhone(phone)).maybeSingle();
+    if (pend?.domain) {
+      await db.from("candidates").update({ fast_track_domain: pend.domain, fast_track_at: new Date().toISOString(), fast_track_by: pend.by_coordinator ?? "pending" })
         .eq("id", user.id).is("fast_track_domain", null);
-    } catch { /* הלוח לא זמין — ייעשה בכניסה הבאה */ }
+      await db.from("fast_track_pending").delete().eq("phone", normPhone(phone));
+      await db.from("funnel_events").insert({ candidate_id: user.id, name: "fast_track_set", props: { domain: pend.domain, by: pend.by_coordinator ?? "pending", was: null, from: "pending" } });
+    }
   }
 
   const { data: rosterRow, error: rosterError } = await db

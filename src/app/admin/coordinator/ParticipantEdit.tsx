@@ -25,8 +25,11 @@ type Loaded = {
   phoneVerified: boolean; values: Values; canAssign: boolean; staff: { id: string; name: string }[];
 };
 
-export default function ParticipantEdit({ itemId, candidateId, onClose, onSaved }: {
-  itemId?: string; candidateId?: string; onClose: () => void; onSaved: () => void;
+export default function ParticipantEdit({ itemId, candidateId, appId, onClose, onSaved }: {
+  itemId?: string; candidateId?: string;
+  /** כשנפתח משורת לוח של מי שכבר באפליקציה — מזהה ה-candidates שלו/ה, למסלול המקוצר בלבד (10.12) */
+  appId?: string;
+  onClose: () => void; onSaved: () => void;
 }) {
   const [loaded, setLoaded] = useState<Loaded | null>(null);
   const [draft, setDraft] = useState<Values | null>(null);
@@ -149,10 +152,10 @@ export default function ParticipantEdit({ itemId, candidateId, onClose, onSaved 
         {warn && <div style={{ fontSize: 12.5, color: "#b45309", fontWeight: 700, lineHeight: 1.6 }}>{warn}</div>}
 
         {/* מסלול מקוצר — כאן נתי חיפש אותו (9.12). נשמר מיד, לא דרך "שמירה" של הטופס */}
-        {(candidateId || itemId) && (
+        {(candidateId || appId || itemId) && (
           <div style={{ display: "flex", alignItems: "center", gap: 10, padding: "10px 12px", borderRadius: 10, background: "rgba(251,133,0,0.06)", fontSize: 12.5, color: "#5c554c", flexWrap: "wrap" }}>
-            <FastTrackControl candidateId={candidateId} itemId={candidateId ? undefined : itemId} onSaved={() => {}} />
-            <span>{candidateId ? "סגור/ה על תחום? נפתח ישר למסלולי הלימוד. נשמר מיד." : "סגור/ה על תחום? נשמר בלוח, ונכנס לאפליקציה ברגע שיירשם/תירשם."}</span>
+            <FastTrackControl candidateId={candidateId ?? appId} itemId={(candidateId ?? appId) ? undefined : itemId} onSaved={() => {}} />
+            <span>{(candidateId ?? appId) ? "סגור/ה על תחום? נפתח ישר למסלולי הלימוד. נשמר מיד." : "סגור/ה על תחום? נשמר עכשיו, ונכנס לתוקף ברגע שיירשם/תירשם לאפליקציה עם הטלפון הזה."}</span>
           </div>
         )}
         <div style={{ display: "flex", gap: 8, marginTop: 4 }}>
