@@ -14,6 +14,7 @@ import Link from "next/link";
 import { COURSES, courseState, STATE_LABEL, type Course, type CourseState } from "@/data/courses";
 import { INSTITUTIONS } from "@/data/institutions";
 import { loadDraft, saveDraft } from "@/lib/adminDraft";
+import { voucherFor, voucherTag } from "@/data/vouchers";
 import { FUNDING } from "@/data/scholarships";
 
 const HEEBO = { fontFamily: "'Heebo', sans-serif", fontWeight: 900 };
@@ -181,6 +182,12 @@ export default function AdminCoursesPage() {
                 <button onClick={() => { setOpenId(isOpen ? null : c.id); setEditId(null); }}
                   style={{ flex: 1, minWidth: 220, textAlign: "right", border: "none", background: "none", cursor: "pointer", padding: 0 }}>
                   <div style={{ fontSize: 15, fontWeight: 800, color: "#1c1a16" }}>{c.name}</div>
+                  {/* שוברי משרד העבודה (10.12) — למאיה: מה מכוסה ומה לא ממופה */}
+                  {(() => { const v = voucherFor(c.id, c.institutionId); return (
+                    <span style={{ fontSize: 11.5, fontWeight: 700, padding: "2px 8px", borderRadius: 999, display: "inline-block", marginTop: 4,
+                      background: v ? "rgba(109,40,217,0.1)" : "rgba(0,0,0,0.05)", color: v ? "#6d28d9" : "rgba(0,0,0,0.45)" }}>
+                      {v ? voucherTag(v) : "🎫 לא ממופה לשובר"}
+                    </span>); })()}
                   <div style={{ fontSize: 12, color: "rgba(0,0,0,0.45)", marginTop: 2 }}>
                     {instName(c.institutionId)}
                     {progName(c.programId) && <> · מעטפת: <b>{progName(c.programId)}</b></>}

@@ -265,6 +265,7 @@ function describe(e: Ev): string {
     case "waiting_prep_open":      return "קרא/ה את ההכנה לפגישה";
     case "waiting_booked_self_declared": return "סימן/ה 'כבר קבעתי'";
     case "fast_track_set":          return s(p.domain) ? `${s(p.by)} סימן/ה מסלול מקוצר: ${dom(p.domain)} ⚡` : `${s(p.by)} ביטל/ה את המסלול המקוצר`;
+    case "fast_track_received":     return `המסלול המקוצר (${dom(p.domain)}) הגיע למכשיר של המשתתף/ת ✓`;
     case "recording_open":         return `פתח/ה הקלטה: ${recordingById(s(p.id))?.title ?? s(p.id)} 🎥`;
     case "recording_slides":       return `פתח/ה מצגת: ${recordingById(s(p.id))?.title ?? s(p.id)}`;
     default: {
@@ -580,10 +581,14 @@ function buildStations(p: Person): Station[] {
     { done: tasted.length >= (p.fastTrack ? 1 : 2), only: ["main"] as const, id: "taste", stage: "טעימות הייטק", title: "טעימות תחומים", emoji: "🧪",
       date: latest("scct_done")?.at ?? latest("sim_start")?.at ?? null,
       chips: [
-        ...(p.fastTrack ? [{ text: `מסלול מקוצר: ${dom(p.fastTrack)} — טעימה אחת מספיקה`, kind: "info" as const }] : []),
+        ...(p.fastTrack ? [{
+          text: latest("fast_track_received")
+            ? `מסלול מקוצר: ${dom(p.fastTrack)} — הגיע למכשיר ✓, שלב 4 פתוח`
+            : `מסלול מקוצר: ${dom(p.fastTrack)} — סומן, עוד לא נכנס/ה לאפליקציה מאז`,
+          kind: latest("fast_track_received") ? ("info" as const) : ("talk" as const) }] : []),
         ...(tasted.length ? [{ text: "טעם/ה: " + tasted.map(dom).join(", "), kind: "info" as const }] : []),
       ],
-      events: [...by("sim_start"), ...by("scct_done"), ...by("taste_done")] },
+      events: [...by("fast_track_set"), ...by("fast_track_received"), ...by("sim_start"), ...by("scct_done"), ...by("taste_done")] },
     /*
       המועמד עונה בעצמו אם הפגישה התקיימה (שכבה 2 של שער 27.8),
       ועד עכשיו אף אחד לא קרא את התשובה. **הסתירה היא העיקר:**

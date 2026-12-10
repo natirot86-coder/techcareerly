@@ -168,7 +168,10 @@ export async function refreshCohort(): Promise<CohortId> {
     localStorage.setItem("cohort", v);
     /* מסלול מקוצר (9.12) — נגזר מהשרת בכל טעינה; ריק = המסלול הרגיל */
     const ft = (c as { fast_track_domain?: string | null } | null)?.fast_track_domain;
+    const had = localStorage.getItem("fast-track");
     if (ft) localStorage.setItem("fast-track", ft); else localStorage.removeItem("fast-track");
+    /* הרכז/ת רואה שזה "באמת נעשה" רק כשהסימון הגיע למכשיר של המשתתף/ת (10.12) */
+    if (ft && had !== ft) logEvent("fast_track_received", { domain: ft });
   } catch { /* ignore */ }
   return v;
 }

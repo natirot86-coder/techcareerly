@@ -10,6 +10,7 @@ import { FUNDING, scoreFunding } from "@/data/scholarships";
 import { cohortNote, type Course } from "@/data/courses";
 import type { Major } from "@/data/majors";
 import { freshness } from "@/lib/freshness";
+import { voucherFor, voucherTag, VOUCHER_ELIGIBILITY, VOUCHER_HOW } from "@/data/vouchers";
 
 const NAVY = "#023e8a";
 
@@ -35,6 +36,7 @@ export function CourseDetail({ c }: { c: Course }) {
   const reasons = prog ? scoreFunding(prog).reasons : [];
   const inst = INSTITUTIONS.find(i => i.id === c.institutionId);
   const f = freshness(c.verified);
+  const voucher = voucherFor(c.id, c.institutionId);
   return (
     <div className="mt-2.5">
       <Toggle open={open} onClick={() => setOpen(o => !o)} label="להכיר את הקורס" />
@@ -54,6 +56,14 @@ export function CourseDetail({ c }: { c: Course }) {
             </div>
           )}
           {c.catch && <Row k="לדעת לפני" v={c.catch} />}
+          {voucher && (
+            <div className="text-[12px] leading-[1.6] rounded-lg px-2.5 py-2" style={{ background: "rgba(109,40,217,0.07)", color: "#1c1a16" }}>
+              <div className="font-bold" style={{ color: "#6d28d9" }}>{voucherTag(voucher)}</div>
+              <div style={{ marginTop: 2 }}>המוסד מוכר במשרד העבודה למגמה ״{voucher.name}״{voucher.pct ? ` — השובר מכסה ${voucher.pct}% משכר הלימוד, עד התקרה` : ""}. אם הקורס נכלל והזכאות מתאימה, זה יכול להוריד את רוב העלות.</div>
+              <div style={{ marginTop: 2 }}><b>מי זכאי/ת:</b> {VOUCHER_ELIGIBILITY}</div>
+              <div style={{ marginTop: 2 }}><b>איך:</b> {VOUCHER_HOW}</div>
+            </div>
+          )}
           <div className="text-[12px] leading-[1.6] mt-1">
             <span className="font-bold" style={{ color: NAVY }}>לשאול לפני שנרשמים: </span>
             <span style={{ color: "#1c1a16" }}>יש ליווי להשמה, ומה קורה אם לא עוברים את המיון? · כמה משלמים בפועל אחרי המימון? · מתי המחזור הבא אם זה מתמלא? · מה מקבלים בסיום, ותעודה של מי?</span>

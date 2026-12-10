@@ -17,6 +17,7 @@ import { majorsFor, TECH_TO_DEGREE, type Major } from "@/data/majors";
 import { freshness } from "@/lib/freshness";
 import { fastTrackDomain } from "@/lib/tastes";
 import { CourseDetail, MajorDetail } from "./CourseDetail";
+import { voucherFor, voucherTag } from "@/data/vouchers";
 import { degreesFor, ENTRY_LABEL, HAVE_CHIPS, type Degree } from "@/data/degrees";
 import { FUNDING } from "@/data/scholarships";
 import dynamic from "next/dynamic";
@@ -3064,6 +3065,8 @@ function WrappedCourses({ domains }: { domains: Domain[] }) {
             )}
             <div className="text-[12px] leading-[1.65] mt-1.5" style={{ color: "rgba(0,0,0,0.6)" }}>{c.what}</div>
             <div className="flex flex-wrap gap-1.5 mt-2.5">
+              {/* שוברי משרד העבודה (10.12) — נוסח לא מתחייב; הפירוט ב"להכיר את הקורס" */}
+              {(() => { const v = voucherFor(c.id, c.institutionId); return v ? <Chip13 text={voucherTag(v)} color="#6d28d9" /> : null; })()}
               {c.cost && <Chip13 text={c.cost.split("—")[0].split("·")[0].trim()} color="#047857" />}
               {/* איפה זה בפועל — שיקול מרכזי, ובמיוחד למי שלא גר במרכז */}
               {courseWhere(c) && <Chip13 text={`📍 ${courseWhere(c)}`} color={NAVY} />}

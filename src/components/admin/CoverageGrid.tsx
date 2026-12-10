@@ -14,6 +14,7 @@ import { degreesFor } from "@/data/degrees";
 import { majorsFor } from "@/data/majors";
 import { COURSES, courseState } from "@/data/courses";
 import { ROUTES, NO_ROUTE_NOTE } from "@/data/routes";
+import { voucherFor } from "@/data/vouchers";
 
 const NAVY = "#023e8a";
 type T = Extract<Track, "degree" | "mahat" | "bootcamp">;
@@ -54,7 +55,9 @@ function cell(d: Domain, t: T): Cell {
     const cs = COURSES.filter(c => c.status !== "hidden" && c.domains.includes(d));
     const passed = cs.filter(c => courseState(c) === "passed").length;
     if (passed) tech.push(`${passed} קורסים שהמחזור שלהם עבר`);
-    items = cs.map(c => ({ name: c.name, sub: courseState(c) === "passed" ? "המחזור עבר — הבא לא פורסם" : courseState(c) === "open" ? "מחזור פתוח" : "בלי תאריך", href: c.link }));
+    const vouch = cs.filter(c => voucherFor(c.id, c.institutionId)).length;
+    if (cs.length) tech.push(`🎫 ${vouch} מ-${cs.length} כנראה בתוכנית השוברים`);
+    items = cs.map(c => ({ name: c.name, sub: [courseState(c) === "passed" ? "המחזור עבר — הבא לא פורסם" : courseState(c) === "open" ? "מחזור פתוח" : "בלי תאריך", voucherFor(c.id, c.institutionId) ? "🎫 שובר" : null].filter(Boolean).join(" · "), href: c.link }));
   }
   const count = items.length;
   let state: State = count ? "has" : note ? "none-explained" : "none-silent";
