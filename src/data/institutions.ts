@@ -149,7 +149,7 @@ export const INSTITUTIONS: Institution[] = [
   // ─── תואר אקדמי ─────────────────────────────────────────────────────────────
   {
     id: "bgu",
-    degreeIds: ["cs", "ai", "software-eng", "ee", "info-systems-eng", "info-systems-ba", "industrial-eng", "statistics", "math", "psych-ux", "data-eng", "neuro"],
+    degreeIds: ["cs", "ai", "software-eng", "ee", "ce", "info-systems-eng", "info-systems-ba", "industrial-eng", "statistics", "math", "psych-ux", "data-eng", "neuro"],
     programIds: ["sicket", "atudim"],
     name: "אוניברסיטת בן-גוריון",
     sources: {
@@ -237,7 +237,7 @@ export const INSTITUTIONS: Institution[] = [
   },
   {
     id: "tau",
-    degreeIds: ["cs", "ee", "industrial-eng", "statistics", "math", "psych-ux", "neuro"],
+    degreeIds: ["cs", "ee", "ce", "industrial-eng", "statistics", "math", "psych-ux", "neuro"],
     programIds: ["tau-admas", "atudim"],
     name: "אוניברסיטת תל אביב",
     sources: {
@@ -1749,7 +1749,7 @@ export const INSTITUTIONS: Institution[] = [
     id: "technion",
     // אומת 18.8.2026: עתידים לתעשייה והייטק פועלת במוסד הזה
     programIds: ["atudim"],
-    degreeIds: ["cs", "software-eng", "ee", "info-systems-eng", "industrial-eng", "math", "data-eng"],
+    degreeIds: ["cs", "software-eng", "ee", "ce", "info-systems-eng", "industrial-eng", "math", "data-eng"],
     name: "הטכניון",
     sources: {
       "ee": { url: "https://ece.technion.ac.il/degree-studies-programs/undergraduate-studies/study-programs-courses/", checked: "2026-12-09", officialName: "הנדסת חשמל" },
@@ -1779,7 +1779,7 @@ export const INSTITUTIONS: Institution[] = [
     id: "bar-ilan",
     // אומת 18.8.2026: עתידים לתעשייה והייטק פועלת במוסד הזה
     programIds: ["atudim"],
-    degreeIds: ["cs", "software-eng", "ee", "industrial-eng", "statistics", "math", "info-systems-ba", "psych-ux", "data-eng", "neuro"],
+    degreeIds: ["cs", "software-eng", "ee", "ce", "industrial-eng", "statistics", "math", "info-systems-ba", "psych-ux", "data-eng", "neuro"],
     name: "אוניברסיטת בר-אילן",
     sources: {
       "ee": { url: "https://engineering.biu.ac.il/tracks/Electrical_Engineering", checked: "2026-12-09", officialName: "הנדסת חשמל" },
