@@ -32,7 +32,7 @@ const META = "__state-synced";
 */
 const EXCLUDE: RegExp[] = [
   /^sb-/, /^supabase/, /^__/, /^coordinator-/, /^admin-/,
-  /^assigned-coord$/, /^phone-synced$/, /^stage-synced$/, /^last-touch-at$/,
+  /^assigned-coord$/, /^phone-synced$/, /^prev-anon-uid$/, /^stage-synced$/, /^last-touch-at$/,
   /* נגזר מהשרת בכל טעינה (refreshCohort) — סנכרון היה מחזיר ערך ישן ממכשיר אחר אחרי ביטול */
   /^fast-track$/, /^cohort$/,
   /^vercel/, /^debug/, /^ph_/,
@@ -83,7 +83,14 @@ export function pushState(): Promise<void> {
       if (!uid) return;
       const meta = readMeta(uid);
       const snap = snapshot();
-      const changed = Object.keys(snap).filter(k => snap[k] !== meta.v[k]);
+      /*
+        זהות חדשה על המכשיר, באמצע מעבר מזהות אנונימית (11.12): דגלי meeting-* של
+        הזהות הקודמת לא עולים לשרת — פגישות הן עובדה מ-Cal, לא מצב מכשיר. ההתחברות
+        מוחקת אותם מקומית (dropAnonymousDeviceFlags), וזה הביטחון למקרה שדחיפה
+        רצה לפני המחיקה.
+      */
+      const switching = Object.keys(meta.v).length === 0 && !!localStorage.getItem("prev-anon-uid");
+      const changed = Object.keys(snap).filter(k => snap[k] !== meta.v[k] && !(switching && (/^meeting-/.test(k) || k === "at-risk")));
       const removed = Object.keys(meta.v).filter(k => !(k in snap));
       if (!changed.length && !removed.length) return;
 

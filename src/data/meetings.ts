@@ -66,15 +66,31 @@ export const MEETING_META: Record<MeetingNum, { title: string; sub: string; what
  * הבדיקה היא מהמאוחר למוקדם: מי שסיים את שלב 4 צריך את פגישה 3, גם אם
  * מסיבה כלשהי לא סומנה לו פגישה 2.
  */
-export function currentMeeting(ls: Pick<Storage, "getItem">): MeetingNum {
+export function currentMeeting(ls: Pick<Storage, "getItem">, now = Date.now()): MeetingNum {
   const has = (k: string) => {
     const v = ls.getItem(k);
     return !!v && v !== "[]" && v !== "null";
   };
-  if (has("paths-journey") || has("paths-shortlist")) return 3;
-  if (has("paths-quiz") || has("explore-results") || has("data-experience") ||
-      has("cyber-experience") || has("networks-experience")) return 2;
-  return 1;
+  /*
+   * 11.12 (אברהם): ההתקדמות אומרת *לאיזו פגישה האדם מוכן*, לא *איזו פגישה כבר הייתה*.
+   * זהות אנונימית בלי אף פגישה קיבלה "פגישה 2" כי טעמה, ואז "פגישה 3" כי מילאה שאלון —
+   * והפגישה האמיתית נקבעה בסוג הלא נכון. פגישה N+1 מוצעת רק אחרי ש-N התקיימה:
+   * ענה/תה "כן, נפגשנו", או שהמועד מהיומן עבר (שעה אחרי תחילתה — אותו סף כמו בצ'ק-אין).
+   * "הרכז/ת כבר קבע/ה איתי" (בלי מועד) לא מספיק — הוא רק אומר שנקבעה, לא שהתקיימה.
+   */
+  const happened = (n: number) => {
+    const a = ls.getItem(`meeting-${n}-attended`);
+    if (a === "yes" || a === "true") return true;
+    const at = ls.getItem(`meeting-${n}-at`);
+    return !!at && now - new Date(at).getTime() > 3600_000;
+  };
+  let n: MeetingNum = 1;
+  if (has("paths-journey") || has("paths-shortlist")) n = 3;
+  else if (has("paths-quiz") || has("explore-results") || has("data-experience") ||
+      has("cyber-experience") || has("networks-experience")) n = 2;
+  if (n === 3 && !happened(2)) n = 2;
+  if (n === 2 && !happened(1)) n = 1;
+  return n;
 }
 
 /**

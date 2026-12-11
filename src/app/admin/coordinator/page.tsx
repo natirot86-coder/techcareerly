@@ -16,6 +16,7 @@ import { FUNDING } from "@/data/scholarships";
 import Link from "next/link";
 import ParticipantEdit from "./ParticipantEdit";
 import FastTrackControl from "./FastTrackControl";
+import AnonymousIdentities from "./AnonymousIdentities";
 import { coordinatorAuthHeaders } from "@/lib/coordinatorAuth";
 import { isPreProgram } from "@/data/meetings";
 import { parseWebinarColumn } from "@/lib/webinars";
@@ -1989,6 +1990,9 @@ export default function CoordinatorPage() {
                   </div>
                 );
               })()}
+
+              {/* זהויות אנונימיות עם התקדמות (11.12) — למנהלת/בעלים, לא בתצוגת "כרכז/ת" */}
+              {!data.viewingAs && (data.role === "manager" || data.role === "owner") && <AnonymousIdentities />}
 
               {(() => {
                 /*

@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Suspense } from "react";
 import ResumeTracker from "@/components/ResumeTracker";
+import AuthGate from "@/components/AuthGate";
 import { Analytics } from "@vercel/analytics/next";
 import "./globals.css";
 
@@ -28,6 +29,8 @@ export default function RootLayout({
         {/* זיכרון מיקום — Suspense כי useSearchParams מחייב זאת ברינדור סטטי */}
         <Suspense fallback={null}>
           <ResumeTracker />
+          {/* לא מזוהה ⇐ כניסה (11.12). לפני ה-ResumeTracker בסדר הרינדור לא משנה — שניהם רצים ב-effect */}
+          <AuthGate />
         </Suspense>
         <Analytics />
       </body>

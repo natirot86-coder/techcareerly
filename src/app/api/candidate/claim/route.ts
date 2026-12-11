@@ -42,5 +42,19 @@ export async function POST(req: NextRequest) {
   if (data?.why === "both have history" || data?.why === "ambiguous") {
     await db.from("funnel_events").insert({ candidate_id: user.id, name: "claim_conflict", props: { why: data.why } });
   }
-  return NextResponse.json(data ?? { claimed: false });
+  /*
+   * הזהות האנונימית שהדפדפן עבד בה לפני הכניסה (11.12, מיגרציה 029). לזהות אנונימית אין
+   * טלפון, אז claim_candidate לא רואה אותה — המפתח כאן הוא המכשיר. השרת בודק שהמקור
+   * באמת אנונימי/לא מאומת והיעד מאומת; מזהה מומצא לא מזיז כלום.
+   */
+  type Merged = { merged?: boolean; why?: string; events?: number };
+  const body = await req.json().catch(() => null) as { anon?: string } | null;
+  let merged: Merged | null = null;
+  if (body?.anon && /^[0-9a-f-]{36}$/i.test(body.anon) && body.anon !== user.id) {
+    const m = await db.rpc("merge_anonymous", { p_new: user.id, p_anon: body.anon });
+    if (m.error) console.error("[claim] merge_anonymous", m.error.message);
+    merged = (m.data as Merged | null) ?? null;
+    if (merged?.merged) console.log(`[claim] anonymous ${body.anon.slice(0, 8)} → ${user.id.slice(0, 8)} (${merged.events} events)`);
+  }
+  return NextResponse.json({ ...(data ?? { claimed: false }), merged: !!merged?.merged, mergedWhy: merged?.why ?? null });
 }

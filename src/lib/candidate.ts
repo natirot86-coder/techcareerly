@@ -105,11 +105,8 @@ export async function ensureCandidateId(): Promise<string | null> {
             method: "POST",
             headers: { Authorization: `Bearer ${session.access_token}` },
           }).catch(() => { /* ignore — לא קריטי לאונבורדינג עצמו */ });
-          /* רשומה שנרשמה על הטלפון הזה בלי אימות עוברת לזהות המאומתת (12.10) */
-          fetch("/api/candidate/claim", {
-            method: "POST",
-            headers: { Authorization: `Bearer ${session.access_token}` },
-          }).catch(() => { /* ignore — /login קורא לזה שוב, והוא אידמפוטנטי */ });
+          /* רשומה שנרשמה על הטלפון הזה בלי אימות (12.10), וגם הזהות האנונימית של הדפדפן הזה (11.12) — עוברות לזהות המאומתת */
+          void claimRecordByPhone(); /* /login קורא לזה שוב, והוא אידמפוטנטי */
         }
       }
     } catch { /* ignore */ }
@@ -914,14 +911,40 @@ export async function claimRecordByPhone(): Promise<boolean> {
   try {
     const { data: { session } } = await supabase.auth.getSession();
     if (!session?.access_token || session.user?.is_anonymous) return false;
+    /* הזהות האנונימית שהדפדפן הזה עבד בה לפני הכניסה (11.12) — השרת מאחד אותה לתוך המאומתת */
+    const anon = localStorage.getItem(PREV_ANON_KEY);
     const r = await fetch("/api/candidate/claim", {
       method: "POST",
-      headers: { Authorization: `Bearer ${session.access_token}` },
+      headers: { Authorization: `Bearer ${session.access_token}`, "Content-Type": "application/json" },
+      body: JSON.stringify(anon && anon !== session.user.id ? { anon } : {}),
     });
     if (!r.ok) return false;
-    const j = await r.json() as { claimed?: boolean };
-    return !!j.claimed;
+    const j = await r.json() as { claimed?: boolean; merged?: boolean };
+    /* נקרא פעם אחת לכל מעבר זהות — אחרי שהשרת ענה (גם "אין מה לאחד") אין יותר מה לזכור */
+    if (anon) localStorage.removeItem(PREV_ANON_KEY);
+    return !!j.claimed || !!j.merged;
   } catch {
     return false;
   }
+}
+
+/* ─── מעבר מזהות אנונימית לזהות מאומתת על אותו מכשיר (11.12) ───────────────────── */
+const PREV_ANON_KEY = "prev-anon-uid";
+
+/** השער (AuthGate) זוכר את הזהות האנונימית של הדפדפן לפני שהוא שולח להתחברות */
+export function rememberAnonymousIdentity(uid: string): void {
+  try { localStorage.setItem(PREV_ANON_KEY, uid); } catch { /* ignore */ }
+}
+
+/**
+ * לפני המשיכה מהשרת אחרי כניסה שהחליפה זהות אנונימית: דגלי הפגישות של הדפדפן
+ * **אינם מצב מכשיר** — פגישות הן עובדה מ-Cal ומהרכז/ת. אצל אברהם (11.12) "פגישה 2
+ * נקבעה/התקיימה" שהוצהרו בזהות האנונימית נשפכו למאומתת ויצרו פגישות רפאים.
+ * רק כשבאמת היה מעבר (prev-anon-uid קיים) — אחרת מחיקה מקומית הייתה נשלחת לשרת כמחיקה.
+ */
+export function dropAnonymousDeviceFlags(): void {
+  try {
+    if (!localStorage.getItem(PREV_ANON_KEY)) return;
+    for (const k of Object.keys(localStorage)) if (/^meeting-/.test(k) || k === "at-risk") localStorage.removeItem(k);
+  } catch { /* ignore */ }
 }

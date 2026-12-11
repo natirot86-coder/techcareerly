@@ -3,7 +3,7 @@ import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import Button from "@/components/ui/Button";
-import { sendPhoneOtp, verifyPhoneOtp, signInWithGoogle, supabaseReady, restoreProgressFromServer, claimRecordByPhone, isIsraeliMobile } from "@/lib/candidate";
+import { sendPhoneOtp, verifyPhoneOtp, signInWithGoogle, supabaseReady, restoreProgressFromServer, claimRecordByPhone, dropAnonymousDeviceFlags, isIsraeliMobile } from "@/lib/candidate";
 import { pullState } from "@/lib/stateSync";
 import SmsHelp from "@/components/SmsHelp";
 import { LAST_LOCATION_KEY } from "@/components/ResumeTracker";
@@ -136,6 +136,10 @@ export default function LoginPage() {
   const phoneHint = phone.replace(/\D/g, "").length >= 9 && !phoneValid;
   const codeValid = code.trim().length >= 4;
 
+  /* הגעה מהשער (11.12) — להגיד למה נזרקו לכאן, ושההתקדמות לא הולכת לאיבוד */
+  const [gated, setGated] = useState(false);
+  useEffect(() => { setGated(new URLSearchParams(window.location.search).get("gate") === "1"); }, []);
+
   // אחרי אימות מוצלח — חוזרים בדיוק לאיפה שהיו (כמו דף הבית), לא תמיד לדשבורד.
   // מי שנזרק ל-login מסך פנימי (טוקן שפג באמצע /paths למשל) חוזר לאותו מסך.
   function goAfterLogin() {
@@ -199,7 +203,9 @@ export default function LoginPage() {
     const err = await verifyPhoneOtp(toE164(phone), code.trim());
     if (err) { setLoading(false); setError(err); return; }
     /* מחזירים את המקום, לא רק את הזהות — אחרת דפדפן חדש = אונבורדינג (11.10) */
-    /* קודם איחוד (רשומה שנרשמה על הטלפון בלי אימות), ואז שחזור — 12.10 */
+    /* מעבר מזהות אנונימית: דגלי הפגישות של הדפדפן לא עוברים — פגישות הן עובדה מ-Cal (11.12) */
+    dropAnonymousDeviceFlags();
+    /* קודם איחוד (רשומה שנרשמה על הטלפון בלי אימות + הזהות האנונימית של הדפדפן), ואז שחזור — 12.10 */
     await claimRecordByPhone();
     /* ההתקדמות המלאה מהשרת; מי שעוד לא סונכרן — השחזור החלקי מהאירועים */
     await pullState();
@@ -231,6 +237,11 @@ export default function LoginPage() {
 
         {step === "phone" ? (
           <>
+            {gated && (
+              <div className="text-[13px] rounded-xl px-4 py-3 leading-relaxed" style={{ background: "rgba(2,62,138,0.07)", color: "#023e8a" }}>
+                כדי להמשיך צריך להתחבר עם מספר הטלפון שנרשמת איתו. מה שכבר עשית נשמר ויחזור אליך אחרי האימות.
+              </div>
+            )}
             <label className="text-[13px] font-bold" style={{ color: "rgba(0,0,0,0.55)" }}>מספר טלפון</label>
             <PhoneInput value={phone} onChange={setPhone} />
             {phoneHint && !error && <div className="text-[12.5px]" style={{ color: "#b45309" }}>מספר נייד מתחיל ב-05 — כדאי לבדוק את המספר</div>}

@@ -1,0 +1,29 @@
+/**
+ * currentMeeting — פגישה N+1 רק אחרי ש-N התקיימה (11.12, אחרי המקרה של אברהם).
+ * הרצה: npx tsx scripts/test-current-meeting.mts
+ */
+import { currentMeeting } from "../src/data/meetings";
+
+const NOW = Date.parse("2026-12-11T12:00:00Z");
+const ls = (o: Record<string, string>) => ({ getItem: (k: string) => (k in o ? o[k] : null) });
+const cases: [string, Record<string, string>, number][] = [
+  ["חדש — פגישה 1", {}, 1],
+  ["טעם, אבל פגישה 1 לא הייתה ⇐ עדיין 1 (אברהם, 22.11)", { "cyber-experience": "{}" }, 1],
+  ["טעם + פגישה 1 התקיימה (צ'ק-אין) ⇐ 2", { "cyber-experience": "{}", "meeting-1-attended": "yes" }, 2],
+  ["טעם + מועד פגישה 1 מהיומן עבר ⇐ 2", { "cyber-experience": "{}", "meeting-1-at": "2026-12-10T13:00:00Z" }, 2],
+  ["טעם + מועד פגישה 1 עוד לא הגיע ⇐ 1", { "cyber-experience": "{}", "meeting-1-at": "2026-12-12T13:00:00Z" }, 1],
+  ["שאלון מסלולים, אבל רק פגישה 1 הייתה ⇐ 2 (לא 3)", { "paths-journey": "{}", "meeting-1-attended": "yes" }, 2],
+  ["שאלון + 'הרכז/ת כבר קבע/ה' לפגישה 2 בלי מועד ⇐ עדיין 2", { "paths-journey": "{}", "meeting-1-attended": "yes", "meeting-2-booked": "true", "meeting-2-booked-at": "2026-11-22T15:13:47Z" }, 2],
+  ["שאלון + פגישות 1 ו-2 התקיימו ⇐ 3", { "paths-journey": "{}", "meeting-1-attended": "yes", "meeting-2-attended": "yes" }, 3],
+  /* מועד פגישה 2 מהיומן שעבר = הרכז/ת קבע/ה אותה בעצמו/ה — עדות מספיקה גם בלי סימון על פגישה 1 */
+  ["שאלון + פגישה 2 מהיומן עברה (1 לא סומנה) ⇐ 3", { "paths-journey": "{}", "meeting-2-at": "2026-12-01T13:00:00Z" }, 3],
+  ["ערך 'true' ישן בצ'ק-אין נספר (11.10)", { "cyber-experience": "{}", "meeting-1-attended": "true" }, 2],
+];
+let pass = 0;
+for (const [name, store, want] of cases) {
+  const got = currentMeeting(ls(store), NOW);
+  const ok = got === want; if (ok) pass++;
+  console.log(`${ok ? "✓" : "✗"} ${name}${ok ? "" : `  ⇐ got ${got}, want ${want}`}`);
+}
+console.log(`\n${pass}/${cases.length} passed`);
+if (pass !== cases.length) process.exit(1);
