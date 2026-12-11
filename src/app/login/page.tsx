@@ -211,6 +211,8 @@ export default function LoginPage() {
     await pullState();
     if (!localStorage.getItem("user-name")) await restoreProgressFromServer();
     setLoading(false);
+    /* זהות מאומתת בלי הרשמה (טלפון חדש שהגיע דרך השער) — להרשמה, לא למסך פנימי בלי שם (11.12) */
+    if (!localStorage.getItem("user-name") && !localStorage.getItem("onboarding-done")) { router.push("/onboarding"); return; }
     goAfterLogin();
   }
 

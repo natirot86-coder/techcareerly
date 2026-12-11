@@ -1,4 +1,5 @@
 import { supabase, supabaseEnabled } from "./supabase";
+import { clearParticipantState } from "./stateSync";
 import { isCohort, type CohortId } from "@/data/journey";
 
 export type Candidate = {
@@ -411,13 +412,14 @@ export async function signInWithGoogle(redirectTo: string): Promise<string | nul
 }
 
 /**
- * התנתקות (16.9) — מסיימת את ה-session בלבד. לא נוגעת בהתקדמות השמורה
- * ב-localStorage: זו בכוונה, כי ההתקדמות שייכת למכשיר לפי העיקרון הקיים
- * בכל האפליקציה (`ResumeTracker`), ולא לזהות ההתחברות. מי שרוצה איפוס
- * מלא כבר יש לו /reset המפורש לזה.
+ * התנתקות — מסיימת את ה-session **ומנקה את מצב המשתתף/ת בדפדפן** (11.12).
+ * עד היום (16.9) ההתקדמות נשארה "של המכשיר" — זה נכתב כשהדפדפן היה מקור האמת.
+ * מ-12.10 השרת הוא המקור, ומי שמתנתק/ת ומישהו אחר נכנס/ת אחריו/ה (טלפון משותף)
+ * היה מוריש/ה לו/ה את הכל. הזהות הבאה מושכת את שלה מהשרת.
  */
 export async function signOutCandidate(): Promise<void> {
   if (supabase) await supabase.auth.signOut().catch(() => { /* ignore */ });
+  clearParticipantState();
 }
 
 export const supabaseReady = supabaseEnabled;

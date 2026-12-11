@@ -20,14 +20,7 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { supabase } from "@/lib/supabase";
 import { rememberAnonymousIdentity } from "@/lib/candidate";
 import { LAST_LOCATION_KEY } from "@/components/ResumeTracker";
-
-const PUBLIC_PREFIXES = ["/login", "/onboarding", "/how-it-works", "/admin", "/map", "/reset", "/api", "/guides"];
-
-export function isPublicPath(pathname: string, search: { has(k: string): boolean }): boolean {
-  if (pathname === "/") return true;
-  if (PUBLIC_PREFIXES.some(p => pathname === p || pathname.startsWith(p + "/"))) return true;
-  return search.has("demo") || search.has("cohort") || search.has("reset");
-}
+import { isPublicPath, GATE_ACTIVE } from "@/lib/publicPaths";
 
 export default function AuthGate() {
   const pathname = usePathname();
@@ -35,12 +28,14 @@ export default function AuthGate() {
   const router = useRouter();
 
   useEffect(() => {
-    if (process.env.NEXT_PUBLIC_AUTH_GATE === "0") return;
+    if (!GATE_ACTIVE) return;
     if (!supabase || !pathname || isPublicPath(pathname, search)) return;
     let cancelled = false;
     (async () => {
-      const { data: { session } } = await supabase.auth.getSession();
+      const { data: { session }, error } = await supabase.auth.getSession();
       if (cancelled) return;
+      /* רענון טוקן שנכשל (רשת רעועה) מחזיר null **עם שגיאה** — זה לא "אין זהות", לא מפנים ל-SMS חדש */
+      if (error) return;
       /* מזוהה = לא אנונימי. (טלפון הוא הדרך הרגילה; כניסה עם Google, אם קיימת, היא עדיין זהות) */
       if (session?.user && !session.user.is_anonymous) return;
       if (session?.user?.is_anonymous) rememberAnonymousIdentity(session.user.id);

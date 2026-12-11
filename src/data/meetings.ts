@@ -88,8 +88,13 @@ export function currentMeeting(ls: Pick<Storage, "getItem">, now = Date.now()): 
   if (has("paths-journey") || has("paths-shortlist")) n = 3;
   else if (has("paths-quiz") || has("explore-results") || has("data-experience") ||
       has("cyber-experience") || has("networks-experience")) n = 2;
-  if (n === 3 && !happened(2)) n = 2;
-  if (n === 2 && !happened(1)) n = 1;
+  /*
+   * לבוגרים ולמסלול המקוצר אין פגישה 2 (שער המסלול = פגישה 1; journey.ts / tastes.ts) —
+   * דרישה ש-2 "תתקיים" הייתה תוקעת אותם על יומן שלא קיים במסע שלהם (סקירת קוד 11.12).
+   */
+  const noMeeting2 = ls.getItem("cohort") === "alumni" || !!ls.getItem("fast-track");
+  if (n === 3 && !noMeeting2 && !happened(2)) n = 2;
+  if (n >= 2 && !happened(1)) n = 1;
   return n;
 }
 

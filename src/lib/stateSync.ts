@@ -32,13 +32,38 @@ const META = "__state-synced";
 */
 const EXCLUDE: RegExp[] = [
   /^sb-/, /^supabase/, /^__/, /^coordinator-/, /^admin-/,
-  /^assigned-coord$/, /^phone-synced$/, /^prev-anon-uid$/, /^stage-synced$/, /^last-touch-at$/,
+  /^assigned-coord$/, /^phone-synced$/, /^prev-anon-uid$/, /^last-verified-uid$/, /^stage-synced$/, /^last-touch-at$/,
   /* נגזר מהשרת בכל טעינה (refreshCohort) — סנכרון היה מחזיר ערך ישן ממכשיר אחר אחרי ביטול */
   /^fast-track$/, /^cohort$/,
   /^vercel/, /^debug/, /^ph_/,
 ];
 
 const included = (k: string) => !EXCLUDE.some(r => r.test(k));
+
+/* הזהות המאומתת האחרונה שהדפדפן הזה ראה — לזיהוי מכשיר משותף (11.12, סקירת קוד) */
+const LAST_VERIFIED = "last-verified-uid";
+/** מה שלעולם לא מנקים: הסשן של Supabase, כניסת הרכז/ת וטיוטות הניהול */
+const KEEP_ALWAYS = /^(sb-|coordinator-|admin)/;
+
+/**
+ * ניקוי מצב המשתתף/ת בדפדפן — כשהזהות מתחלפת (11.12).
+ *
+ * ההנחה מ-12.10 הייתה "משתמש אחד למכשיר". בטלפון משותף (אחים, מחשב במרכז) אדם מאומת
+ * שנכנס אחרי אדם מאומת אחר היה יורש את כל ה-localStorage שלו — ו-pushState היה כותב
+ * אותו לשרת תחת הזהות החדשה. לכן: זהות מאומתת שמתחלפת = מנקים הכל חוץ ממה שאינו של
+ * משתתף/ת (ומה שהקורא מבקש לשמור — למשל טיוטת הרשמה באמצע). השרת מחזיר אחר כך
+ * את מה ששייך לזהות החדשה.
+ */
+export function clearParticipantState(keep: string[] = []): number {
+  let n = 0;
+  try {
+    for (const k of Object.keys(localStorage)) {
+      if (KEEP_ALWAYS.test(k) || keep.includes(k)) continue;
+      localStorage.removeItem(k); n++;
+    }
+  } catch { /* ignore */ }
+  return n;
+}
 
 type Meta = { uid: string; v: Record<string, string> };
 
@@ -136,6 +161,21 @@ export async function pullState(): Promise<number> {
       ⚠️ תמונת מצב לפני הקריאה לשרת — ראה ההערה על changedWhileFetching
       למטה. חייב להילקח *כאן*, לפני ה-await, ולא אחריו.
     */
+    /*
+      מכשיר משותף (11.12): זהות מאומתת אחרת מזו שהדפדפן ראה לאחרונה ⇒ מה שבדפדפן
+      הוא של מישהו אחר — מנקים לפני המיזוג, והשרת מחזיר את מה ששייך לזהות הזאת.
+      (מעבר אנונימי⇐מאומת אינו החלפה: את זה מאחד merge_anonymous לפי prev-anon-uid.)
+    */
+    const { data: { session } } = await supabase.auth.getSession();
+    const verifiedNow = !!session?.user && !session.user.is_anonymous && session.user.id === uid;
+    if (verifiedNow) {
+      const prev = localStorage.getItem(LAST_VERIFIED);
+      if (prev && prev !== uid) {
+        const n = clearParticipantState();
+        console.warn(`[stateSync] identity switched on this device (${prev.slice(0, 8)} → ${uid.slice(0, 8)}) — cleared ${n} local keys`);
+      }
+      localStorage.setItem(LAST_VERIFIED, uid);
+    }
     const pre = snapshot();
     const { data, error } = await supabase.from("candidate_state")
       .select("key, value").eq("candidate_id", uid);

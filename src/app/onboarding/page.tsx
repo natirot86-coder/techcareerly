@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import Button from "@/components/ui/Button";
 import { saveOnboarding, logEvent, sendPhoneOtp, verifyPhoneOtp, supabaseReady, isIsraeliMobile } from "@/lib/candidate";
+import { clearParticipantState } from "@/lib/stateSync";
 import { journeyFor, type CohortId } from "@/data/journey";
 import { cachedCohort } from "@/lib/candidate";
 import { pullState } from "@/lib/stateSync";
@@ -887,6 +888,14 @@ function StepPhone({ firstName, gender, onDone }: {
     setLoading(false);
     if (err) { obEvent("otp_failed", { error: String(err).slice(0, 80) }); setError(err); return; }
     obEvent("otp_verified");
+    /*
+     * הרשמה = "אני חדש/ה" (11.12, סקירת קוד): מה שהדפדפן הזה צבר לפני כן — התקדמות
+     * אנונימית או של מישהו אחר (מחשב במרכז, טלפון של אח) — **לא** מתאחד לתוך הנרשם/ת.
+     * איחוד של עבודה אנונימית קורה רק דרך השער ⇐ /login (אותו אדם שחוזר להתחבר).
+     * נשמרים: הטיוטה שבאמצע, ומאיפה הגיע/ה (רכז/ת, שורה בלוח, קוהורט).
+     */
+    try { localStorage.removeItem("prev-anon-uid"); } catch { /* ignore */ }
+    clearParticipantState(["onboarding-draft", "assigned-coord", "board-ref", "cohort", "sms-help-shown"]);
     onDone();
   }
 

@@ -17,6 +17,8 @@ import { useEffect } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
 import { touchActivity, syncTasteProgress, updateCurrentStage, refreshCohort } from "@/lib/candidate";
 import { pullState, pushState } from "@/lib/stateSync";
+import { supabase } from "@/lib/supabase";
+import { isPublicPath, GATE_ACTIVE } from "@/lib/publicPaths";
 
 /* משיכה מהשרת פעם אחת לכל טעינת דף; משם והלאה רק שליחת הפרשים */
 let pulledThisLoad = false;
@@ -69,6 +71,25 @@ export default function ResumeTracker() {
     if (/(^|&)(reset|demo)=/.test(qs)) return;
 
     /*
+     * מסך פנימי בלי זהות (11.12): השער עומד להפנות לכניסה — לא נוגעים, לא מסנכרנים,
+     * ובעיקר לא יוצרים סשן אנונימי ושורת candidates ריקה על כל הפניה. ההרשמה ודף
+     * הבית ציבוריים ועדיין יוצרים סשן אנונימי בכוונה (אירועי ההרשמה לפני ה-OTP).
+     */
+    let stale = false;
+    (async () => {
+      const gated = GATE_ACTIVE && !isPublicPath(pathname, search);
+      if (gated && supabase) {
+        const { data: { session }, error } = await supabase.auth.getSession();
+        if (stale) return;
+        if (!error && (!session?.user || session.user.is_anonymous)) return;
+      }
+      if (stale) return;
+      track();
+    })().catch(() => {});
+    return () => { stale = true; };
+
+    function track() {
+    /*
      * "מתי הוא היה כאן לאחרונה" — מרוסן לפעם בשעה בתוך touchActivity.
      * יושב כאן כי זה הרכיב היחיד שרואה כל ניווט, כולל הטעינה הראשונה:
      * מי שפתח את האפליקציה והסתכל דקה נספר, גם אם לא לחץ על כלום.
@@ -112,6 +133,7 @@ export default function ResumeTracker() {
     } else {
       void pushState();
     }
+    } /* track() */
   }, [pathname, search]);
 
   /* יציאה מהאפליקציה (מעבר לוואטסאפ, נעילת מסך) — הרגע שבו שינוי אחרון הולך לאיבוד */
