@@ -1,5 +1,6 @@
 import { supabase, supabaseEnabled } from "./supabase";
 import { clearParticipantState } from "./stateSync";
+import { isPublicPath, GATE_ACTIVE } from "./publicPaths";
 import { isCohort, type CohortId } from "@/data/journey";
 
 export type Candidate = {
@@ -60,6 +61,12 @@ export async function ensureCandidateId(): Promise<string | null> {
   let candidateId = session?.user?.id ?? null;
 
   if (!candidateId) {
+    /*
+     * השער (11.12): על מסך פנימי שהשער עומד לנעול לא יוצרים זהות אנונימית — כל הפניה
+     * לכניסה הייתה מולידה שורת candidates ריקה (QA 11.12: 77 מ-79 שורות בשעה). ההרשמה
+     * ודף הבית ציבוריים ועדיין יוצרים (אירועי ההרשמה לפני ה-OTP).
+     */
+    if (GATE_ACTIVE && typeof window !== "undefined" && !isPublicPath(window.location.pathname, new URLSearchParams(window.location.search))) return null;
     /*
      * ⚠️ כאן נולד כל משתמש — **בלי טלפון**, ואף מסך לא מבקש ממנו אחד
      * עד StepPhone בסוף האונבורדינג. מי שמדלג (או נושר קודם) נשאר

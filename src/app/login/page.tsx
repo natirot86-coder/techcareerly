@@ -4,7 +4,8 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import Button from "@/components/ui/Button";
 import { sendPhoneOtp, verifyPhoneOtp, signInWithGoogle, supabaseReady, restoreProgressFromServer, claimRecordByPhone, dropAnonymousDeviceFlags, isIsraeliMobile } from "@/lib/candidate";
-import { pullState } from "@/lib/stateSync";
+import { pullState, clearParticipantState } from "@/lib/stateSync";
+import { supabase as supabaseClient } from "@/lib/supabase";
 import SmsHelp from "@/components/SmsHelp";
 import { LAST_LOCATION_KEY } from "@/components/ResumeTracker";
 
@@ -139,6 +140,13 @@ export default function LoginPage() {
   /* הגעה מהשער (11.12) — להגיד למה נזרקו לכאן, ושההתקדמות לא הולכת לאיבוד */
   const [gated, setGated] = useState(false);
   useEffect(() => { setGated(new URLSearchParams(window.location.search).get("gate") === "1"); }, []);
+  /* כבר מחובר/ת (קישור ישן ל-/login) — לא לבקש SMS שוב; דף הבית מחזיר למקום (QA 11.12) */
+  useEffect(() => {
+    if (!supabaseClient) return;
+    supabaseClient.auth.getSession().then(({ data: { session } }) => {
+      if (session?.user && !session.user.is_anonymous) router.replace("/");
+    }).catch(() => {});
+  }, [router]);
 
   // אחרי אימות מוצלח — חוזרים בדיוק לאיפה שהיו (כמו דף הבית), לא תמיד לדשבורד.
   // מי שנזרק ל-login מסך פנימי (טוקן שפג באמצע /paths למשל) חוזר לאותו מסך.
@@ -200,9 +208,24 @@ export default function LoginPage() {
 
     setLoading(true);
     setError(null);
+    /* לפני האימות: מי היה כאן — כדי לדעת אם הזהות שנכנסת היא חדשה למכשיר הזה */
+    const prevVerified = localStorage.getItem("last-verified-uid");
     const err = await verifyPhoneOtp(toE164(phone), code.trim());
     if (err) { setLoading(false); setError(err); return; }
-    /* מחזירים את המקום, לא רק את הזהות — אחרת דפדפן חדש = אונבורדינג (11.10) */
+    /*
+     * זהות שלא הייתה בדפדפן הזה (11.12, QA): מה שבדפדפן אינו שלה — טיוטות ?demo, שאריות של
+     * אדם אחר, או ההתקדמות האנונימית שהשרת **כבר מחזיק** ומאחד מיד (prev-anon-uid). מנקים,
+     * ושומרים רק את שני הדברים שהשער כתב: את מי לאחד, ולאן לחזור.
+     */
+    const { data: { session } } = supabaseClient ? await supabaseClient.auth.getSession() : { data: { session: null } };
+    const uid = session?.user?.id ?? null;
+    const gateLoc = gated ? localStorage.getItem(LAST_LOCATION_KEY) : null;
+    if (uid && prevVerified !== uid) {
+      const anon = localStorage.getItem("prev-anon-uid");
+      clearParticipantState();
+      if (anon) localStorage.setItem("prev-anon-uid", anon);
+      if (gateLoc) localStorage.setItem(LAST_LOCATION_KEY, gateLoc);
+    }
     /* מעבר מזהות אנונימית: דגלי הפגישות של הדפדפן לא עוברים — פגישות הן עובדה מ-Cal (11.12) */
     dropAnonymousDeviceFlags();
     /* קודם איחוד (רשומה שנרשמה על הטלפון בלי אימות + הזהות האנונימית של הדפדפן), ואז שחזור — 12.10 */
@@ -210,6 +233,8 @@ export default function LoginPage() {
     /* ההתקדמות המלאה מהשרת; מי שעוד לא סונכרן — השחזור החלקי מהאירועים */
     await pullState();
     if (!localStorage.getItem("user-name")) await restoreProgressFromServer();
+    /* השער הבטיח "תחזור/י בדיוק לפה" — המקום שהשער שמר גובר על המקום הישן מהשרת */
+    if (gateLoc) localStorage.setItem(LAST_LOCATION_KEY, gateLoc);
     setLoading(false);
     /* זהות מאומתת בלי הרשמה (טלפון חדש שהגיע דרך השער) — להרשמה, לא למסך פנימי בלי שם (11.12) */
     if (!localStorage.getItem("user-name") && !localStorage.getItem("onboarding-done")) { router.push("/onboarding"); return; }
