@@ -54,6 +54,8 @@ export function normalizePhone(raw: string | null | undefined): string {
   return d.length === 9 ? "972" + d : d;
 }
 
+let anonSignIn: Promise<string | null> | null = null;
+
 export async function ensureCandidateId(): Promise<string | null> {
   if (!supabase) return null;
 
@@ -77,12 +79,19 @@ export async function ensureCandidateId(): Promise<string | null> {
      * `sendPhoneOtp`/`verifyPhoneOtp` למטה **לא** משדרגות את הסשן
      * האנונימי הזה דרך updateUser/phone_change (6.10) — ראו ההסבר שם.
      */
-    const { data, error } = await supabase.auth.signInAnonymously();
-    if (error || !data.user) {
-      console.error("ensureCandidateId failed", error);
-      return null;
+    /*
+     * נעילה אחת לכל הדף (QA 11.12): בטעינה ראשונה ResumeTracker, logEvent ו-saveDraft קוראים
+     * במקביל, כולם רואים "אין סשן", וכל אחד הריץ signInAnonymously — 3–4 זהויות אנונימיות
+     * לטעינה, רק האחרונה בטוקן והשאר שורות ריקות יתומות. זה כנראה המקור העיקרי ל-"403 מ-432
+     * שורות ריקות" (31.10). Promise משותף: הראשון יוצר, השאר ממתינים לאותה זהות.
+     */
+    if (!anonSignIn) {
+      anonSignIn = supabase.auth.signInAnonymously()
+        .then(({ data, error }) => { if (error || !data.user) { console.error("ensureCandidateId failed", error); return null; } return data.user.id; })
+        .finally(() => { anonSignIn = null; });
     }
-    candidateId = data.user.id;
+    candidateId = await anonSignIn;
+    if (!candidateId) return null;
   }
 
   // כל טבלה תלויה (domain_rankings, tasks וכו') מצביעה ל-candidates.id — מבטיחים שהשורה קיימת
