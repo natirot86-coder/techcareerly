@@ -34,7 +34,8 @@ function obEvent(name: string, props: Record<string, unknown> = {}) {
   try {
     let pre = localStorage.getItem("pre-reg-id");
     if (!pre) { pre = crypto.randomUUID(); localStorage.setItem("pre-reg-id", pre); }
-    const ref = localStorage.getItem("board-ref");
+    /* גם מהכתובת: אירוע מסך הפתיחה יוצא לפני ש-ResumeTracker שמר את ?ref (QA 12.12) */
+    const ref = localStorage.getItem("board-ref") ?? new URLSearchParams(window.location.search).get("ref");
     void fetch("/api/onboarding/event", { method: "POST", headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ pre, name, props: ref ? { ...props, ref } : props }), keepalive: true }).catch(() => {});
   } catch { /* מדידה היא תוצר לוואי — לעולם לא מפילה את ההרשמה */ }
