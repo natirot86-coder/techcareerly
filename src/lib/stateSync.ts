@@ -32,7 +32,7 @@ const META = "__state-synced";
 */
 const EXCLUDE: RegExp[] = [
   /^sb-/, /^supabase/, /^__/, /^coordinator-/, /^admin-/,
-  /^assigned-coord$/, /^phone-synced$/, /^prev-anon-uid$/, /^last-verified-uid$/, /^stage-synced$/, /^last-touch-at$/,
+  /^assigned-coord$/, /^phone-synced$/, /^prev-anon-uid$/, /^last-verified-uid$/, /^pre-reg-id$/, /^stage-synced$/, /^last-touch-at$/,
   /* נגזר מהשרת בכל טעינה (refreshCohort) — סנכרון היה מחזיר ערך ישן ממכשיר אחר אחרי ביטול */
   /^fast-track$/, /^cohort$/,
   /^vercel/, /^debug/, /^ph_/,

@@ -761,11 +761,15 @@ const STEP_LABEL: Record<string, string> = {
 async function registrationStops(db: SupabaseClient, itemIds: string[]) {
   const out = new Map<string, string>();
   if (!itemIds.length) return out;
-  const { data } = await db.from("funnel_events").select("name, props, created_at")
-    .in("name", ["onboarding_step", "otp_sent", "otp_failed", "otp_help_shown"])
-    .in("props->>ref", itemIds).order("created_at");
+  const NAMES = ["onboarding_step", "otp_sent", "otp_failed", "otp_help_shown"];
+  /* שני מקורות: עד 12.12 — funnel_events דרך סשן אנונימי; מאז — onboarding_events בלי זהות. מסונן לשורות שנשלח להן קישור */
+  const [legacy, fresh] = await Promise.all([
+    db.from("funnel_events").select("name, props, created_at").in("name", NAMES).in("props->>ref", itemIds).order("created_at"),
+    db.from("onboarding_events").select("name, props, created_at").in("name", NAMES).in("board_ref", itemIds).order("created_at"), // row-cap-ok: מסונן לפי שורות הלוח
+  ]);
+  const data = [...(legacy.data ?? []), ...(fresh.data ?? [])].sort((a, b) => String(a.created_at).localeCompare(String(b.created_at)));
   const by = new Map<string, { name: string; props: Record<string, unknown> }[]>();
-  for (const e of (data ?? []) as { name: string; props: Record<string, unknown> }[]) {
+  for (const e of data as { name: string; props: Record<string, unknown> }[]) {
     const ref = String(e.props?.ref ?? "");
     by.set(ref, [...(by.get(ref) ?? []), e]);
   }

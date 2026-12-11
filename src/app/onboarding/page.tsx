@@ -25,10 +25,19 @@ type Step = 0 | 1 | 2 | 3 | 4 | 5 | 6;
   ⚠️ בלי טלפון ובלי קוד באירוע — רק השלב והתוצאה.
 */
 const STEP_NAMES = ["welcome", "details", "interest", "blockers", "summary", "tour", "phone"] as const;
+/**
+ * צעד הרשמה לפני ה-OTP — בלי זהות (12.12). עד היום זה עבר דרך logEvent ⇐ סשן אנונימי, וזו
+ * הייתה הסיבה היחידה שכניסה אנונימית נשארה דלוקה. עכשיו: מזהה אקראי לדפדפן (pre-reg-id)
+ * ⇐ /api/onboarding/event ⇐ onboarding_events. "אדם" במדידה = המזהה הזה; ref = השורה בלוח.
+ */
 function obEvent(name: string, props: Record<string, unknown> = {}) {
-  let ref: string | null = null;
-  try { ref = localStorage.getItem("board-ref"); } catch { /* ignore */ }
-  logEvent(name, ref ? { ...props, ref } : props);
+  try {
+    let pre = localStorage.getItem("pre-reg-id");
+    if (!pre) { pre = crypto.randomUUID(); localStorage.setItem("pre-reg-id", pre); }
+    const ref = localStorage.getItem("board-ref");
+    void fetch("/api/onboarding/event", { method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ pre, name, props: ref ? { ...props, ref } : props }), keepalive: true }).catch(() => {});
+  } catch { /* מדידה היא תוצר לוואי — לעולם לא מפילה את ההרשמה */ }
 }
 type Gender = "male" | "female" | "other" | "";
 

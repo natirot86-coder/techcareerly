@@ -172,20 +172,31 @@ export async function GET(req: NextRequest) {
    * איפה נעצרים בהרשמה (31.10) — כמה אנשים שונים הגיעו לכל שלב. "הגיע לשלב N"
    * = היה בו לפחות פעם אחת, ולכן מי שחזר אחורה נספר בשלב הרחוק שאליו הגיע.
    */
+  /*
+   * שני מקורות (12.12): עד אז הצעדים נרשמו ל-funnel_events דרך סשן אנונימי ("אדם" = candidate_id);
+   * מאז — onboarding_events בלי זהות ("אדם" = pre_id, מזהה אקראי של הדפדפן). מאחדים לרשימה אחת.
+   */
+  const { data: pre } = await fetchAll(() => db.from("onboarding_events").select("id, pre_id, name, props, created_at").order("created_at").order("id"));
+  type RegEv = { person: string; name: string; props: Record<string, unknown> | null };
+  const reg: RegEv[] = [
+    ...events.filter(e => e.candidate_id).map(e => ({ person: e.candidate_id as string, name: e.name, props: e.props as Record<string, unknown> | null })),
+    ...((pre ?? []) as { pre_id: string; name: string; props: Record<string, unknown> | null }[]).map(e => ({ person: `pre:${e.pre_id}`, name: e.name, props: e.props })),
+  ];
+  const regPeople = (name: string) => new Set(reg.filter(e => e.name === name).map(e => e.person)).size;
   const stepPeople = new Map<string, Set<string>>();
-  for (const e of events) {
-    if (e.name !== "onboarding_step" || !e.candidate_id) continue;
+  for (const e of reg) {
+    if (e.name !== "onboarding_step") continue;
     const k = s(e.props?.name);
     if (!stepPeople.has(k)) stepPeople.set(k, new Set());
-    stepPeople.get(k)!.add(e.candidate_id);
+    stepPeople.get(k)!.add(e.person);
   }
-  const sentOk = new Set(events.filter(e => e.name === "otp_sent" && e.props?.ok === true && e.candidate_id).map(e => e.candidate_id));
-  const sentFail = new Set(events.filter(e => e.name === "otp_sent" && e.props?.ok === false && e.candidate_id).map(e => e.candidate_id));
+  const sentOk = new Set(reg.filter(e => e.name === "otp_sent" && e.props?.ok === true).map(e => e.person));
+  const sentFail = new Set(reg.filter(e => e.name === "otp_sent" && e.props?.ok === false).map(e => e.person));
   const registration = {
     steps: Object.fromEntries([...stepPeople].map(([k, v]) => [k, v.size])),
     otpSent: sentOk.size, otpSendFailed: sentFail.size,
-    otpWrong: peopleWith(events, "otp_failed"), otpVerified: peopleWith(events, "otp_verified"),
-    helpShown: peopleWith(events, "otp_help_shown"),
+    otpWrong: regPeople("otp_failed"), otpVerified: regPeople("otp_verified"),
+    helpShown: regPeople("otp_help_shown"),
   };
 
   return NextResponse.json({
