@@ -46,6 +46,9 @@ function TextInput({
   );
 }
 
+/** כניסה עם Google — כבויה (12.12). NEXT_PUBLIC_GOOGLE_LOGIN=1 מחזיר את הכפתור */
+const GOOGLE_LOGIN = process.env.NEXT_PUBLIC_GOOGLE_LOGIN === "1";
+
 function GoogleLogo() {
   return (
     <svg width="18" height="18" viewBox="0 0 18 18" className="shrink-0" aria-hidden="true">
@@ -278,22 +281,30 @@ export default function LoginPage() {
               {loading ? "שולח..." : "שלח קוד אימות"}
             </Button>
 
-            <div className="flex items-center gap-3 my-1">
-              <div className="flex-1 h-px" style={{ background: "rgba(0,0,0,0.1)" }} />
-              <span className="text-[12px] font-bold" style={{ color: "rgba(0,0,0,0.35)" }}>או</span>
-              <div className="flex-1 h-px" style={{ background: "rgba(0,0,0,0.1)" }} />
-            </div>
-
-            <button
-              type="button"
-              onClick={handleGoogleLogin}
-              disabled={googleLoading || !supabaseReady}
-              className="w-full flex items-center justify-center gap-3 rounded-xl px-4 py-3 text-[14.5px] font-bold border transition-all active:scale-[0.98] disabled:opacity-50"
-              style={{ borderColor: "rgba(0,0,0,0.15)", color: "#1c1c1c", background: "#fff" }}
-            >
-              <GoogleLogo />
-              {googleLoading ? "מעביר לגוגל..." : "המשך עם Google"}
-            </button>
+            {/*
+              כניסה עם Google הוסתרה (נתי, 12.12): זהות בלי טלפון היא דלת צדדית — לא מתחברת ללוח,
+              ל-Cal ולרכז/ת. בנתונים: משתמש Google אחד (7.10, 40 אירועים, בלי שם). הקוד נשאר
+              מאחורי הדגל למקרה שנחזור לזה.
+            */}
+            {GOOGLE_LOGIN && (
+              <>
+                <div className="flex items-center gap-3 my-1">
+                  <div className="flex-1 h-px" style={{ background: "rgba(0,0,0,0.1)" }} />
+                  <span className="text-[12px] font-bold" style={{ color: "rgba(0,0,0,0.35)" }}>או</span>
+                  <div className="flex-1 h-px" style={{ background: "rgba(0,0,0,0.1)" }} />
+                </div>
+                <button
+                  type="button"
+                  onClick={handleGoogleLogin}
+                  disabled={googleLoading || !supabaseReady}
+                  className="w-full flex items-center justify-center gap-3 rounded-xl px-4 py-3 text-[14.5px] font-bold border transition-all active:scale-[0.98] disabled:opacity-50"
+                  style={{ borderColor: "rgba(0,0,0,0.15)", color: "#1c1c1c", background: "#fff" }}
+                >
+                  <GoogleLogo />
+                  {googleLoading ? "מעביר לגוגל..." : "המשך עם Google"}
+                </button>
+              </>
+            )}
           </>
         ) : (
           <>
