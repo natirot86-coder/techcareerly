@@ -207,6 +207,16 @@ export async function pullState(): Promise<number> {
       if (local !== value) { localStorage.setItem(key, value); wrote++; }
       meta.v[key] = value;
     }
+    /*
+      מחיקה בשרת מגיעה למכשיר (13.12): מפתח שסונכרן לזהות הזאת (ב-meta) ולא חזר מהשרת —
+      נמחק שם (איפוס של רכז/ת, למשל "חזרה לפגישה 2"). עד היום רק דריסה הגיעה למכשיר,
+      ומחיקה לא — והמכשיר היה מחזיר את הישן. רק אם לא השתנה מקומית מאז הסנכרון.
+    */
+    const serverKeys = new Set((data as { key: string }[]).map(d => d.key));
+    for (const key of Object.keys(meta.v)) {
+      if (serverKeys.has(key) || !included(key)) continue;
+      if (localStorage.getItem(key) === meta.v[key]) { localStorage.removeItem(key); delete meta.v[key]; wrote++; }
+    }
     writeMeta(meta);
     void pushState();
     return wrote;
