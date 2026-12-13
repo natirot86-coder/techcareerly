@@ -1170,7 +1170,8 @@ function JourneyMap({ p: person, onBack, onSaved, webinars }: { p: Person; onBac
                         <div style={{ fontSize: 11.5, color: "#a8a195", marginTop: 2 }}>{new Date(st.date).toLocaleDateString("he-IL")}</div>
                       )}
                       <div style={{ display: "flex", flexDirection: "column", gap: 3, alignItems: "center", marginTop: 4 }}>
-                        {st.chips.slice(0, 2).map((ch, i) => (
+                        {/* בטעימות — צ'יפ לכל תחום (נתי 13.12: "4 התחילו" ורק שניים הוצגו); בשאר התחנות — עד שניים */}
+                        {(st.id === "taste" ? st.chips : st.chips.slice(0, 2)).map((ch, i) => (
                           <span key={i} style={{
                             fontSize: ch.kind === "stop" ? 12.5 : 11.5, borderRadius: 999, padding: "2px 10px", maxWidth: 190,
                             overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap",
