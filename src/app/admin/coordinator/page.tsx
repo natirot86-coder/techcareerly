@@ -335,7 +335,18 @@ function tasteDepth(events: Ev[]): TasteDepth[] {
     if (e.name === "sim_start") t.sim = true;
     if (e.name === "sim_step") { t.sim = true; t.steps = Math.max(t.steps, Number(s(e.props?.i)) || 0); }
     if (e.name === "scct_done") t.scct = true;
-    if (e.name === "taste_done") { if (s(e.props?.step)) t.learn = true; else t.done = true; }
+    /*
+      taste_done נושא step (13.12, אברהם): "sim" = הסימולציה (לא העמקה) · "day"/"mystery"/"analytics" =
+      העמקה · "experience" = הגיע/ה לשאלון החוויה = הושלמה (QA שלו נספרה "התחילה" כי אין לו scct_done,
+      רק taste_done experience) · בלי step = סיים/ה את התחום.
+    */
+    if (e.name === "taste_done") {
+      const step = s(e.props?.step);
+      if (!step) t.done = true;
+      else if (step === "experience") t.scct = true;
+      else if (step === "sim") t.sim = true;
+      else t.learn = true;
+    }
   }
   return [...by.values()].sort((a, b) =>
     (Number(b.done) + Number(b.scct) + Number(b.learn) + Number(b.sim)) -
