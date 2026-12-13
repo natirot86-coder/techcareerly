@@ -267,6 +267,9 @@ function describe(e: Ev): string {
     case "waiting_booked_self_declared": return "סימן/ה 'כבר קבעתי'";
     case "fast_track_set":          return s(p.domain) ? `${s(p.by)} סימן/ה מסלול מקוצר: ${dom(p.domain)} ⚡` : `${s(p.by)} ביטל/ה את המסלול המקוצר`;
     case "fast_track_received":     return `המסלול המקוצר (${dom(p.domain)}) הגיע למכשיר של המשתתף/ת ✓`;
+    case "stage_reset":             return `אופס/ה לשלב ${s(p.to)} על ידי ${s(p.by) || "הצוות"}${p.reason ? ` — ${s(p.reason)}` : ""}`;
+    case "identity_merged":         return `התקדמות מדפדפן אחר (בלי התחברות) אוחדה לכאן — ${s(p.events)} אירועים`;
+    case "identity_merge_by":       return `האיחוד בוצע ידנית על ידי ${s(p.by)}`;
     case "recording_open":         return `פתח/ה הקלטה: ${recordingById(s(p.id))?.title ?? s(p.id)} 🎥`;
     case "recording_slides":       return `פתח/ה מצגת: ${recordingById(s(p.id))?.title ?? s(p.id)}`;
     default: {
@@ -529,20 +532,42 @@ const DAY_MS = 86400000;
 /** בניית 12 התחנות מהאירועים — מקור אמת אחד, אפס דיווח עצמי */
 function buildStations(p: Person): Station[] {
   const evs = [...p.timeline].reverse(); // מהישן לחדש
-  const by = (name: string, pred?: (pr: Record<string, unknown>) => boolean) =>
-    evs.filter(e => e.name === name && (!pred || pred((e.props ?? {}) as Record<string, unknown>)));
-  const latest = (name: string, pred?: (pr: Record<string, unknown>) => boolean) => {
-    const all = by(name, pred);
-    return all.length ? all[all.length - 1] : null;
-  };
   const S = (v: unknown) => (v == null ? "" : String(v));
+  /*
+    איפוס (13.12, אברהם): רכז/ת מחזיר/ה משתתף "לאחרי פגישה 2" — המצב באפליקציה נמחק, אבל
+    המפה נגזרת מהאירועים, וההיסטוריה נשארת. אירוע `stage_reset {to}` הוא הגבול: תחנות שאחרי
+    השלב מסתכלות רק על מה שקרה **אחרי** האיפוס. ההיסטוריה שלפני נשארת בציר ובמסמכים.
+  */
+  const resetEv = [...evs].reverse().find(e => e.name === "stage_reset") ?? null;
+  const resetTo = resetEv ? Number((resetEv.props as Record<string, unknown>)?.to) || 0 : 0;
+  const afterReset = resetEv ? evs.filter(e => e.at > resetEv.at) : evs;
+  /* byAll/latestAll — כל ההיסטוריה (תחנות עד שלב האיפוס); by/latest — אחרי האיפוס (מהשלב שאחריו) */
+  const mk = (src: Ev[]) => {
+    const by = (name: string, pred?: (pr: Record<string, unknown>) => boolean) =>
+      src.filter(e => e.name === name && (!pred || pred((e.props ?? {}) as Record<string, unknown>)));
+    const latest = (name: string, pred?: (pr: Record<string, unknown>) => boolean) => {
+      const all = by(name, pred);
+      return all.length ? all[all.length - 1] : null;
+    };
+    return { by, latest };
+  };
+  const { by: byAll, latest: latestAll } = mk(evs);
+  /* שלב 3 (טעימות) ומטה — תמיד ההיסטוריה המלאה; מ-4 ומעלה — אחרי האיפוס, אם היה */
+  const { by, latest } = mk(resetTo >= 3 ? afterReset : evs);
   /* הקוהורט של המשתתף — קובע אילו תחנות רלוונטיות לו בכלל */
   const cohort = p.cohort ?? "main";
 
-  const tasted = [...new Set([...by("sim_start"), ...by("scct_done"), ...by("taste_done")]
-    .map(e => S((e.props as Record<string, unknown>)?.domain)).filter(Boolean))];
+  /*
+    הטעימות לפי עומק (נתי 13.12: "שיהיה ברור"): הושלמה = הגיע/ה לשאלון החוויה (scct_done, או
+    taste_done בלי step) — אותה הגדרה כמו במסך המשתתף (tastes.ts). התחילה = סימולציה/העמקה בלבד.
+    "4 נגע, 2 השלים" במקום "טעם/ה: AI, שיווק" שהציג את השניים הלא-נכונים.
+  */
+  const depth = tasteDepth(evs);
+  const tastedFull = depth.filter(t => t.scct || t.done).map(t => t.domain);
+  const tastedPart = depth.filter(t => !(t.scct || t.done) && (t.sim || t.learn)).map(t => t.domain);
+  const tasted = [...tastedFull, ...tastedPart];
 
-  const m1 = latest("meeting1_checkin");
+  const m1 = latestAll("meeting1_checkin");
   const m1ok = m1 && S((m1.props as Record<string, unknown>)?.result) === "yes";
   const m1missed = m1 && S((m1.props as Record<string, unknown>)?.result) === "missed";
 
@@ -571,25 +596,31 @@ function buildStations(p: Person): Station[] {
   type Def = Omit<Station, "state"> & { done: boolean; only?: readonly string[] };
   const def: Def[] = [
     { done: true, id: "signup", stage: "פתיחת חשבון", title: "נרשם/ה ומילא/ה שאלון בסיס", emoji: "📝",
-      date: evs[0]?.at ?? null, chips: [], events: by("profile") },
+      date: evs[0]?.at ?? null, chips: [], events: byAll("profile") },
     { done: !!m1ok, id: "m1", stage: "היכרות", title: "פגישה 1 — נקבעה והתקיימה", emoji: "🗓",
-      date: m1?.at ?? latest("meeting_booked", pr => S(pr.n) === "1")?.at ?? null,
+      date: m1?.at ?? latestAll("meeting_booked", pr => S(pr.n) === "1")?.at ?? null,
       signal: !!m1missed,
       chips: m1ok ? [{ text: "״היה טוב״", kind: "quote" as const }]
         : m1missed ? [{ text: "לא הצליח/ה להגיע", kind: "alert" as const }] : [],
-      events: [...by("meeting_open", pr => S(pr.n) === "1"), ...by("meeting_booked", pr => S(pr.n) === "1"), ...by("meeting1_checkin")] },
+      events: [...byAll("meeting_open", pr => S(pr.n) === "1"), ...byAll("meeting_booked", pr => S(pr.n) === "1"), ...byAll("meeting1_checkin")] },
     /* מסלול מקוצר (9.12): טעימה אחת מספיקה — אותה הגדרה כמו במסך המשתתף (tastes.ts) */
-    { done: tasted.length >= (p.fastTrack ? 1 : 2), only: ["main"] as const, id: "taste", stage: "טעימות הייטק", title: "טעימות תחומים", emoji: "🧪",
-      date: latest("scct_done")?.at ?? latest("sim_start")?.at ?? null,
+    { done: tastedFull.length >= (p.fastTrack ? 1 : 2), only: ["main"] as const, id: "taste", stage: "טעימות הייטק",
+      title: tastedFull.length || tastedPart.length
+        ? `טעימות: ${tastedFull.length} הושלמו${tastedPart.length ? ` · ${tastedPart.length} התחילו` : ""}`
+        : "טעימות תחומים",
+      emoji: "🧪",
+      date: latestAll("scct_done")?.at ?? latestAll("sim_start")?.at ?? null,
       chips: [
         ...(p.fastTrack ? [{
-          text: latest("fast_track_received")
+          text: latestAll("fast_track_received")
             ? `מסלול מקוצר: ${dom(p.fastTrack)} — הגיע למכשיר ✓, שלב 4 פתוח`
             : `מסלול מקוצר: ${dom(p.fastTrack)} — סומן, עוד לא נכנס/ה לאפליקציה מאז`,
-          kind: latest("fast_track_received") ? ("info" as const) : ("talk" as const) }] : []),
-        ...(tasted.length ? [{ text: "טעם/ה: " + tasted.map(dom).join(", "), kind: "info" as const }] : []),
+          kind: latestAll("fast_track_received") ? ("info" as const) : ("talk" as const) }] : []),
+        /* צ'יפ לכל תחום: ✓ עד השאלון · ◐ רק סימולציה/העמקה — ברור במבט, בלי "2" סתמי */
+        ...tastedFull.map(d => ({ text: `✓ ${dom(d)}`, kind: "info" as const })),
+        ...tastedPart.map(d => ({ text: `◐ ${dom(d)} — ${depth.find(t => t.domain === d)?.learn ? "העמקה, בלי שאלון" : "סימולציה בלבד"}`, kind: "talk" as const })),
       ],
-      events: [...by("fast_track_set"), ...by("fast_track_received"), ...by("sim_start"), ...by("scct_done"), ...by("taste_done")] },
+      events: [...byAll("fast_track_set"), ...byAll("fast_track_received"), ...byAll("sim_start"), ...byAll("scct_done"), ...byAll("taste_done")] },
     /*
       המועמד עונה בעצמו אם הפגישה התקיימה (שכבה 2 של שער 27.8),
       ועד עכשיו אף אחד לא קרא את התשובה. **הסתירה היא העיקר:**
@@ -599,10 +630,14 @@ function buildStations(p: Person): Station[] {
     { done: !!latest("meeting_booked", pr => S(pr.n) === "2"), only: ["main"] as const, id: "m2", stage: "מסלול לימודים", title: "פגישה 2 — בחירת תחום", emoji: "🗓",
       date: latest("meeting2_checkin")?.at ?? latest("meeting_booked", pr => S(pr.n) === "2")?.at ?? null,
       signal: !!m2missed,
-      chips: m2ok ? [{ text: "אמר/ה שנפגשתם", kind: "quote" as const }]
-        : m2missed ? [{ text: "אמר/ה שעדיין לא נפגשתם", kind: "alert" as const }] : [],
+      chips: [
+        /* איפוס (13.12): הרכז/ת רואה שהתחנות שאחרי נבנות מחדש מהתאריך הזה, וההיסטוריה שלפני — בציר */
+        ...(resetEv && resetTo >= 3 ? [{ text: `אופס/ה ל"אחרי פגישה 2" ב-${new Date(resetEv.at).toLocaleDateString("he-IL", { day: "numeric", month: "numeric" })} — מה שאחרי נבנה מחדש`, kind: "talk" as const }] : []),
+        ...(m2ok ? [{ text: "אמר/ה שנפגשתם", kind: "quote" as const }]
+          : m2missed ? [{ text: "אמר/ה שעדיין לא נפגשתם", kind: "alert" as const }] : []),
+      ],
       events: [...by("meeting_open", pr => S(pr.n) === "2"), ...by("meeting_booked", pr => S(pr.n) === "2"),
-               ...by("meeting2_checkin"), ...by("meeting_self_declared", pr => S(pr.n) === "2")] },
+               ...by("meeting2_checkin"), ...by("meeting_self_declared", pr => S(pr.n) === "2"), ...(resetEv ? [resetEv] : [])] },
     { done: !!committed, only: ["main"] as const, id: "domain", stage: "", title: "בחירת כיוון", emoji: "🧭",
       date: committed?.at ?? null,
       chips: committed
@@ -1100,12 +1135,7 @@ function JourneyMap({ p: person, onBack, onSaved, webinars }: { p: Person; onBac
                         תחום, ובטח לא כמה עמוק הוא נכנס. בתחנה נשאר **מספר**,
                         והפירוט המלא יושב בבלוק משלו מתחת למפה.
                       */}
-                      {st.id === "taste" && tastedD.length > 0 && (
-                        <span style={{ position: "absolute", top: 96, right: "50%", transform: "translateX(50%)",
-                          fontSize: 11, fontWeight: 800, color: "#5b5648", whiteSpace: "nowrap", zIndex: 2 }}>
-                          {tastedD.length} תחומים ↓
-                        </span>
-                      )}
+                      {/* "N תחומים ↓" הוסר (13.12): ישב על הכותרת ונחתך; המספר עכשיו בכותרת התחנה עצמה, והפירוט בצ'יפים */}
                       {st.stage && (
                         <span style={{ position: "absolute", top: 0, right: "50%", transform: "translateX(50%)", background: "#eef3fa", color: NAVY, fontSize: 11.5, fontWeight: 900, borderRadius: 999, padding: "3px 12px", whiteSpace: "nowrap" }}>
                           {st.stage}
