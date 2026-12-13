@@ -627,9 +627,12 @@ function buildStations(p: Person): Station[] {
             ? `מסלול מקוצר: ${dom(p.fastTrack)} — הגיע למכשיר ✓, שלב 4 פתוח`
             : `מסלול מקוצר: ${dom(p.fastTrack)} — סומן, עוד לא נכנס/ה לאפליקציה מאז`,
           kind: latestAll("fast_track_received") ? ("info" as const) : ("talk" as const) }] : []),
-        /* צ'יפ לכל תחום: ✓ עד השאלון · ◐ רק סימולציה/העמקה — ברור במבט, בלי "2" סתמי */
-        ...tastedFull.map(d => ({ text: `✓ ${dom(d)}`, kind: "info" as const })),
-        ...tastedPart.map(d => ({ text: `◐ ${dom(d)} — ${depth.find(t => t.domain === d)?.learn ? "העמקה, בלי שאלון" : "סימולציה בלבד"}`, kind: "talk" as const })),
+        /*
+          שני צ'יפים ולא אחד לתחום (13.12): חמישה צ'יפים גלשו לשורה שמתחת וזה נחתך. "✓ סייבר · QA"
+          (הגיעו לשאלון החוויה) ו-"◐ AI · שיווק · רשתות" (רק סימולציה/העמקה). הפירוט לכל תחום — במניפה מתחת למפה.
+        */
+        ...(tastedFull.length ? [{ text: `✓ ${tastedFull.map(dom).join(" · ")}`, kind: "info" as const }] : []),
+        ...(tastedPart.length ? [{ text: `◐ ${tastedPart.map(dom).join(" · ")}`, kind: "talk" as const }] : []),
       ],
       events: [...byAll("fast_track_set"), ...byAll("fast_track_received"), ...byAll("sim_start"), ...byAll("scct_done"), ...byAll("taste_done")] },
     /*
@@ -643,7 +646,7 @@ function buildStations(p: Person): Station[] {
       signal: !!m2missed,
       chips: [
         /* איפוס (13.12): הרכז/ת רואה שהתחנות שאחרי נבנות מחדש מהתאריך הזה, וההיסטוריה שלפני — בציר */
-        ...(resetEv && resetTo >= 3 ? [{ text: `אופס/ה ל"אחרי פגישה 2" ב-${new Date(resetEv.at).toLocaleDateString("he-IL", { day: "numeric", month: "numeric" })} — מה שאחרי נבנה מחדש`, kind: "talk" as const }] : []),
+        ...(resetEv && resetTo >= 3 ? [{ text: `אופס/ה ${new Date(resetEv.at).toLocaleDateString("he-IL", { day: "numeric", month: "numeric" })} — מכאן נבנה מחדש`, kind: "talk" as const }] : []),
         ...(m2ok ? [{ text: "אמר/ה שנפגשתם", kind: "quote" as const }]
           : m2missed ? [{ text: "אמר/ה שעדיין לא נפגשתם", kind: "alert" as const }] : []),
       ],
@@ -1181,8 +1184,8 @@ function JourneyMap({ p: person, onBack, onSaved, webinars }: { p: Person; onBac
                         <div style={{ fontSize: 11.5, color: "#a8a195", marginTop: 2 }}>{new Date(st.date).toLocaleDateString("he-IL")}</div>
                       )}
                       <div style={{ display: "flex", flexDirection: "column", gap: 3, alignItems: "center", marginTop: 4 }}>
-                        {/* בטעימות — צ'יפ לכל תחום (נתי 13.12: "4 התחילו" ורק שניים הוצגו); בשאר התחנות — עד שניים */}
-                        {(st.id === "taste" ? st.chips : st.chips.slice(0, 2)).map((ch, i) => (
+                        {/* עד שני צ'יפים לתחנה — בטעימות הם "✓ הושלמו" ו-"◐ התחילו", כל אחד עם כל התחומים שלו (13.12) */}
+                        {st.chips.slice(0, 2).map((ch, i) => (
                           <span key={i} style={{
                             fontSize: ch.kind === "stop" ? 12.5 : 11.5, borderRadius: 999, padding: "2px 10px", maxWidth: 190,
                             overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap",
