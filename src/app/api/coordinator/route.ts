@@ -292,8 +292,17 @@ export async function GET(req: NextRequest) {
       checklist,
       signals: signals.sort((a, b) => a.severity - b.severity),
       topSeverity: signals.length ? Math.min(...signals.map(s => s.severity)) : 9,
-      // ציר הזמן — למסך הפרט: מה קרה, בסדר הפוך
-      timeline: myEvents.slice(0, 40).map(e => ({ name: e.name, props: e.props, at: e.created_at })),
+      /*
+        ציר הזמן — למסך הפרט: 40 האחרונים (מה קורה עכשיו) **ועוד כל אבני הדרך** בלי תקרה (13.12).
+        מפת המסע נבנית מהציר הזה; עם 40 בלבד, מי שפעיל איבד את התחנות המוקדמות — אברהם (165
+        אירועים) הוצג "0 טעימות הושלמו" כי הטעימות שלו מ-22.11 היו מחוץ לחלון. sim_step/paths_question
+        וכדומה נשארים רק ב-40 האחרונים — הם רעש לציר, לא ראיה לתחנה.
+      */
+      timeline: (() => {
+        const recent = myEvents.slice(0, 40);
+        const milestones = myEvents.slice(40).filter(e => MILESTONE_EVENTS.has(e.name));
+        return [...recent, ...milestones].map(e => ({ name: e.name, props: e.props, at: e.created_at }));
+      })(),
     }];
    } catch (e) {
     // שורה פגומה לא מפילה את המסך — היא מדולגת ונספרת, כדי שלא תיעלם בשקט
@@ -754,6 +763,19 @@ function linkSentState(r: BoardRow, inApp: boolean, loggedAt: string | undefined
  * מזהה השורה בלוח (הגיע דרך /api/r). הקוד והתוצאה שלו גוברים על מספר השלב:
  * "קיבל/ה קוד ולא הזין/ה" אומר לרכז/ת הרבה יותר מ"הגיע/ה למסך 6".
  */
+/**
+ * אבני דרך — האירועים שמפת המסע (buildStations במסך) נבנית מהם. נשלחים למסך **בלי תקרה**,
+ * לצד 40 האחרונים. אירוע חדש שתחנה נשענת עליו — להוסיף כאן, אחרת הוא ייעלם למי שפעיל.
+ */
+const MILESTONE_EVENTS = new Set([
+  "profile", "intro_done", "meeting_open", "meeting_booked", "meeting_self_declared", "meeting1_checkin", "meeting2_checkin",
+  "sim_start", "scct_done", "taste_done", "fast_track_set", "fast_track_received",
+  "paths_domain_gate", "domain_committed", "paths_quiz_done", "track_choice", "track_detail_open",
+  "paths_blocker_open", "paths_solution_click", "paths_research_open", "paths_research_done",
+  "plan_inst_gate", "institution_committed", "plan_scholarship_pick", "enrollment_doc_uploaded",
+  "stage_reset", "identity_merged", "identity_merge_by", "claim_conflict", "recording_open",
+]);
+
 const STEP_LABEL: Record<string, string> = {
   welcome: "מסך הפתיחה", details: "פרטים אישיים", interest: "שאלת העניין",
   blockers: "מה עוצר אותך", summary: "הסיכום", tour: "הסיור באפליקציה", phone: "מסך הטלפון",
