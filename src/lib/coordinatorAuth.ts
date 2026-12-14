@@ -42,6 +42,11 @@ export function isManagerIdentity(): boolean {
   return r === "manager" || r === "owner";
 }
 
+/** גורם בקרה חיצוני (משרד העבודה, 14.12) — רואה רק את דף הבקרה. נאכף גם בשרת */
+export function isAuditorIdentity(): boolean {
+  return getCoordinatorIdentity()?.role === "auditor";
+}
+
 export async function sendCoordinatorOtp(phone: string): Promise<string | null> {
   if (!supabase) return "Supabase לא מוגדר — חסרים משתני סביבה";
   await supabase.auth.signOut().catch(() => { /* ignore */ });

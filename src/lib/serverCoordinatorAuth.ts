@@ -31,7 +31,8 @@ import { normalizePhone } from "./candidate";
  * — באיזה צעד נוטשים בסימולציה, באיזו משש השאלות עוצרים — וזו עבודה
  * של מי שבונה את המוצר.
  */
-export type Role = "coordinator" | "manager" | "owner";
+/* `auditor` (14.12): גורם בקרה חיצוני — מספרים בלבד, API אחד (/api/audit). לא רואה משתתפים */
+export type Role = "coordinator" | "manager" | "owner" | "auditor";
 export const isOwner = (r: Role) => r === "owner";
 /*
  * "רואה הכל" (8.10) — owner נולד אחרי manager (מיגרציה 012 אחרי 011),
@@ -141,6 +142,15 @@ export async function verifyCoordinator(req: NextRequest): Promise<CoordinatorAu
   }
 
   const role: Role = coord.role === "owner" ? "owner"
-    : coord.role === "manager" ? "manager" : "coordinator";
+    : coord.role === "manager" ? "manager"
+    : coord.role === "auditor" ? "auditor" : "coordinator";
+  /*
+   * בקרה חיצונית (14.12): מזוהה, אבל רק לדף המספרים. כל API אחר — 403 כאן, במקום אחד,
+   * כדי שמסך חדש מחר לא יפתח לה משתתפים בטעות. (הזיהוי עצמו — /api/admin-auth — עובר.)
+   */
+  const path = req.nextUrl.pathname;
+  if (role === "auditor" && !path.startsWith("/api/audit") && !path.startsWith("/api/admin-auth")) {
+    return { ok: false, status: 403, error: "גישת בקרה — דף המספרים בלבד" };
+  }
   return { ok: true, coordinatorId: coord.id, name: coord.name, role };
 }

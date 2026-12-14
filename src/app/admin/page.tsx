@@ -7,6 +7,7 @@
  */
 import Link from "next/link";
 import { ADMIN_NAV } from "@/data/adminNav";
+import AuditorRedirect from "@/components/admin/AuditorRedirect";
 
 const NAVY = "#023e8a";
 const HEEBO = { fontFamily: "'Heebo', sans-serif", fontWeight: 900 };
@@ -14,6 +15,7 @@ const HEEBO = { fontFamily: "'Heebo', sans-serif", fontWeight: 900 };
 export default function AdminHome() {
   return (
     <div dir="rtl" className="px-6 py-8 md:px-10 md:py-10">
+      <AuditorRedirect />
       <div className="text-[13px] font-bold uppercase tracking-widest mb-1" style={{ color: "rgba(0,0,0,0.35)" }}>
         Techcareerly
       </div>
@@ -23,7 +25,8 @@ export default function AdminHome() {
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 max-w-[860px]">
-        {ADMIN_NAV.filter(i => !("owner" in i && i.owner)).map((item) => (
+        {/* דף הבקרה לא ברשימה הכללית — מנהלת/בעלים מגיעים אליו מהסיידבר, auditor מופנה אליו למעלה */}
+        {ADMIN_NAV.filter(i => !("owner" in i && i.owner) && !("audit" in i && i.audit)).map((item) => (
           <Link
             key={item.href}
             href={item.href}
