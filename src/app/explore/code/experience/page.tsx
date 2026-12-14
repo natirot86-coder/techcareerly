@@ -3,6 +3,7 @@ import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import BottomNav from "@/components/ui/BottomNav";
 import { ExperienceCTAs } from "@/components/ui/ExperienceCTAs";
+import { saveScctScore, logEvent } from "@/lib/candidate";
 
 const BLUE   = "#3b82f6";
 const NAVY   = "#023e8a";
@@ -390,6 +391,12 @@ export default function ExperiencePage() {
     try { localStorage.setItem("code-experience-state", JSON.stringify({ phase, gender, answers })); } catch {/* ignore */}
   }, [phase, gender, answers]);
 
+  /* QA 14.12: קוד ו-QA לא שלחו scct_step/scct_done — ראה qa/experience */
+  useEffect(() => {
+    if (phase === "gender" || phase === "done") return;
+    logEvent("scct_step", { domain: "code", q: phase });
+  }, [phase]);
+
   // ── helpers ────────────────────────────────────────────────────────────────
 
   function getCurrentConstruct() {
@@ -428,6 +435,15 @@ export default function ExperiencePage() {
     } else {
       try {
         localStorage.setItem("code-experience", JSON.stringify(newAnswers));
+        saveScctScore(
+          "code",
+          Number(newAnswers["interest_scale"]) || null,
+          Number(newAnswers["efficacy_scale"]) || null,
+          Number(newAnswers["outcome_scale"]) || null,
+          [newAnswers["interest_open"], newAnswers["efficacy_open"], newAnswers["outcome_open"]]
+            .filter(Boolean).join(" | ") || undefined
+        );
+        logEvent("scct_done", { domain: "code" });
         const journey = JSON.parse(localStorage.getItem("code-journey") || "{}");
         localStorage.setItem("code-journey", JSON.stringify({ ...journey, experience: true }));
       } catch {/* ignore */}

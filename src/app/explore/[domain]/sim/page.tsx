@@ -5049,7 +5049,8 @@ export default function SimPage() {
         </div>
       )}
 
-      <div className="flex-1 flex w-full">
+      {/* pb-24 במובייל: הניווט התחתון הקבוע (~74px) כיסה את "הבא ←" ו"אפסי" בתחתית השלב (QA 14.12) */}
+      <div className="flex-1 flex w-full pb-24 md:pb-0">
         {sidebar}
         <div className={playful ? "flex-1 max-w-[880px] mx-auto w-full" : "flex-1 max-w-[720px] mx-auto w-full"}>
           {playful && !done && (

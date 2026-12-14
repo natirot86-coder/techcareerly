@@ -318,15 +318,20 @@ export default function JourneyPage() {
 
                 <div className="flex flex-col gap-1.5 mt-2.5">
                   {stage.stops.map(stop => {
+                    /*
+                      QA 14.12: טעימה שהושלמה הוצגה 🔒 כי שלב 3 "עתידי" (פגישה 1 עוד לא
+                      סומנה). מה שנעשה באמת הוא ✓ תמיד — המנעול רק על מה שעוד לא.
+                    */
+                    const lockedStop = isFuture && !stop.done;
                     const inner = (
                       <>
-                        <span className="text-[13px] shrink-0" style={{ color: isFuture ? "#c9c4ba" : stop.done ? GREEN : ORANGE }}>
-                          {isFuture ? "🔒" : stop.done ? "✓" : "○"}
+                        <span className="text-[13px] shrink-0" style={{ color: lockedStop ? "#c9c4ba" : stop.done ? GREEN : ORANGE }}>
+                          {lockedStop ? "🔒" : stop.done ? "✓" : "○"}
                         </span>
-                        <span className="text-[13.5px] leading-snug" style={{ color: isFuture ? "#a8a195" : stop.done ? "#1b1f27" : "#5c6473" }}>
+                        <span className="text-[13.5px] leading-snug" style={{ color: lockedStop ? "#a8a195" : stop.done ? "#1b1f27" : "#5c6473" }}>
                           {stop.label}
                         </span>
-                        {stop.done && stop.href && !isFuture && (
+                        {stop.done && stop.href && (
                           <span className="text-[12px] mr-auto shrink-0" style={{ color: NAVY }}>←</span>
                         )}
                       </>
@@ -335,11 +340,11 @@ export default function JourneyPage() {
                     const style = {
                       background: "#fff",
                       border: `1px solid ${stop.done ? "rgba(5,150,105,0.22)" : "rgba(0,0,0,0.07)"}`,
-                      opacity: isFuture ? 0.6 : 1,
+                      opacity: lockedStop ? 0.6 : 1,
                       textDecoration: "none",
                     };
                     // רק תחנות שכבר עברת בהן נלחצות — הנעילות נשמרות מעצם המבנה
-                    return stop.href && (stop.done || isCurrent) && !isFuture ? (
+                    return stop.href && (stop.done || (isCurrent && !isFuture)) ? (
                       <Link key={stop.label} href={stop.href} className={cls} style={style}>{inner}</Link>
                     ) : (
                       <div key={stop.label} className={cls} style={style}>{inner}</div>

@@ -16,6 +16,7 @@ const ORANGE = "#fb8500";
 import { useEffect, useState } from "react";
 import { JOURNEY, journeyFor, stageNumFor, type CohortId } from "@/data/journey";
 import { cachedCohort, refreshCohort } from "@/lib/candidate";
+import { deriveStage } from "@/components/ui/BottomNav";
 
 /**
  * שמות השלבים מגיעים מ-src/data/journey.ts. `short` הוא מה שמופיע מתחת
@@ -53,7 +54,18 @@ export default function JourneyStrip({
   const { cohort, stages } = useJourney();
   /* שלב שלא קיים אצל הקוהורט מקבל 0 — ואז אין מה להדגיש, וזה נכון */
   const cur = stageNumFor(cohort, current) || current;
-  const doneCount = cur - 1;
+  /*
+   * QA 14.12: `current` הוא המסך שבו נמצאים, לא מה שהושג. /explore אמר "2 שלבים מאחוריך ·
+   * היכרות ✓" למי שעוד לא נפגש עם איש, ו-/paths "3 שלבים מאחוריך". "מאחוריך" ו-✓ נגזרים
+   * עכשיו מ-deriveStage() — אותו מקור כמו הניווט ודף הבית — והמסך הנוכחי רק מודגש.
+   * שלב שבין ההישג למסך: לא ✓ ולא מודגש.
+   */
+  const [achieved, setAchieved] = useState<number | null>(null);
+  useEffect(() => {
+    try { setAchieved(stageNumFor(cohort, deriveStage()) || deriveStage()); } catch { setAchieved(null); }
+  }, [cohort]);
+  const reached = achieved === null ? cur : Math.min(cur, achieved);
+  const doneCount = reached - 1;
   const leftCount = stages.length - cur;
   const micro =
     phaseIndex !== undefined && phaseTotal
@@ -82,7 +94,7 @@ export default function JourneyStrip({
         {/* The track */}
         <div className="flex items-start" style={{ gap: 0 }}>
           {stages.map((s, i) => {
-            const done = s.n < cur;
+            const done = s.n < reached;
             const active = s.n === cur;
             const size = active ? 26 : done ? 20 : 16;
 
@@ -143,8 +155,8 @@ export default function JourneyStrip({
                       height: 2.5,
                       marginTop: 13,
                       borderRadius: 999,
-                      background: s.n < cur ? ORANGE : "rgba(0,0,0,0.1)",
-                      opacity: s.n < cur ? 0.55 : 1,
+                      background: s.n < reached ? ORANGE : "rgba(0,0,0,0.1)",
+                      opacity: s.n < reached ? 0.55 : 1,
                     }}
                   />
                 )}

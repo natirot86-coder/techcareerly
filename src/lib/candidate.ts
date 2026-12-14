@@ -55,6 +55,7 @@ export function normalizePhone(raw: string | null | undefined): string {
 }
 
 let anonSignIn: Promise<string | null> | null = null;
+let phoneSyncInFlight = false;
 
 export async function ensureCandidateId(): Promise<string | null> {
   if (!supabase) return null;
@@ -87,7 +88,19 @@ export async function ensureCandidateId(): Promise<string | null> {
      */
     if (!anonSignIn) {
       anonSignIn = supabase.auth.signInAnonymously()
-        .then(({ data, error }) => { if (error || !data.user) { console.error("ensureCandidateId failed", error); return null; } return data.user.id; })
+        .then(({ data, error }) => {
+          if (error || !data.user) {
+            /*
+             * הכניסה האנונימית כבויה ב-Supabase מ-12.12 — זה המצב הצפוי, לא תקלה. עד 14.12 כל
+             * הרשמה הדפיסה שגיאה אדומה פעמיים (422 anonymous_provider_disabled), שהסתירה
+             * שגיאות אמיתיות. ההרשמה עצמה לא תלויה בזה (אירועי הטרום-הרשמה הולכים ב-pre-reg-id).
+             */
+            const code = (error as { code?: string } | null)?.code ?? "";
+            if (code !== "anonymous_provider_disabled" && !/anonymous/i.test(error?.message ?? "")) console.error("ensureCandidateId failed", error);
+            return null;
+          }
+          return data.user.id;
+        })
         .finally(() => { anonSignIn = null; });
     }
     candidateId = await anonSignIn;
@@ -105,11 +118,18 @@ export async function ensureCandidateId(): Promise<string | null> {
    * ל-webhook של Cal להתאים הזמנה למועמד. נכתב פעם אחת לכל מכשיר.
    */
   const authPhone = normalizePhone(session?.user?.phone);
-  if (authPhone) {
+  /*
+   * QA 14.12: אחרי כניסה במכשיר שני claim ו-sync-cohort נקראו 4 פעמים בו-זמנית — ארבעה קוראים
+   * (ResumeTracker, logEvent, pullState, AuthGate) עברו את בדיקת phone-synced לפני שהראשון
+   * הספיק לכתוב אותה. אותה תבנית כמו anonSignIn: הראשון מסנכרן, השאר מדלגים.
+   */
+  if (authPhone && !phoneSyncInFlight) {
     try {
       if (localStorage.getItem("phone-synced") !== authPhone) {
+        phoneSyncInFlight = true;
         await supabase.from("candidates").update({ phone: authPhone }).eq("id", candidateId);
         localStorage.setItem("phone-synced", authPhone);
+        phoneSyncInFlight = false;
         /*
          * שיוך אוטומטי לפיילוט הבוגרים (16.9, docs/pilot-alumni-spec.md) —
          * בדיוק הרגע שהמפרט מכנה "הקוהורט נקבע בהרשמה". רץ ברקע (לא

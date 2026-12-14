@@ -15,7 +15,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { verifyCoordinator, canSeeEveryone } from "@/lib/serverCoordinatorAuth";
-import { mondayBoard, mondaySetCoordinator, type BoardRow } from "@/lib/monday";
+import { mondayBoard, mondaySetCoordinator, heKey, type BoardRow } from "@/lib/monday";
 import { clusterPeople, meetingKind, phoneKey } from "@/lib/personIdentity";
 import { findDuplicates, type DupGroup } from "@/lib/duplicates";
 import { fetchAll } from "@/lib/fetchAll";
@@ -41,11 +41,33 @@ export async function GET(req: NextRequest) {
   const db = createClient(url, secret, { auth: { persistSession: false } });
 
   /*
+   * ── זמנים (14.12) ─────────────────────────────────────────────────────────
+   * המסך הציג "טוען…" 10–13 שניות. מדידה מהמכונה המקומית: קריאת לוח אינטק
+   * ממאנדיי ~2.5 שניות **וה-GET קרא אותו פעמיים** (הלוח לרכז/ת, ושוב בתוך
+   * withPersonContext) — ובמסך "כל הרכזות" גם findDuplicates קורא אותו בעצמו;
+   * כל האירועים (3,230) ~1.4 שניות ב-5 עמודים; המשתתפים (1,192) ~0.5.
+   * הכל רץ **בטור**. עכשיו הלוח נקרא פעם אחת, במקביל ל-Supabase, והכפילויות
+   * מתחילות מוקדם. `timings` בתשובה — כדי שהמספר הבא יימדד ולא ינוחש.
+   */
+  const t0 = performance.now();
+  let tLast = t0;
+  const timings: Record<string, number> = {};
+  const tick = (k: string) => { const n = performance.now(); timings[k] = Math.round(n - tLast); tLast = n; };
+
+  /* הבורר "צפייה בתור" (ראה ההערה למטה) — מחושב כאן כי שליפת הפגישות תלויה בו */
+  const viewAs = req.nextUrl.searchParams.get("as");
+  const effectiveId =
+    canSeeEveryone(auth.role) ? (viewAs || null) : auth.coordinatorId;
+
+  /* ⚠️ בלי MONDAY_TOKEN מחזיר null והמסך נופל חזרה להתנהגות הקודמת בדיוק */
+  const fullBoardP: Promise<BoardRow[] | null> = mondayBoard(null).catch(() => null);
+
+  /*
     ⚠️ fetchAll ולא קריאה ישירה (1.12): Supabase מחזיר עד 1,000 שורות לבקשה
     ומתעלם מ-.limit() גבוה יותר בשקט. עד היום האירועים נחתכו ב-9.11, ומי שלא
     נכנס מאז הופיע עם מפת מסע ריקה — גם בשלב 5. וטבלת המשתתפים כבר מעל 1,000.
   */
-  const [candidates, events, tasks, scct, ranks] = await Promise.all([
+  const [candidates, events, tasks, scct, ranks, staffRes, bookingsRes, unmatchedRes, everyoneRes] = await Promise.all([
     fetchAll(() => db.from("candidates")
       .select("id, first_name, last_name, gender, age, status, region, current_stage, last_active_at, created_at, chosen_domain, coordinator_id, cohort, phone, phone_verified, onboarding_completed_at, is_test, tag, fast_track_domain")
       .order("last_active_at", { ascending: false, nullsFirst: false }).order("id")),
@@ -60,10 +82,63 @@ export async function GET(req: NextRequest) {
     db.from("domain_rankings")
       .select("candidate_id, domain_id, rank")
       .order("rank", { ascending: true }),
+    /* הסגל — נטען תמיד, גם רכזת צריכה שהמזהה יתורגם לשם על הכרטיס. "צופה בתור" רק מי שמלווה (QA 16.10) */
+    db.from("coordinators")
+      .select("id, name, quota_weight").eq("active", true).neq("takes_participants", false).neq("name", "").order("name"),
+    /* הפגישות שלי — ראה ההערה ליד השימוש */
+    (async () => {
+      const BASE = "id, title, start_time, attendee_name, attendee_phone, attendee_email, trigger, candidate_id, coordinator_id, outcome, outcome_at, outcome_note";
+      const query = (cols: string) => {
+        let qb = db.from("cal_bookings").select(cols).order("start_time", { ascending: false }).limit(200);
+        /* רכזת רואה את שלה; מנהל התוכנית (בלי זיהוי רכזת) רואה הכל */
+        if (effectiveId) qb = qb.eq("coordinator_id", effectiveId);
+        return qb;
+      };
+      try {
+        let { data, error } = await query(`${BASE}, uid:raw->>uid, puid:raw->payload->>uid, movedFrom:raw->payload->>rescheduleUid`);
+        /* אם שליפת השדות מה-raw נכשלת — בלי סינון המעברים, אבל לא מסך פגישות ריק */
+        if (error) {
+          console.error("[coordinator] bookings with uids failed:", error.message);
+          ({ data, error } = await query(BASE));
+        }
+        return (data ?? []) as unknown[];
+      } catch { return [] as unknown[]; } /* הטבלה או העמודה עוד לא קיימות — לא שוברים את המסך */
+    })(),
+    /* הזמנות Cal שלא הותאמו לאף מועמד */
+    (async () => {
+      try {
+        const { data } = await db
+          .from("cal_bookings")
+          .select("id, title, start_time, attendee_name, attendee_phone, trigger")
+          .is("candidate_id", null)
+          .gte("start_time", new Date().toISOString())
+          .neq("trigger", "BOOKING_CANCELLED")
+          .order("start_time")
+          .limit(20);
+        return (data ?? []) as unknown[];
+      } catch { return [] as unknown[]; }
+    })(),
+    /* כל הסגל (גם מי שלא מלווה) — "אצל מי הפגישה" (2.11) */
+    db.from("coordinators").select("id, name"),
   ]);
+  tick("supabase");
 
   const err = candidates.error ?? events.error ?? tasks.error ?? scct.error ?? ranks.error;
   if (err) return NextResponse.json({ error: err.message }, { status: 500 });
+
+  /*
+    כפילויות בלוח (נתי, 2.11) — למנהלת/בעלים במסך "כל הרכזות" בלבד. קורא את
+    הלוח בעצמו (~2.5 שניות), ולכן מתחיל כאן ונאסף בסוף — במקביל לכל השאר.
+  */
+  const duplicatesP: Promise<DupGroup[] | null> = (canSeeEveryone(auth.role) && !effectiveId)
+    ? (async () => {
+        try {
+          const verified = new Set((candidates.data ?? [])
+            .filter(c => c.phone_verified && !c.is_test).map(c => phoneKey(c.phone)).filter(Boolean));
+          return await findDuplicates(verified);
+        } catch (e) { console.error("[coordinator] duplicates failed:", e); return null; }
+      })()
+    : Promise.resolve(null);
 
   const now = Date.now();
   const DAY = 86400000;
@@ -104,10 +179,6 @@ export async function GET(req: NextRequest) {
     רכזת מסוימת עם ?as= — כדי שתוכל לשבת לידה ולראות בדיוק את המסך שלה.
     זה מחליף את הפתרון שהיה: לחלוק קוד חירום, שמוחק את התיעוד של מי עשה מה.
   */
-  const viewAs = req.nextUrl.searchParams.get("as");
-  const effectiveId =
-    canSeeEveryone(auth.role) ? (viewAs || null) : auth.coordinatorId;
-
   const real = (candidates.data ?? []).filter(
     c =>
       /*
@@ -123,13 +194,7 @@ export async function GET(req: NextRequest) {
     ? real.filter(c => !c.coordinator_id || c.coordinator_id === effectiveId)
     : real;
 
-  let staff: { id: string; name: string; quota_weight?: number | string | null }[] = [];
-  /* נטען תמיד — גם רכזת צריכה שהמזהה יתורגם לשם על הכרטיס */
-  {
-    const { data } = await db.from("coordinators")
-      .select("id, name, quota_weight").eq("active", true).neq("takes_participants", false).neq("name", "").order("name"); /* "צופה בתור" רק מי שמלווה (QA 16.10) */
-    staff = (data ?? []) as { id: string; name: string; quota_weight?: number | string | null }[];
-  }
+  const staff = (staffRes.data ?? []) as { id: string; name: string; quota_weight?: number | string | null }[];
   const staffNames = new Map(staff.map(c => [c.id, c.name]));
 
   const queue = myCandidates.flatMap(c => {
@@ -327,45 +392,22 @@ export async function GET(req: NextRequest) {
 
 
   let myBookings: unknown[] = [];
-  try {
-    const BASE = "id, title, start_time, attendee_name, attendee_phone, attendee_email, trigger, candidate_id, coordinator_id, outcome, outcome_at, outcome_note";
-    const query = (cols: string) => {
-      let qb = db.from("cal_bookings").select(cols).order("start_time", { ascending: false }).limit(200);
-      /* רכזת רואה את שלה; מנהל התוכנית (בלי זיהוי רכזת) רואה הכל */
-      if (effectiveId) qb = qb.eq("coordinator_id", effectiveId);
-      return qb;
-    };
-    let { data, error } = await query(`${BASE}, uid:raw->>uid, puid:raw->payload->>uid, movedFrom:raw->payload->>rescheduleUid`);
-    /* אם שליפת השדות מה-raw נכשלת — בלי סינון המעברים, אבל לא מסך פגישות ריק */
-    if (error) {
-      console.error("[coordinator] bookings with uids failed:", error.message);
-      ({ data, error } = await query(BASE));
-    }
+  {
     /*
       שינוי מועד ב-Cal מגיע כשורה **חדשה** (BOOKING_RESCHEDULED) שמצביעה על
       הישנה, והישנה נשארת עם המועד הקודם. בלי הסינון הזה היא הופכת ל"פגישה
       שעברה ולא סומנה" — פגישה שמעולם לא התקיימה, ואין מה לסמן בה (29.10).
     */
     type B = { uid?: string | null; puid?: string | null; movedFrom?: string | null };
-    const rows = (data ?? []) as B[];
+    const rows = bookingsRes as B[];
     const moved = new Set(rows.map(b => b.movedFrom).filter(Boolean));
     myBookings = rows
       .filter(b => !moved.has(b.uid ?? b.puid ?? ""))
       .map(({ uid: _u, puid: _p, movedFrom: _m, ...rest }) => rest);
-  } catch { /* הטבלה או העמודה עוד לא קיימות — לא שוברים את המסך */ }
+  }
 
-  let unmatched: unknown[] = [];
-  try {
-    const { data } = await db
-      .from("cal_bookings")
-      .select("id, title, start_time, attendee_name, attendee_phone, trigger")
-      .is("candidate_id", null)
-      .gte("start_time", new Date().toISOString())
-      .neq("trigger", "BOOKING_CANCELLED")
-      .order("start_time")
-      .limit(20);
-    unmatched = data ?? [];
-  } catch { /* הטבלה או העמודה עוד לא קיימות — לא שוברים את המסך */ }
+  const unmatched: unknown[] = unmatchedRes;
+  tick("queue");
 
   /*
    * ── הרשימה מהלוח (נתי, 5.10) ───────────────────────────────────────────────
@@ -380,6 +422,7 @@ export async function GET(req: NextRequest) {
    * ⚠️ בלי MONDAY_TOKEN מחזיר null והמסך נופל חזרה להתנהגות הקודמת בדיוק.
    */
   let board: (BoardRow & { inApp: boolean; nextMeeting: string | null; linkSent: LinkSent | null })[] | null = null;
+  let fullBoard: BoardRow[] | null = null;
   try {
     /*
      * ⚠️ **הבורר "צפייה בתור" לא הגיע עד לכאן** (נתי, 11.10). הפגישות סוננו
@@ -389,7 +432,11 @@ export async function GET(req: NextRequest) {
      */
     const boardFor = auth.role === "coordinator" ? auth.name
       : effectiveId ? (staffNames.get(effectiveId) ?? "\u0000") : null;
-    const rows = await mondayBoard(boardFor);
+    /* הלוח נקרא פעם אחת לכל הבקשה (14.12); הסינון לרכז/ת — אותו כלל כמו ב-mondayBoard: שם פרטי מכווץ */
+    fullBoard = await fullBoardP;
+    tick("monday");
+    const want = boardFor ? heKey(boardFor.split(/\s+/)[0]) : null;
+    const rows = fullBoard ? fullBoard.filter(r => !want || heKey(r.coordinator.split(/\s+/)[0]) === want) : null;
     if (rows) {
       const appPhones = new Set(
         (candidates.data ?? []).map(c => String(c.phone ?? "").replace(/\D/g, "")).filter(Boolean)
@@ -440,9 +487,11 @@ export async function GET(req: NextRequest) {
     q.topSeverity = Math.min(...q.signals.map(s => s.severity));
   }
 
+  tick("board");
   try {
-    myBookings = await withPersonContext(db, myBookings as Booking[]);
+    myBookings = await withPersonContext(db, myBookings as Booking[], fullBoard ?? []);
   } catch (e) { console.error("[coordinator] person context failed:", e); }
+  tick("personContext");
 
   /*
     אצל מי הפגישה (נתי, 2.11) — במסך "כל הרכזות" מאיה ראתה פגישות בלי לדעת
@@ -450,8 +499,8 @@ export async function GET(req: NextRequest) {
     שמנהלת צריכה לראות. מזהה שלא בסגל ⇐ null, והמסך מסמן "לא זוהה".
   */
   {
-    const { data: everyone } = await db.from("coordinators").select("id, name");
-    const nameOf = new Map((everyone ?? []).map(c => [c.id as string, c.name as string]));
+    const everyone = (everyoneRes.data ?? []) as { id: string; name: string }[];
+    const nameOf = new Map(everyone.map(c => [c.id as string, c.name as string]));
     myBookings = (myBookings as { coordinator_id?: string | null }[]).map(b => ({
       ...b, coordinatorName: b.coordinator_id ? nameOf.get(b.coordinator_id) ?? null : null,
     }));
@@ -461,17 +510,14 @@ export async function GET(req: NextRequest) {
     כפילויות בלוח (נתי, 2.11) — למנהלת/בעלים במסך "כל הרכזות" בלבד. האפליקציה
     מציגה וממליצה; המחיקה במאנדיי, אחרי שהמנהלת והרכז/ת בדקו (src/lib/duplicates.ts).
   */
-  let duplicates: DupGroup[] | null = null;
-  if (canSeeEveryone(auth.role) && !effectiveId) {
-    try {
-      const verified = new Set((candidates.data ?? [])
-        .filter(c => c.phone_verified && !c.is_test).map(c => phoneKey(c.phone)).filter(Boolean));
-      duplicates = await findDuplicates(verified);
-    } catch (e) { console.error("[coordinator] duplicates failed:", e); }
-  }
+  const duplicates: DupGroup[] | null = await duplicatesP;
+  tick("duplicates");
+  timings.total = Math.round(performance.now() - t0);
 
   return NextResponse.json({
     generatedAt: new Date().toISOString(),
+    /* משכי השלבים במילישניות (14.12) — לדיבאג בלבד, לא מוצג */
+    timings,
     duplicates,
     board,
     unmatchedBookings: unmatched,
@@ -683,7 +729,8 @@ export type PersonContext = {
   metOn: string | null;
 };
 
-async function withPersonContext(db: SupabaseClient, mine: Booking[]) {
+/** `board` — הלוח שכבר נקרא ב-GET (14.12); קודם נקרא כאן שוב, ~2.5 שניות מיותרות */
+async function withPersonContext(db: SupabaseClient, mine: Booking[], board: BoardRow[]) {
   if (!mine.length) return mine;
   const { data, error } = await fetchAll(() => db.from("cal_bookings")
     .select("id, title, start_time, attendee_name, attendee_phone, attendee_email, trigger, outcome, uid:raw->>uid, puid:raw->payload->>uid, movedFrom:raw->payload->>rescheduleUid")
@@ -692,7 +739,6 @@ async function withPersonContext(db: SupabaseClient, mine: Booking[]) {
   const raw = (data ?? []) as AllBooking[];
   const moved = new Set(raw.map(b => b.movedFrom).filter(Boolean));
   const all = raw.filter(b => !moved.has(b.uid ?? b.puid ?? ""));
-  const board = (await mondayBoard(null)) ?? [];
 
   /* פגישות ושורות לוח באותו אשכול — השורה בלוח נותנת את השם הקנוני */
   const ids = clusterPeople([

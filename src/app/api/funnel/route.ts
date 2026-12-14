@@ -177,10 +177,26 @@ export async function GET(req: NextRequest) {
    * מאז — onboarding_events בלי זהות ("אדם" = pre_id, מזהה אקראי של הדפדפן). מאחדים לרשימה אחת.
    */
   const { data: pre } = await fetchAll(() => db.from("onboarding_events").select("id, pre_id, name, props, created_at").order("created_at").order("id"));
+  type PreEv = { pre_id: string; name: string; props: Record<string, unknown> | null; created_at: string };
+  /*
+   * תאומים (UX 14.12): 28 מ-32 מזהי pre_id היו 14 זוגות — שני דפדפנים שפתחו את הקישור
+   * באותה שנייה, לכל אחד אירוע welcome יחיד ואפס המשך. זו תצוגה מקדימה של וואטסאפ וסורק
+   * מייל, לא אדם. "112 במסך הפתיחה" היה בפועל ~30. מזהה עם אירוע יחיד שיש לו תאום
+   * כזה בתוך 2 שניות לא נספר. מי שהמשיך לשלב הבא נספר תמיד.
+   */
+  const preAll = (pre ?? []) as PreEv[];
+  const perPre = new Map<string, PreEv[]>();
+  for (const e of preAll) { if (!perPre.has(e.pre_id)) perPre.set(e.pre_id, []); perPre.get(e.pre_id)!.push(e); }
+  const singles = [...perPre.entries()].filter(([, evs]) => evs.length === 1).map(([id, evs]) => ({ id, t: +new Date(evs[0].created_at) })).sort((a, b) => a.t - b.t);
+  const bots = new Set<string>();
+  for (let i = 0; i < singles.length; i++) {
+    const prev = singles[i - 1], next = singles[i + 1];
+    if ((prev && singles[i].t - prev.t <= 2000) || (next && next.t - singles[i].t <= 2000)) bots.add(singles[i].id);
+  }
   type RegEv = { person: string; name: string; props: Record<string, unknown> | null };
   const reg: RegEv[] = [
     ...events.filter(e => e.candidate_id).map(e => ({ person: e.candidate_id as string, name: e.name, props: e.props as Record<string, unknown> | null })),
-    ...((pre ?? []) as { pre_id: string; name: string; props: Record<string, unknown> | null }[]).map(e => ({ person: `pre:${e.pre_id}`, name: e.name, props: e.props })),
+    ...preAll.filter(e => !bots.has(e.pre_id)).map(e => ({ person: `pre:${e.pre_id}`, name: e.name, props: e.props })),
   ];
   const regPeople = (name: string) => new Set(reg.filter(e => e.name === name).map(e => e.person)).size;
   const stepPeople = new Map<string, Set<string>>();
@@ -197,6 +213,8 @@ export async function GET(req: NextRequest) {
     otpSent: sentOk.size, otpSendFailed: sentFail.size,
     otpWrong: regPeople("otp_failed"), otpVerified: regPeople("otp_verified"),
     helpShown: regPeople("otp_help_shown"),
+    /* כמה "אנשים" הוצאו כתצוגות מקדימות/סורקים — כדי שהמספר לא ייראה כאילו ירד מעצמו */
+    previewsExcluded: bots.size,
   };
 
   return NextResponse.json({

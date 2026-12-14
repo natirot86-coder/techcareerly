@@ -117,6 +117,8 @@ export default function WaitingPage() {
   /** האם המועד כבר עבר. כשאין מועד שמור — נשאר false, ומוצע קישור יזום */
   const [passed, setPassed] = useState(false);
   const [hasDate, setHasDate] = useState(false);
+  /* "כבר קבעתי" בלי מועד, בשלושת הימים הראשונים — עוד לא שואלים "איך היה" (14.12) */
+  const [declaredRecently, setDeclaredRecently] = useState(false);
 
   /*
     השם של הרכז/ת המשויך/ת, מהשרת. עד 11.10 היה כאן coordinatorFor() — שהחזיר
@@ -147,6 +149,15 @@ export default function WaitingPage() {
       if (at) {
         setHasDate(true);
         setPassed(Date.now() > new Date(at).getTime() + 60 * 60 * 1000);
+      } else {
+        /*
+         * "כבר קבעתי" בלי מועד (QA 14.12, אישור נתי): "איך היה?" הופיע 20 שניות אחרי
+         * ההרשמה, ו"היה טוב" פתח את שלב 3 בלחיצה למי שעוד לא נפגש עם איש. בלי מועד
+         * ביומן, השאלה מופיעה רק שלושה ימים אחרי ההצהרה. מי שהצהיר לפני שהמפתח
+         * נכתב (אין booked-at) — ההתנהגות הישנה, כדי לא לנעול אותו.
+         */
+        const declared = localStorage.getItem("meeting-1-booked-at");
+        setDeclaredRecently(!!declared && Date.now() < new Date(declared).getTime() + 3 * 24 * 60 * 60 * 1000);
       }
     } catch { /* empty storage */ }
   }, []);
@@ -191,11 +202,12 @@ export default function WaitingPage() {
         {screen === "home" && (
           <Home
             name={name} who={who} booked={booked || previewing} tasteDone={tasteDone} alumni={cohort === "alumni"}
-            attended={attended} passed={passed} hasDate={hasDate}
+            attended={attended} passed={passed} hasDate={hasDate} declaredRecently={declaredRecently}
             onAttendance={markAttendance}
             onTaste={() => {
               setScreen("taste"); setIntroIdx(0);
-              trackEvent("intro_start"); logEvent("intro_step", { n: "1" });
+              /* intro_start הלך רק ל-Vercel; מסך הרכזים ("פתח/ה את המבוא") קורא אותו מהשרת (QA 14.12) */
+              trackEvent("intro_start"); logEvent("intro_start", {}); logEvent("intro_step", { n: "1" });
             }}
             onPrep={() => { setScreen("prep"); trackEvent("waiting_prep_open"); }}
             onAlreadyBooked={() => {
@@ -242,11 +254,11 @@ export default function WaitingPage() {
 
 function Home({
   name, who, booked, tasteDone, alumni, onTaste, onPrep, onAlreadyBooked,
-  attended, passed, hasDate, onAttendance,
+  attended, passed, hasDate, declaredRecently, onAttendance,
 }: {
   name: string; who: string; booked: boolean; tasteDone: boolean; alumni: boolean;
   onTaste: () => void; onPrep: () => void; onAlreadyBooked: () => void;
-  attended: "yes" | "missed" | null; passed: boolean; hasDate: boolean;
+  attended: "yes" | "missed" | null; passed: boolean; hasDate: boolean; declaredRecently: boolean;
   onAttendance: (v: "yes" | "missed") => void;
 }) {
   /* אחרי הפגישה הציר לא נגמר — הוא מתקדם. אותו מסך הופך מחדר המתנה לגשר */
@@ -357,7 +369,7 @@ function Home({
                 לקבוע מועד חדש
               </Link>
             </div>
-          ) : booked && (passed || !hasDate) ? (
+          ) : booked && (passed || (!hasDate && !declaredRecently)) ? (
             /*
               הצ׳ק-אין. **לא** "האם הגעת" — זו שאלה שנקראת כמו מבחן ואפשר
               לשקר בה. "איך היה" היא שאלה טבעית אחרי פגישה, והיא גם
@@ -386,7 +398,7 @@ function Home({
           ) : booked ? (
             <div style={{ background: NAVY, color: "#fff", borderRadius: 22, padding: 20, marginTop: 12 }}>
               <div style={{ fontSize: 15, lineHeight: 1.7, opacity: 0.92 }}>
-                הפרטים המדויקים נשלחו אליך למייל ונכנסו ליומן.
+                {hasDate ? "הפרטים המדויקים נשלחו אליך למייל ונכנסו ליומן." : "סימנת שהפגישה כבר נקבעה. אחרי שהיא תהיה — נשאל איך היה."}
               </div>
               <div style={{ background: "rgba(255,255,255,0.13)", borderRadius: 14, padding: 12, marginTop: 12, fontSize: 15 }}>
                 שיחת היכרות. אתה לא מביא כלום.

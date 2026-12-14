@@ -3,6 +3,7 @@ import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import BottomNav from "@/components/ui/BottomNav";
 import { ExperienceCTAs } from "@/components/ui/ExperienceCTAs";
+import { saveScctScore, logEvent } from "@/lib/candidate";
 
 const AMBER  = "#d97706";
 const NAVY   = "#023e8a";
@@ -393,6 +394,16 @@ export default function ExperiencePage() {
     try { localStorage.setItem("qa-experience-state", JSON.stringify({ phase, gender, answers })); } catch {/* ignore */}
   }, [phase, gender, answers]);
 
+  /*
+   * QA 14.12: שבעה תחומים שלחו scct_step/scct_done ו-QA וקוד לא שלחו כלום — כרטיס
+   * "באיזו שאלה עוצרים" באנליטיקות ומסך הרכזים היו עיוורים לשני התחומים. אותו
+   * דפוס כמו data/experience.
+   */
+  useEffect(() => {
+    if (phase === "gender" || phase === "done") return;
+    logEvent("scct_step", { domain: "qa", q: phase });
+  }, [phase]);
+
 
   // ── helpers ────────────────────────────────────────────────────────────────
 
@@ -432,6 +443,15 @@ export default function ExperiencePage() {
     } else {
       try {
         localStorage.setItem("qa-experience", JSON.stringify(newAnswers));
+        saveScctScore(
+          "qa",
+          Number(newAnswers["interest_scale"]) || null,
+          Number(newAnswers["efficacy_scale"]) || null,
+          Number(newAnswers["outcome_scale"]) || null,
+          [newAnswers["interest_open"], newAnswers["efficacy_open"], newAnswers["outcome_open"]]
+            .filter(Boolean).join(" | ") || undefined
+        );
+        logEvent("scct_done", { domain: "qa" });
         const journey = JSON.parse(localStorage.getItem("qa-journey") || "{}");
         localStorage.setItem("qa-journey", JSON.stringify({ ...journey, experience: true }));
       } catch {/* ignore */}

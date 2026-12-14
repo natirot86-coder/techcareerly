@@ -72,9 +72,18 @@ export default function ContactPage() {
     try {
       const ob = JSON.parse(localStorage.getItem("onboarding") || "{}");
       const name = [ob.firstName, ob.lastName].filter(Boolean).join(" ")
-        || localStorage.getItem("user-name") || "";
+        || [localStorage.getItem("user-name"), localStorage.getItem("user-lastname")].filter(Boolean).join(" ")
+        || "";
       const phone = localStorage.getItem("phone-synced") || "";
-      setPrefill({ ...(name ? { name } : {}), ...(phone ? { smsReminderNumber: "+" + phone } : {}) });
+      /*
+       * UX 14.12: הטלפון נשלח רק לשדה תזכורת ה-SMS של Cal, ולכן שאלת הטלפון בטופס
+       * (attendeePhoneNumber, חובה אצל הרכזים) נשארה ריקה 20 שניות אחרי שהאדם אימת
+       * אותו ב-SMS. 11 מ-27 ראו יומן ולא קבעו. ממלאים את כל השדות שיש לנו.
+       */
+      setPrefill({
+        ...(name ? { name } : {}),
+        ...(phone ? { attendeePhoneNumber: "+" + phone, phone: "+" + phone, smsReminderNumber: "+" + phone } : {}),
+      });
     } catch { /* ignore */ }
 
     myCoordinator()
@@ -195,7 +204,7 @@ export default function ContactPage() {
   /** הרכזת המשויכת מהסגל — כפתור הוואטסאפ מופיע רק כשיש לה טלפון */
   const [coord, setCoord] = useState<{ name: string; phone: string } | null>(null);
   /** מילוי מראש של טופס Cal — שם וטלפון שכבר יש לנו, כדי שלא יוקלדו שוב */
-  const [prefill, setPrefill] = useState<{ name?: string; smsReminderNumber?: string }>({});
+  const [prefill, setPrefill] = useState<{ name?: string; attendeePhoneNumber?: string; phone?: string; smsReminderNumber?: string }>({});
   useEffect(() => {
     try {
       if (new URLSearchParams(window.location.search).get("welcome") === "1") {

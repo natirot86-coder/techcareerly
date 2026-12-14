@@ -15,7 +15,27 @@ import AlumniIntake from "./AlumniIntake";
 import { visibleCourses, cohortNote, type Course } from "@/data/courses";
 import { majorsFor, TECH_TO_DEGREE, type Major } from "@/data/majors";
 import { freshness } from "@/lib/freshness";
-import { fastTrackDomain } from "@/lib/tastes";
+import { fastTrackDomain, completedTastes } from "@/lib/tastes";
+
+/*
+ * "איפה את/ה נמצא/ת עכשיו" (QA 14.12): המשפט היה קבוע — "טעמת כמה תחומים. נפגשת עם
+ * הרכז/ת. יש לך כיוון." — גם למי שלא עשה אף אחד מהשלושה. עכשיו הוא נבנה ממה שקרה.
+ */
+function whereYouAre(): string {
+  try {
+    const ls = localStorage;
+    const tasted = completedTastes(ls).length;
+    const met = ls.getItem("meeting-2-attended") === "yes" || cachedCohort() === "alumni";
+    const hasDir = !!ls.getItem("paths-domains") || !!ls.getItem("fast-track");
+    const parts: string[] = [];
+    parts.push(tasted >= 2 ? "טעמת כמה תחומים." : tasted === 1 ? "טעמת תחום אחד." : "עוד לא השלמת טעימה.");
+    parts.push(met ? "נפגשת עם הרכז/ת." : "פגישת בחירת התחום עוד לפניך.");
+    parts.push(hasDir ? "יש לך כיוון." : "הכיוון ייסגר בפגישה.");
+    return parts.join(" ");
+  } catch {
+    return "טעמת כמה תחומים. נפגשת עם הרכז/ת. יש לך כיוון.";
+  }
+}
 import { CourseDetail, MajorDetail } from "./CourseDetail";
 import { voucherFor, voucherTag } from "@/data/vouchers";
 import { degreesFor, ENTRY_LABEL, HAVE_CHIPS, type Degree } from "@/data/degrees";
@@ -1440,7 +1460,7 @@ export default function PathsPage() {
               איפה את/ה נמצא/ת עכשיו
             </div>
             <div className="text-[13px] leading-[1.8]" style={{ color: "rgba(0,0,0,0.62)" }}>
-              טעמת כמה תחומים. נפגשת עם הרכז/ת. יש לך כיוון.
+              {whereYouAre()}
               <br /><br />
               עד עכשיו שאלנו <span className="font-bold">מה מעניין אותך</span>.
               <br />

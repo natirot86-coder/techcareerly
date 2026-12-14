@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import Button from "@/components/ui/Button";
@@ -51,6 +51,14 @@ const BLOCKER_OPTIONS = [
   "לא היה לי זמן",
   "פחד מכישלון",
 ];
+/*
+ * "שום דבר מיוחד" (נתי 14.12, סקירת UX): עד היום היה חובה לסמן חסם — כל שש
+ * האפשרויות וידוי, ומי שפשוט לא יצא לו נאלץ להודות במשהו שלא קרה. הערך
+ * נשמר כמפתח נפרד ("none") ולא כטקסט, בלעדי מול השאר, ומסך הסיכום והרכזת
+ * לא מציגים עליו "שמנו לב מה עצר אותך".
+ */
+const BLOCKER_NONE = "none";
+const BLOCKER_NONE_LABEL = "שום דבר מיוחד — פשוט לא יצא";
 
 const HEEBO = { fontFamily: "'Heebo', sans-serif", fontWeight: 900 };
 
@@ -89,11 +97,18 @@ function Chip({ label, selected, onClick }: { label: string; selected: boolean; 
 
 // ─── Text input ───────────────────────────────────────────────────────────────
 function TextInput({
-  value, onChange, placeholder, type = "text",
-}: { value: string; onChange: (v: string) => void; placeholder: string; type?: string }) {
+  value, onChange, placeholder, type = "text", inputMode, autoComplete, pattern, dir,
+}: {
+  value: string; onChange: (v: string) => void; placeholder: string; type?: string;
+  inputMode?: "numeric" | "tel" | "text"; autoComplete?: string; pattern?: string; dir?: "ltr" | "rtl";
+}) {
   return (
     <input
       type={type}
+      inputMode={inputMode}
+      autoComplete={autoComplete}
+      pattern={pattern}
+      dir={dir}
       value={value}
       onChange={(e) => onChange(e.target.value)}
       placeholder={placeholder}
@@ -297,9 +312,9 @@ const TOUR_SLIDES: TourSlideDef[] = [
     headline: "האנשים והכלים שילוו אותך",
     appTabs: [
       { sym: "⊞", label: "המסע", desc: "לדעת בכל רגע איפה את/ה — ולחזור לכל מקום שהיית" },
-      { sym: "⊙", label: "הצעד שלך", desc: "טאב שמתקדם איתך: טעימות ← מסלול ← תוכנית. תמיד מוביל למה שעכשיו" },
+      { sym: "⊙", label: "הצעד שלך", desc: "מה לעשות עכשיו — טעימות, אחר כך מסלול, אחר כך תוכנית. תמיד הצעד הבא, לא יותר" },
       { sym: "?", label: "שאלות", desc: "כמה טעימות צריך? כמה זה עולה? פספסתי פגישה? — תשובות ישרות, בלי אותיות קטנות" },
-      { sym: "◉", label: "רכזת", desc: "בן-אדם אמיתי שמכיר אותך — פגישות, וואטסאפ, ותשובות מדויקות לך" },
+      { sym: "◉", label: "הרכז/ת", desc: "בן-אדם אמיתי שמכיר אותך — פגישות, וואטסאפ, ותשובות מדויקות לך" },
     ],
   },
 ];
@@ -372,8 +387,12 @@ function WizardTour({ gender, onDone }: { gender: Gender; onDone: () => void }) 
             {cur.tag}
           </span>
         </div>
-        <button type="button" onClick={onDone} className="text-[13px] font-bold" style={{ color: "rgba(0,0,0,0.3)" }}>
-          דלג
+        {/* "דלג" ככפתור משני גלוי (14.12, סקירת UX): שש שקופיות בין "כל הכבוד" לטלפון,
+            ומי שבאוטובוס צריך לראות שאפשר לדלג — קישור אפור בפינה נראה כמו כלום */}
+        <button type="button" onClick={onDone}
+          className="text-[13px] font-bold rounded-full px-3.5 py-1.5"
+          style={{ color: "#023e8a", background: "rgba(255,255,255,0.8)", border: "1px solid rgba(2,62,138,0.25)" }}>
+          דלג על ההסבר ←
         </button>
       </div>
 
@@ -527,6 +546,22 @@ function Step1({
   const dischargeNeeded = service === "done-army" || service === "done-national";
   const valid = firstName.trim() && lastName.trim() && gender && ageValid && region &&
     city.trim() && service && (!dischargeNeeded || discharge);
+  /*
+   * מה חסר (14.12, סקירת UX): הכפתור היה אפור בלי להגיד למה, והחובה הסמויה —
+   * אזור ויישוב — ישבה בתחתית מסך של שתי גלילות וחצי. זה המסך שבו נופלים
+   * באמת (31 ⇐ 23 באנליטיקות), ולכן מתחת לכפתור כתוב בדיוק מה עוד צריך.
+   */
+  const missing = [
+    !firstName.trim() && "שם פרטי",
+    !lastName.trim() && "שם משפחה",
+    !gender && "מגדר",
+    !age ? "תאריך לידה" : !ageValid && "תאריך לידה תקין",
+    !service && "שירות",
+    dischargeNeeded && !discharge && "מתי השתחררת",
+    !region && "אזור",
+    !city.trim() && "יישוב מגורים",
+  ].filter((m): m is string => typeof m === "string");
+  const req = <span style={{ color: "#fb8500" }} aria-hidden="true"> *</span>;
 
   const title = gender
     ? g(gender, "קודם כל, ספר לנו עליך", "קודם כל, ספרי לנו עליך", "קודם כל, ספר/י לנו עליך")
@@ -546,18 +581,18 @@ function Step1({
       {/* Names */}
       <div className="flex gap-3">
         <div className="flex-1 flex flex-col gap-1">
-          <label className="text-[12px] font-bold" style={{ color: "rgba(0,0,0,0.5)" }}>שם פרטי</label>
+          <label className="text-[12px] font-bold" style={{ color: "rgba(0,0,0,0.5)" }}>שם פרטי{req}</label>
           <TextInput value={firstName} onChange={setFirstName} placeholder="שם פרטי" />
         </div>
         <div className="flex-1 flex flex-col gap-1">
-          <label className="text-[12px] font-bold" style={{ color: "rgba(0,0,0,0.5)" }}>שם משפחה</label>
+          <label className="text-[12px] font-bold" style={{ color: "rgba(0,0,0,0.5)" }}>שם משפחה{req}</label>
           <TextInput value={lastName} onChange={setLastName} placeholder="שם משפחה" />
         </div>
       </div>
 
       {/* Gender */}
       <div className="flex flex-col gap-2">
-        <label className="text-[13px] font-bold" style={{ color: "rgba(0,0,0,0.55)" }}>מגדר</label>
+        <label className="text-[13px] font-bold" style={{ color: "rgba(0,0,0,0.55)" }}>מגדר{req}</label>
         <div className="flex gap-2">
           <Chip label="זכר" selected={gender === "male"} onClick={() => setGender("male")} />
           <Chip label="נקבה" selected={gender === "female"} onClick={() => setGender("female")} />
@@ -567,7 +602,7 @@ function Step1({
 
       {/* Age */}
       <div className="flex flex-col gap-2">
-        <label className="text-[13px] font-bold" style={{ color: "rgba(0,0,0,0.55)" }}>תאריך לידה</label>
+        <label className="text-[13px] font-bold" style={{ color: "rgba(0,0,0,0.55)" }}>תאריך לידה{req}</label>
         {/* תאריך במקום גיל (נתי 20.8): אותה שאלה אחת — הגיל נגזר, ויום ההולדת
             נותן לרכזת נקודת מגע חמה שאי אפשר להמציא */}
         <TextInput value={age} onChange={setAge} placeholder="" type="date" />
@@ -581,7 +616,7 @@ function Step1({
           והמערכת גוזרת: זכאות האגף (5 שנים משחרור, 10 לבודדים/מילואים),
           ייעוד 44 (שירות לאומי 12 חוד' = 50%), ומלגות המילואים.
         */}
-        <label className="text-[13px] font-bold mt-1" style={{ color: "rgba(0,0,0,0.55)" }}>שירות צבאי או לאומי</label>
+        <label className="text-[13px] font-bold mt-1" style={{ color: "rgba(0,0,0,0.55)" }}>שירות צבאי או לאומי{req}</label>
         <div className="flex flex-wrap gap-2">
           {[
             ["done-army", "סיימתי שירות צבאי"],
@@ -636,7 +671,7 @@ function Step1({
 
       {/* Region */}
       <div className="flex flex-col gap-2">
-        <label className="text-[13px] font-bold" style={{ color: "rgba(0,0,0,0.55)" }}>{regionLabel}</label>
+        <label className="text-[13px] font-bold" style={{ color: "rgba(0,0,0,0.55)" }}>{regionLabel}{req}</label>
         <div className="flex flex-wrap gap-2">
           {REGION_OPTIONS.map((opt) => (
             <Chip key={opt} label={opt} selected={region === opt} onClick={() => setRegion(opt)} />
@@ -646,7 +681,7 @@ function Step1({
         {/* היישוב המדויק פותח את מלגת פריפריה 45 — שנקבעת לפי כתובת המגורים
             (5 מתוך 6 השנים האחרונות), לא לפי מקום הלימודים */}
         <label className="text-[13px] font-bold mt-1" style={{ color: "rgba(0,0,0,0.55)" }}>
-          באיזה יישוב גרת רוב שש השנים האחרונות?
+          באיזה יישוב גרת רוב שש השנים האחרונות?{req}
         </label>
         <TextInput value={city} onChange={setCity} placeholder="לדוגמה: קריית מלאכי" />
         <div className="text-[11px] -mt-1" style={{ color: "rgba(0,0,0,0.4)" }}>
@@ -655,6 +690,11 @@ function Step1({
       </div>
 
       <Button variant="primary" onClick={onNext} disabled={!valid}>המשך</Button>
+      {missing.length > 0 && (
+        <div className="text-[12.5px] -mt-3 text-center" style={{ color: "rgba(0,0,0,0.5)" }} aria-live="polite">
+          חסר: {missing.join(", ")}
+        </div>
+      )}
     </div>
   );
 }
@@ -718,11 +758,10 @@ function Step3({ firstName, gender, blockers, setBlockers, onNext }: {
   );
 
   function toggle(item: string) {
-    setBlockers(
-      blockers.includes(item)
-        ? blockers.filter((b) => b !== item)
-        : [...blockers, item]
-    );
+    if (blockers.includes(item)) { setBlockers(blockers.filter((b) => b !== item)); return; }
+    // "שום דבר מיוחד" בלעדי: בחירה בו מנקה את השאר, ובחירה בחסם מנקה אותו
+    if (item === BLOCKER_NONE) { setBlockers([BLOCKER_NONE]); return; }
+    setBlockers([...blockers.filter((b) => b !== BLOCKER_NONE), item]);
   }
 
   return (
@@ -738,6 +777,7 @@ function Step3({ firstName, gender, blockers, setBlockers, onNext }: {
         {BLOCKER_OPTIONS.map((opt) => (
           <Chip key={opt} label={opt} selected={blockers.includes(opt)} onClick={() => toggle(opt)} />
         ))}
+        <Chip label={BLOCKER_NONE_LABEL} selected={blockers.includes(BLOCKER_NONE)} onClick={() => toggle(BLOCKER_NONE)} />
       </div>
 
       <Button variant="primary" onClick={onNext} disabled={blockers.length === 0}>המשך</Button>
@@ -750,7 +790,7 @@ function Step4({ firstName, gender, blockers, onDone }: {
   firstName: string; gender: Gender; blockers: string[]; onDone: () => void;
 }) {
   const obStages = useJourneyStages();
-  const blockerNote = blockers.length > 0
+  const blockerNote = blockers.some((b) => b !== BLOCKER_NONE)
     ? "שמנו לב מה עצר אותך עד היום — זה יעלה בפגישה, וזו בדיוק המטרה שלה."
     : null;
 
@@ -759,8 +799,12 @@ function Step4({ firstName, gender, blockers, onDone }: {
    * וזה סתר את האפליקציה: **הוא** קובע את המועד בעצמו, מיד, ואנחנו לא יודעים
    * אם הפגישה פרונטלית או בזום. מה שכתוב עכשיו הוא מה שבאמת קורה.
    */
+  /*
+   * 14.12 (סקירת UX): "עכשיו בוחרים מועד — ישר מכאן" הבטיח משהו שלא קרה —
+   * אחרי המסך הזה באים הסיור, הטלפון וה-SMS. ההבטחה עכשיו היא מה שבאמת נשאר.
+   */
   const bullets = [
-    "עכשיו בוחרים מועד לפגישת ההיכרות — ישר מכאן, ובלי לחכות לשיחה",
+    "נשארו שני צעדים קצרים: אימות הטלפון ב-SMS, ואז בוחרים מועד לפגישת ההיכרות",
     "בפגישה תכירו, תדברו על מה שמעניין אותך, ותבנו יחד תוכנית",
     "עד אז המסע שלך באפליקציה כבר פתוח, ואפשר להציץ",
   ];
@@ -875,14 +919,33 @@ function StepPhone({ firstName, gender, onDone }: {
   const phoneHint = phone.replace(/\D/g, "").length >= 9 && !phoneValid;
   const codeValid = code.trim().length >= 4;
 
-  async function handleSend() {
-    if (PHONE_TEST_NUMBER && phoneToE164(phone) === PHONE_TEST_NUMBER) { setStage("otp"); return; }
+  /*
+    ── שליחה חוזרת (14.12, סקירת UX) ─────────────────────────────────────────
+    הודעת השגיאה אמרה "אפשר לבקש קוד חדש" ולא היה כפתור כזה — רק "שינוי מספר".
+    "לשלוח קוד שוב" מופיע 30 שניות אחרי השליחה האחרונה (לפני כן ספירה לאחור,
+    כדי שלא ילחצו שלוש פעמים ברצף), ועובר באותו מסלול כמו השליחה הראשונה.
+  */
+  const RESEND_AFTER = 30;
+  const [sentAt, setSentAt] = useState<number | null>(null);
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    if (stage !== "otp" || sentAt === null) return;
+    const t = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(t);
+  }, [stage, sentAt]);
+  const resendIn = sentAt === null ? 0 : Math.max(0, RESEND_AFTER - Math.floor((now - sentAt) / 1000));
+
+  async function handleSend(resend = false) {
+    if (PHONE_TEST_NUMBER && phoneToE164(phone) === PHONE_TEST_NUMBER) { setStage("otp"); setSentAt(Date.now()); return; }
     setLoading(true);
     setError(null);
     const err = await sendPhoneOtp(phoneToE164(phone));
     setLoading(false);
-    obEvent("otp_sent", err ? { ok: false, error: String(err).slice(0, 80) } : { ok: true });
+    obEvent("otp_sent", err ? { ok: false, error: String(err).slice(0, 80), resend } : { ok: true, resend });
     if (err) { setError(err); setEscape(true); return; }
+    setSentAt(Date.now());
+    setNow(Date.now());
+    if (resend) setCode("");
     setStage("otp");
   }
 
@@ -953,6 +1016,8 @@ function StepPhone({ firstName, gender, onDone }: {
               </div>
               <input
                 type="tel"
+                inputMode="tel"
+                autoComplete="tel"
                 dir="ltr"
                 value={phone}
                 onChange={(e) => setPhone(e.target.value)}
@@ -965,17 +1030,35 @@ function StepPhone({ firstName, gender, onDone }: {
             </div>
             {phoneHint && !error && <div className="text-[12.5px] text-right" style={{ color: "#b45309" }}>מספר נייד מתחיל ב-05 — כדאי לבדוק את המספר</div>}
             {error && <div className="text-[12.5px] text-right" style={{ color: "#c0392b" }}>{error}</div>}
-            <Button variant="primary" onClick={handleSend} disabled={!phoneValid || loading || !supabaseReady}>
+            <Button variant="primary" onClick={() => handleSend()} disabled={!phoneValid || loading || !supabaseReady}>
               {loading ? "שולח..." : "שליחת קוד אימות"}
             </Button>
           </>
         ) : (
           <>
-            <TextInput value={code} onChange={setCode} placeholder="12345" />
+            {/* מקלדת מספרית + מילוי אוטומטי מה-SMS באנדרואיד (14.12). ה-placeholder
+                הראה 5 ספרות (זלג מ-PHONE_TEST_CODE) בזמן שהקוד האמיתי הוא 6 */}
+            <TextInput value={code} onChange={setCode} placeholder="123456" dir="ltr"
+              inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]*" />
             {error && <div className="text-[12.5px] text-right" style={{ color: "#c0392b" }}>{error}</div>}
             <Button variant="primary" onClick={handleVerify} disabled={!codeValid || loading}>
               {loading ? "מאמת..." : "אימות והמשך"}
             </Button>
+            {resendIn > 0 ? (
+              <div className="text-[12.5px]" style={{ color: "rgba(0,0,0,0.4)" }}>
+                לא הגיע? אפשר לבקש קוד חדש בעוד {resendIn} שנ׳
+              </div>
+            ) : (
+              <button
+                type="button"
+                onClick={() => handleSend(true)}
+                disabled={loading}
+                className="text-[13px] font-bold"
+                style={{ color: "#023e8a" }}
+              >
+                {loading ? "שולח..." : "לשלוח קוד שוב"}
+              </button>
+            )}
             <button
               type="button"
               onClick={() => { setStage("phone"); setCode(""); setError(null); }}
@@ -1089,6 +1172,8 @@ export default function OnboardingPage() {
     localStorage.setItem("onboarding-done", "1");
     localStorage.removeItem(DRAFT);
     localStorage.setItem("user-name", firstName.trim());
+    /* שם המשפחה לטופס הקביעה ב-Cal (14.12) — עד היום הטופס קיבל רק שם פרטי */
+    localStorage.setItem("user-lastname", lastName.trim());
     const derivedAge = Math.floor((Date.now() - new Date(age).getTime()) / (365.25 * 24 * 3600 * 1000));
     try {
       localStorage.setItem("user-gender", gender);
@@ -1114,6 +1199,34 @@ export default function OnboardingPage() {
     // והדשבורד הוא מסך של מי שכבר יש לו מסע (החלטת נתי 20.8)
     router.push("/contact?m=1&welcome=1");
   }
+
+  /*
+    ── "חזרה" של הטלפון (14.12, סקירת UX) ──────────────────────────────────────
+    כל ההרשמה הייתה כתובת אחת, ולכן Back מכל שלב יצא מהאפליקציה (בדפדפן של
+    וואטסאפ — חזרה לצ'אט). הטיוטה שרדה, אבל האדם לא ידע את זה. עכשיו כל שלב
+    הוא רשומה בהיסטוריה — **ב-state בלבד, בלי ?step בכתובת**: `?step` הוא קפיצת
+    בדיקה שעוקפת את טעינת הטיוטה ואת ההפניה של מי שכבר רשום (QA 16.10), ורענון
+    עם ?step בכתובת היה מחזיר את שני הבאגים האלה. Next מוסיף ל-state את המפתחות
+    שלו כשקוראים ל-pushState, לכן פורשים את ה-state הקיים ומוסיפים obStep.
+  */
+  const fromPop = useRef(false);
+  useEffect(() => {
+    const onPop = (e: PopStateEvent) => {
+      const s = (e.state as { obStep?: unknown } | null)?.obStep;
+      if (typeof s === "number" && s >= 0 && s <= 6) { fromPop.current = true; setStep(s as Step); }
+    };
+    window.addEventListener("popstate", onPop);
+    return () => window.removeEventListener("popstate", onPop);
+  }, []);
+  useEffect(() => {
+    if (fromPop.current) { fromPop.current = false; return; }
+    try {
+      const cur = (window.history.state ?? {}) as { obStep?: unknown };
+      if (cur.obStep === step) return;
+      if (typeof cur.obStep !== "number") window.history.replaceState({ ...cur, obStep: step }, "");
+      else window.history.pushState({ ...cur, obStep: step }, "");
+    } catch { /* ignore */ }
+  }, [step]);
 
   function goBack() {
     setStep((s) => (s - 1) as Step);

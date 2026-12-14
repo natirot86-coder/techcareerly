@@ -17,12 +17,13 @@ import Link from "next/link";
 import ParticipantEdit from "./ParticipantEdit";
 import FastTrackControl from "./FastTrackControl";
 import AnonymousIdentities from "./AnonymousIdentities";
-import { coordinatorAuthHeaders } from "@/lib/coordinatorAuth";
+import { coordinatorAuthHeaders, getCoordinatorIdentity } from "@/lib/coordinatorAuth";
 import { isPreProgram } from "@/data/meetings";
 import { parseWebinarColumn } from "@/lib/webinars";
 import { recordingById } from "@/data/recordings";
 import { matchesPerson } from "@/lib/personSearch";
-import { meetingKind } from "@/lib/personIdentity";
+import { meetingKind, phoneKey } from "@/lib/personIdentity";
+import { waPhone } from "@/lib/waLink";
 import { JOURNEY } from "@/data/journey";
 
 /*
@@ -48,6 +49,8 @@ const FILTER_LABEL: Record<string, { title: string; hint: string }> = {
   unmarked: { title: "פגישות שממתינות לסימון", hint: "פגישות שעברו ולא סומן אם התקיימו" },
   week: { title: "פגישות השבוע", hint: "שבעת הימים הקרובים" },
 };
+/** שמות הלשוניות — מקום אחד לכותרת, לפירורי הלחם ולסרגל (14.12) */
+const TAB_HE = { big: "התמונה הגדולה", queue: "מי צריך אותי היום", all: "כל המשתתפים", meetings: "הפגישות שלי" } as const;
 const filterLabel = (f: string) => f.startsWith("web:") ? { title: `וובינר: ${f.slice(4)}`, hint: "מי שמתויג/ת בלוח כמי שהשתתף/ה" } : FILTER_LABEL[f] ?? { title: f, hint: "" };
 
 /* מיקום בתהליך למי שעוד לא באפליקציה — לפי הסטטוס בלוח (4.11) */
@@ -533,6 +536,8 @@ type Station = {
   date?: string | null;
   stuckDays?: number;
   signal?: boolean;
+  /** "הושלם" רק בהסקה — תחנה מאוחרת יותר הושלמה, אבל האירוע של התחנה הזו עצמה חסר (14.12) */
+  passed?: boolean;
   chips: { text: string; kind: "info" | "quote" | "talk" | "stop" | "alert" }[];
   events: Ev[];
   action?: string;
@@ -735,7 +740,17 @@ function buildStations(p: Person): Station[] {
   if (currentIdx === -1) currentIdx = mine.length - 1;
 
   return mine.map((d, i) => {
-    if (d.done) return { ...d, state: "done" as const };
+    /*
+      ⚠️ ההסקה נשארת, אבל **נראית** (14.12, QA של הסוכן): "בחירת כיוון ✓" הופיע למי
+      שאין לו domain_committed, בזמן שהכותרת אמרה "טרם נבחרו" — שני מסכים שסותרים.
+      תחנה שהושלמה רק בהסקה מקבלת ✓ חלול וצ'יפ, לא אותו ✓ כמו השלמה אמיתית.
+    */
+    if (d.done) {
+      const passed = i < lastDoneIdx && !mineRaw[i].done;
+      return passed
+        ? { ...d, state: "done" as const, passed: true, chips: [{ text: "לא נרשם — עבר/ה הלאה", kind: "info" as const }, ...d.chips] }
+        : { ...d, state: "done" as const };
+    }
     if (i !== currentIdx) return { ...d, state: "future" as const, date: null };
     // עצירה מוכחת: שער נראה בלי בחירה יומיים+, או אי-תנועה שבוע כשנכנסים
     let stuckDays = 0;
@@ -753,6 +768,44 @@ function buildStations(p: Person): Station[] {
   });
 }
 
+/** מסך צר (טלפון) — הסרפנטינה ברוחב 1000 הציגה 3 תחנות מ-12 בלי רמז שיש עוד (QA 14.12) */
+function useIsNarrow(maxWidth = 700): boolean {
+  const [narrow, setNarrow] = useState(false);
+  useEffect(() => {
+    const mq = window.matchMedia(`(max-width: ${maxWidth}px)`);
+    const on = () => setNarrow(mq.matches);
+    on();
+    mq.addEventListener("change", on);
+    return () => mq.removeEventListener("change", on);
+  }, [maxWidth]);
+  return narrow;
+}
+
+/* ── וואטסאפ מהכרטיס בתור (נתי, 14.12) ──────────────────────────────────────
+   הכרטיס אמר מה קרה ולא מה לעשות. פותח צ'אט עם נוסח מוכן — לא שולח. בלי
+   קישורים: המטרה היא שיחה. "כאן X" ולא "זו X" (שי, 22.11). */
+function queueWaMessage(participant: string, coordinator: string | null | undefined): string {
+  const them = (participant ?? "").trim().split(/\s+/)[0] ?? "";
+  const me = (coordinator ?? "").trim();
+  return [
+    `היי${them && them !== "מועמד/ת" ? " " + them : ""}, ${me ? `כאן ${me} מתוכנית` : "כאן תוכנית"} אינטק של טק-קריירה.`,
+    "",
+    "רציתי לשמוע איפה זה עומד, ואם יש משהו שאפשר לעזור בו.",
+    "מתי נוח לך שנדבר כמה דקות? אפשר גם פשוט לענות כאן.",
+  ].join("\n");
+}
+
+/** הפגישה הקרובה של משתתף/ת מתוך ההזמנות — לפי מזהה או טלפון (personIdentity), לא לפי שם */
+type NextBooking = { start_time: string; title?: string | null };
+function nextMeetingFor(p: { id: string; phone?: string | null }, bookings: { start_time: string; title?: string | null; attendee_phone?: string | null; candidate_id?: string | null; trigger?: string | null }[] | undefined): NextBooking | null {
+  const key = phoneKey(p.phone);
+  const now = Date.now();
+  const mine = (bookings ?? []).filter(b => b.trigger !== "BOOKING_CANCELLED" && +new Date(b.start_time) >= now
+    && (b.candidate_id === p.id || (!!key && phoneKey(b.attendee_phone) === key)));
+  mine.sort((a, b) => +new Date(a.start_time) - +new Date(b.start_time));
+  return mine[0] ?? null;
+}
+
 const NODE_COLOR: Record<Station["state"], { bg: string; border: string; icon: string }> = {
   done:    { bg: "#059669", border: "#059669", icon: "#fff" },
   current: { bg: "#fb8500", border: "#fb8500", icon: "#fff" },
@@ -760,12 +813,17 @@ const NODE_COLOR: Record<Station["state"], { bg: string; border: string; icon: s
   future:  { bg: "#fbf9f5", border: "#e2ddd3", icon: "#a8a195" },
 };
 
-function JourneyMap({ p: person, onBack, onSaved, webinars }: { p: Person; onBack: () => void; onSaved: () => void; webinars?: string }) {
+function JourneyMap({ p: person, onBack, onSaved, webinars, bookings }: {
+  p: Person; onBack: () => void; onSaved: () => void; webinars?: string;
+  bookings?: { start_time: string; title?: string | null; attendee_phone?: string | null; candidate_id?: string | null; trigger?: string | null }[];
+}) {
   /* עדכון אופטימי אחרי הזנת טלפון — כדי שלא צריך לטעון מחדש את כל התור */
   const [phoneOverride, setPhoneOverride] = useState<string | null>(null);
   const p = phoneOverride === null ? person : { ...person, phone: phoneOverride, phoneVerified: false };
   const onPhoneSaved = (ph: string) => setPhoneOverride(ph);
   const stations = useMemo(() => buildStations(p), [p]);
+  const isNarrow = useIsNarrow();
+  const nextMeeting = useMemo(() => nextMeetingFor(p, bookings), [p, bookings]);
   const [showEdit, setShowEdit] = useState(false);
   /* סטטוס ליווי וגיל — נפרד מהפרטים: אלה לא עוברים ללוח (16.10) */
   const [showStatus, setShowStatus] = useState(false);
@@ -908,6 +966,14 @@ function JourneyMap({ p: person, onBack, onSaved, webinars }: { p: Person; onBac
                   🎂 יום הולדת בקרוב
                 </span>
               )}
+            </div>
+            {/* "מתי הפגישה הבאה" — השאלה השנייה של רכזת לפני טלפון, ולא הייתה על המסך (14.12) */}
+            <div style={{ fontSize: 13.5, marginTop: 8, display: "inline-flex", alignItems: "center", gap: 6, flexWrap: "wrap",
+              background: nextMeeting ? "#eef3fa" : "#f6f2ea", color: nextMeeting ? NAVY : "#6b6558", borderRadius: 10, padding: "5px 12px", fontWeight: 800 }}>
+              {nextMeeting ? (
+                <>🗓 הפגישה הבאה: {new Date(nextMeeting.start_time).toLocaleString("he-IL", { weekday: "short", day: "numeric", month: "numeric", hour: "2-digit", minute: "2-digit" })}
+                  {meetingKind(nextMeeting.title) ? ` · פגישה ${meetingKind(nextMeeting.title)}` : ""}</>
+              ) : "🗓 לא נקבעה פגישה הבאה"}
             </div>
             <div style={{ fontSize: 13.5, color: "#8d867a", marginTop: 6 }}>
               נראה/תה לאחרונה: <b style={{ color: "#1c1a16" }}>{ago(p.lastActive)}</b>
@@ -1069,7 +1135,8 @@ function JourneyMap({ p: person, onBack, onSaved, webinars }: { p: Person; onBac
         <div style={{ background: "#fff", borderRadius: 18, boxShadow: "0 2px 10px rgba(2,62,138,.06)", padding: "18px 24px", marginTop: 20 }}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", flexWrap: "wrap", gap: 8, marginBottom: 12 }}>
             <div style={{ fontSize: 15, fontWeight: 900, color: NAVY, fontFamily: "'Heebo', sans-serif" }}>מה עשה/תה בטעימות</div>
-            <div style={{ fontSize: 12, color: "#8d867a" }}>{depths.length} תחומים · {depths.filter(d => d.done).length} הושלמו</div>
+            {/* "הושלמה" = הגיע/ה לשאלון החוויה (src/lib/tastes.ts) — אותה הגדרה כמו תחנת הטעימות במפה (14.12; קודם נספר רק taste_done בלי step ⇒ "0 הושלמו" מול "4 הושלמו") */}
+            <div style={{ fontSize: 12, color: "#8d867a" }}>{depths.length} תחומים · {depths.filter(d => d.scct || d.done).length} הושלמו</div>
           </div>
           <div style={{ display: "flex", flexDirection: "column", gap: 7 }}>
             {depths.map(d => (
@@ -1116,6 +1183,47 @@ function JourneyMap({ p: person, onBack, onSaved, webinars }: { p: Person; onBac
           </div>
         </div>
 
+        {isNarrow ? (
+          /* טלפון: רשימה אנכית של אותן תחנות (14.12). הסרפנטינה נשארת לדסקטופ */
+          <div style={{ display: "flex", flexDirection: "column", gap: 6, marginTop: 14 }}>
+            {stations.map(st => {
+              const c = NODE_COLOR[st.state];
+              const isOpen = openId === st.id;
+              const statusText = st.state === "done" ? (st.passed ? "עבר/ה הלאה" : "הושלם")
+                : st.state === "current" ? "כאן עכשיו" : st.state === "stuck" ? `עצר/ה — ${st.stuckDays} ימים` : "עוד לא";
+              return (
+                <button key={st.id} onClick={() => setOpenId(isOpen ? null : st.id)}
+                  style={{ display: "flex", alignItems: "center", gap: 10, textAlign: "start", width: "100%", cursor: "pointer",
+                    border: isOpen ? `1.5px solid ${c.border}` : "1px solid #eee9dd", borderRadius: 12, padding: "8px 10px",
+                    background: st.state === "stuck" ? "#fffdf8" : "#fff", fontFamily: "'Heebo', sans-serif" }}>
+                  <span style={{ width: 38, height: 38, borderRadius: 999, flex: "0 0 auto", display: "inline-flex", alignItems: "center", justifyContent: "center",
+                    fontSize: 18, background: c.bg, border: `2px solid ${c.border}`, position: "relative" }}>
+                    <span style={{ filter: st.state === "future" ? "grayscale(1) opacity(.55)" : "none" }}>{st.emoji}</span>
+                    {st.state === "done" && (
+                      <span style={{ position: "absolute", bottom: -4, insetInlineStart: -4, width: 16, height: 16, borderRadius: 999, background: "#fff",
+                        color: st.passed ? "#a8a195" : "#059669", border: st.passed ? "1.5px dashed #a8a195" : "none",
+                        fontSize: 10, fontWeight: 900, display: "flex", alignItems: "center", justifyContent: "center", boxShadow: "0 1px 3px rgba(0,0,0,.15)" }}>✓</span>
+                    )}
+                    {st.signal && <span style={{ position: "absolute", top: -4, insetInlineEnd: -4, width: 16, height: 16, borderRadius: 999, background: "#dc2626", color: "#fff", fontSize: 9, display: "flex", alignItems: "center", justifyContent: "center" }}>⚠</span>}
+                  </span>
+                  <span style={{ flex: 1, minWidth: 0 }}>
+                    <span style={{ display: "block", fontSize: 11, fontWeight: 800, color: "#a8a195" }}>{st.stage}</span>
+                    <span style={{ display: "block", fontSize: 14, fontWeight: st.state === "stuck" ? 900 : 700,
+                      color: st.state === "future" ? "#b8b1a4" : st.state === "stuck" ? "#9a3412" : "#1c1a16" }}>{st.title}</span>
+                    {st.chips[0] && <span style={{ display: "block", fontSize: 11.5, color: "#6b6558", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{st.chips[0].text}</span>}
+                  </span>
+                  <span style={{ flex: "0 0 auto", textAlign: "end" }}>
+                    <span style={{ display: "block", fontSize: 11.5, fontWeight: 800, borderRadius: 999, padding: "2px 9px",
+                      background: st.state === "done" ? (st.passed ? "#f6f2ea" : "rgba(5,150,105,.12)") : st.state === "current" ? "#fb8500" : st.state === "stuck" ? "#fff7ed" : "rgba(0,0,0,.04)",
+                      color: st.state === "done" ? (st.passed ? "#8d867a" : "#0f7a52") : st.state === "current" ? "#fff" : st.state === "stuck" ? "#9a3412" : "#a8a195",
+                      border: st.state === "stuck" ? "1.5px solid #fb8500" : "none" }}>{statusText}</span>
+                    {st.state === "done" && st.date && <span style={{ display: "block", fontSize: 11, color: "#a8a195", marginTop: 3 }}>{new Date(st.date).toLocaleDateString("he-IL")}</span>}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        ) : (
         <div style={{ overflowX: "auto", overflowY: "hidden", paddingBottom: 16 }}>
           <div style={{ minWidth: 1000 }}>
             {rows.map((row, ri) => (
@@ -1164,7 +1272,10 @@ function JourneyMap({ p: person, onBack, onSaved, webinars }: { p: Person; onBac
                       }}>
                         <span style={{ filter: st.state === "future" ? "grayscale(1) opacity(.55)" : "none" }}>{st.emoji}</span>
                         {st.state === "done" && (
-                          <span style={{ position: "absolute", bottom: -3, left: -3, width: 20, height: 20, borderRadius: 999, background: "#fff", color: "#059669", fontSize: 12, fontWeight: 900, display: "flex", alignItems: "center", justifyContent: "center", boxShadow: "0 1px 3px rgba(0,0,0,.15)" }}>✓</span>
+                          /* ✓ חלול ואפור = הושלם בהסקה בלבד (14.12) */
+                          <span title={st.passed ? "לא נרשם — עבר/ה הלאה" : "הושלם"} style={{ position: "absolute", bottom: -3, left: -3, width: 20, height: 20, borderRadius: 999,
+                            background: "#fff", color: st.passed ? "#a8a195" : "#059669", border: st.passed ? "1.5px dashed #a8a195" : "none",
+                            fontSize: 12, fontWeight: 900, display: "flex", alignItems: "center", justifyContent: "center", boxShadow: "0 1px 3px rgba(0,0,0,.15)" }}>✓</span>
                         )}
                         {st.state === "stuck" && (
                           <span style={{ position: "absolute", bottom: -3, left: -3, width: 22, height: 22, borderRadius: 999, background: "#fb8500", color: "#fff", fontSize: 11, display: "flex", alignItems: "center", justifyContent: "center" }}>⏸</span>
@@ -1204,6 +1315,7 @@ function JourneyMap({ p: person, onBack, onSaved, webinars }: { p: Person; onBac
             ))}
           </div>
         </div>
+        )}
 
         {/* פאנל פירוט תחנה */}
         {open && (
@@ -1216,7 +1328,7 @@ function JourneyMap({ p: person, onBack, onSaved, webinars }: { p: Person; onBac
               <div style={{ fontSize: 15.5, fontWeight: 900, color: NAVY, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
                 {open.emoji} {open.title}
                 <span style={{ marginRight: 10, fontSize: 12, fontWeight: 700, color: "#8d867a" }}>
-                  {open.state === "done" ? "הושלם" : open.state === "current" ? "כאן עכשיו" : open.state === "stuck" ? `עצירה — ${open.stuckDays} ימים` : "עוד לא הגיע/ה"}
+                  {open.state === "done" ? (open.passed ? "לא נרשם — עבר/ה הלאה (תחנה מאוחרת יותר הושלמה)" : "הושלם") : open.state === "current" ? "כאן עכשיו" : open.state === "stuck" ? `עצירה — ${open.stuckDays} ימים` : "עוד לא הגיע/ה"}
                 </span>
               </div>
               <button onClick={() => setOpenId(null)} style={{ width: 28, height: 28, borderRadius: 999, border: "1px solid #e2ddd3", background: "#fff", cursor: "pointer", fontSize: 13 }}>✕</button>
@@ -1522,15 +1634,38 @@ function PhoneTag({ p, onSaved }: { p: Person; onSaved: (phone: string) => void 
     );
   }
 
+  /*
+    ⚠️ טלפון מאומת הוא הזהות ולא נערך מכאן (16.10) — ועד 14.12 המספר עצמו היה כפתור
+    שפתח שדה עריכה עם "שמירה". רכזת שלחצה כדי לחייג נבהלה (QA). עכשיו: טקסט, חיוג, העתקה.
+  */
+  const local = "0" + (p.phone ?? "").slice(3);
+  const copy = () => { navigator.clipboard?.writeText(local).catch(() => {}); };
+  const pill = (bg: string, color: string): React.CSSProperties => ({
+    fontSize: 12.5, fontWeight: 800, borderRadius: 999, padding: "3px 11px", border: "none",
+    fontFamily: "'Heebo', sans-serif", background: bg, color, display: "inline-flex", alignItems: "center", gap: 6, textDecoration: "none",
+  });
+  if (p.phoneVerified) {
+    return (
+      <span style={{ display: "inline-flex", gap: 5, alignItems: "center", flexWrap: "wrap" }}>
+        <span style={pill("rgba(15,122,82,.1)", "#0f7a52")}>
+          <span dir="ltr">{local}</span> · אומת ב-SMS
+        </span>
+        <a href={`tel:${local}`} title="חיוג" style={{ ...pill("#fff", NAVY), border: "1px solid rgba(2,62,138,0.18)", cursor: "pointer" }}>📞 חיוג</a>
+        <button onClick={copy} title="העתקת המספר" style={{ ...pill("#fff", "#6b6558"), border: "1px solid rgba(0,0,0,0.12)", cursor: "pointer" }}>העתקה</button>
+      </span>
+    );
+  }
   return (
-    <button onClick={() => { setDraft("0" + (p.phone ?? "").slice(3)); setEditing(true); }}
-      title="לחיצה לעריכה"
-      style={{ fontSize: 12.5, fontWeight: 800, borderRadius: 999, padding: "3px 11px", cursor: "pointer",
-        border: "none", fontFamily: "'Heebo', sans-serif",
-        background: p.phoneVerified ? "rgba(15,122,82,.1)" : "#fff7ec",
-        color: p.phoneVerified ? "#0f7a52" : "#8a4d00" }}>
-      <span dir="ltr">0{(p.phone ?? "").slice(3)}</span> · {p.phoneVerified ? "אומת ב-SMS" : "הוקלד ידנית"}
-    </button>
+    <span style={{ display: "inline-flex", gap: 5, alignItems: "center", flexWrap: "wrap" }}>
+      <span style={pill("#fff7ec", "#8a4d00")}>
+        <span dir="ltr">{local}</span> · הוקלד ידנית
+      </span>
+      <a href={`tel:${local}`} title="חיוג" style={{ ...pill("#fff", NAVY), border: "1px solid rgba(2,62,138,0.18)", cursor: "pointer" }}>📞 חיוג</a>
+      <button onClick={() => { setDraft(local); setEditing(true); }} title="טלפון שהוקלד ידנית אפשר לתקן"
+        style={{ ...pill("#fff", "#8a4d00"), border: "1px dashed rgba(180,83,9,.4)", cursor: "pointer" }}>
+        ✏️ לתקן
+      </button>
+    </span>
   );
 }
 
@@ -1771,7 +1906,8 @@ export default function CoordinatorPage() {
       <div style={{ background: NAVY, color: "#fff", padding: "22px 24px" }}>
         <div style={{ maxWidth: 760, margin: "0 auto" }}>
           <Link href="/map" style={{ fontSize: 12, opacity: 0.6, fontWeight: 700 }}>← למפת האפליקציה</Link>
-          <div style={{ fontSize: 26, marginTop: 8, ...HEEBO }}>מי צריך אותי היום</div>
+          {/* הכותרת משקפת את הלשונית (14.12) — "מי צריך אותי היום" מעל "התמונה הגדולה" היו שלושה שמות לאותו מסך */}
+          <div style={{ fontSize: 26, marginTop: 8, ...HEEBO }}>{journeyFor ? "מסע המשתתף/ת" : TAB_HE[tab]}</div>
           {data && (
             <div style={{ fontSize: 12.5, marginTop: 5, opacity: 0.7 }}>
               באפליקציה: {data.needsAttention.length} דורשים תשומת לב · {data.quiet} בסדר גמור · {data.total} סה״כ
@@ -1793,7 +1929,6 @@ export default function CoordinatorPage() {
 
         {/* פירורי לחם + חזרה — בכל מקום שאינו "התמונה הגדולה" (4.11) */}
         {data && (tab !== "big" || bigFilter || journeyFor) && (() => {
-          const TAB_HE = { big: "התמונה הגדולה", queue: "מי צריך אותי היום", all: "כל המשתתפים", meetings: "הפגישות שלי" } as const;
           const fLabel = bigFilter ? filterLabel(bigFilter).title : null;
           const person = journeyFor ? [...data.needsAttention, ...(data.quietList ?? [])].find(q => q.id === journeyFor) : null;
           const crumbs = [TAB_HE[tab], fLabel, person ? `${person.firstName ?? ""} ${person.lastName ?? ""}`.trim() || "משתתף/ת" : null].filter(Boolean);
@@ -1817,7 +1952,7 @@ export default function CoordinatorPage() {
           const person = [...data.needsAttention, ...(data.quietList ?? [])].find(q => q.id === journeyFor);
           if (!person) { setJourneyFor(null); return null; }
           const row = data?.board?.find(r => r.phone && r.phone === String(person.phone ?? "").replace(/[^0-9]/g, ""));
-          return <JourneyMap p={person} onBack={() => setJourneyFor(null)} onSaved={load} webinars={row?.webinars} />;
+          return <JourneyMap p={person} onBack={() => setJourneyFor(null)} onSaved={load} webinars={row?.webinars} bookings={data.myBookings} />;
         })()}
 
         {/*
@@ -1869,7 +2004,22 @@ export default function CoordinatorPage() {
           </div>
         )}
 
-        {loading && <div style={{ padding: 30, textAlign: "center", color: "rgba(0,0,0,0.4)" }}>טוען…</div>}
+        {/* שלד + משפט כן (14.12): "טוען…" לבד במשך 10 שניות נראה כמו מסך תקוע */}
+        {loading && !data && (
+          <div style={{ padding: "10px 0 30px" }}>
+            <div style={{ textAlign: "center", color: "rgba(0,0,0,0.5)", fontSize: 13.5, fontWeight: 700, marginBottom: 14 }}>
+              טוען את כל המשתתפים והאירועים — בדרך כלל 5–10 שניות
+            </div>
+            <style>{`@keyframes tcShimmer { 0% { opacity: .45 } 50% { opacity: .9 } 100% { opacity: .45 } }`}</style>
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(150px, 1fr))", gap: 10, marginBottom: 14 }}>
+              {[0, 1, 2, 3].map(i => <div key={i} style={{ height: 64, borderRadius: 14, background: "#e9e5dc", animation: "tcShimmer 1.4s infinite" }} />)}
+            </div>
+            {[0, 1, 2, 3, 4].map(i => (
+              <div key={i} style={{ height: 58, borderRadius: 14, background: "#ece8df", marginBottom: 10, animation: "tcShimmer 1.4s infinite", animationDelay: `${i * 0.12}s` }} />
+            ))}
+          </div>
+        )}
+        {loading && data && <div style={{ padding: 12, textAlign: "center", color: "rgba(0,0,0,0.4)", fontSize: 12.5 }}>מרענן…</div>}
 
         {/*
           הזמנות Cal שלא הותאמו לאף מועמד לפי טלפון. הן מופיעות ראשונות
@@ -1896,7 +2046,9 @@ export default function CoordinatorPage() {
           const by = (s: string) => board.filter(r => r.status === s);
 
           const cards: { n: number; label: string; hint: string; key: string; warn?: boolean }[] = [
-            { n: board.length, label: "בליווי שלי", hint: "בלוח אינטק", key: "all" },
+            /* במסך "כל הרכזות" המספר הוא של כל הלוח, לא "שלי" (14.12) */
+            { n: board.length, ...(!data.viewingAs && (data.role === "manager" || data.role === "owner")
+              ? { label: "בלוח אינטק", hint: "כל הרכזים יחד" } : { label: "בליווי שלי", hint: "בלוח אינטק" }), key: "all" },
             { n: thisWeek.length, label: "פגישות השבוע", hint: "שבעת הימים הקרובים", key: "week" },
             { n: unmarked.length, label: "ממתינות לסימון", hint: "פגישות שעברו", key: "unmarked", warn: unmarked.length > 0 },
             { n: by("לפני שיחה ראשונה").length, label: "לפני שיחה ראשונה", hint: "עוד לא דיברתי איתם", key: "before" },
@@ -2283,6 +2435,32 @@ export default function CoordinatorPage() {
                   ))}
                 </div>
               </button>
+
+              {/*
+                הפעולה (נתי, 14.12): הכרטיס אמר מה קרה ולא מה עושים. וואטסאפ עם נוסח
+                מוכן (פותח צ'אט, לא שולח), חיוג, ו"לפרטים" כדי שיהיה ברור שהכרטיס נפתח.
+                מחוץ ל-<button> של הכרטיס — כפתור בתוך כפתור אינו HTML תקין. בלי "טיפלתי" (לא הוחלט).
+              */}
+              {(() => {
+                const wa = waPhone(p.phone);
+                const me = getCoordinatorIdentity()?.name ?? null;
+                const act: React.CSSProperties = { fontSize: 12, fontWeight: 800, padding: "5px 11px", borderRadius: 999, textDecoration: "none",
+                  display: "inline-flex", alignItems: "center", gap: 5, fontFamily: "'Heebo', sans-serif", cursor: "pointer", border: "none" };
+                return (
+                  <div style={{ display: "flex", gap: 6, flexWrap: "wrap", alignItems: "center", padding: "0 16px 12px" }}>
+                    {wa ? (
+                      <a href={`https://wa.me/${wa}?text=${encodeURIComponent(queueWaMessage(p.name, me))}`} target="_blank" rel="noopener noreferrer"
+                        style={{ ...act, background: "#25d366", color: "#fff" }}>וואטסאפ</a>
+                    ) : (
+                      <span style={{ ...act, background: "#fff7ec", color: "#8a4d00", cursor: "default" }}>אין טלפון</span>
+                    )}
+                    {wa && <a href={`tel:0${wa.slice(3)}`} style={{ ...act, background: "#fff", color: NAVY, border: "1px solid rgba(2,62,138,0.18)" }}>📞 חיוג</a>}
+                    <button onClick={() => setJourneyFor(p.id)} style={{ ...act, background: "rgba(2,62,138,0.06)", color: NAVY, marginInlineStart: "auto" }}>
+                      לפרטים ←
+                    </button>
+                  </div>
+                );
+              })()}
 
               {isOpen && (
                 <div style={{ borderTop: "1px solid rgba(0,0,0,0.06)", padding: "12px 16px", background: "#fcfbf9" }}>
