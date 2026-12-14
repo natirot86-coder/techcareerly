@@ -328,6 +328,8 @@ export type BoardRow = {
   /* לעריכה במסך הניהול (16.10) — הערכים כפי שהם בלוח */
   gender: string;
   city: string;
+  /** תעודת זהות — הרכז/ת מבקש/ת בפגישה 1 ומקליד/ה ב"עריכת פרטים" (נתי 14.12). לא נשאלת בהרשמה בכוונה */
+  nationalId: string;
   /** תאריך הלחיצה הראשונה על הקישור מההודעה, או "" */
   clickedAt: string;
   /** מתי יצא מייל הפתיחה, או "" */
@@ -341,6 +343,7 @@ export type BoardRow = {
 const COL_EXTRA = {
   src: "color_mm7tee80", track: "color_mm7tahjd",
   gender: "color_mm7twyz4", city: "text_mm7tafps",
+  nationalId: "text_mm7tc2y3",
   /* "לחץ על הקישור" — נכתב מ-/api/r בלחיצה הראשונה (8.10). המדד היחיד ל"פתח" ברמת אדם */
   clicked: "date_mm7ye5aa",
   /* מייל הפתיחה: מתי יצא, ולמה לא (ריק = תקין) — "לא לחץ" אינו "לא קיבל" (31.10) */
@@ -364,7 +367,7 @@ const PRE_PROGRAM_SOURCE = "בוגר שסיון דיברה איתו";
 /** כל השורות בלוח. `coordinatorName` ריק ⇒ הכל (מנהלת/owner) */
 export async function mondayBoard(coordinatorName?: string | null): Promise<BoardRow[] | null> {
   const ids = [COL.phone, COL.email, COL.coord, COL.status, COL.source, COL_EXTRA.src, COL_EXTRA.track,
-    COL_EXTRA.gender, COL_EXTRA.city, COL_EXTRA.clicked, COL_EXTRA.mailed, COL_EXTRA.mailFail, COL_EXTRA.webinars]
+    COL_EXTRA.gender, COL_EXTRA.city, COL_EXTRA.nationalId, COL_EXTRA.clicked, COL_EXTRA.mailed, COL_EXTRA.mailFail, COL_EXTRA.webinars]
     .map(c => `"${c}"`).join(", ");
   const data = await gql<{ boards: { items_page: { items: Item[] } }[] }>(
     `{ boards(ids: ${BOARD}) { items_page(limit: 500) { items { id name
@@ -386,6 +389,7 @@ export async function mondayBoard(coordinatorName?: string | null): Promise<Boar
       track: cv(it, COL_EXTRA.track),
       gender: cv(it, COL_EXTRA.gender),
       city: cv(it, COL_EXTRA.city),
+      nationalId: cv(it, COL_EXTRA.nationalId),
       clickedAt: cv(it, COL_EXTRA.clicked),
       mailedAt: cv(it, COL_EXTRA.mailed),
       mailFail: cv(it, COL_EXTRA.mailFail),
@@ -445,7 +449,7 @@ export async function mondaySetCoordinator(phone: string, coordinatorName: strin
  * מחזיר true אם נכתב, false אם נכשל, null אם אין טוקן.
  */
 export async function mondayWriteDetails(itemId: string, d: {
-  name?: string; phone?: string; email?: string; gender?: string | null; city?: string;
+  name?: string; phone?: string; email?: string; gender?: string | null; city?: string; nationalId?: string;
 }): Promise<boolean | null> {
   if (!process.env.MONDAY_TOKEN) return null;
   const vals: Record<string, unknown> = {};
@@ -453,6 +457,7 @@ export async function mondayWriteDetails(itemId: string, d: {
   if (d.phone !== undefined) vals[COL.phone] = normPhone(d.phone);
   if (d.email !== undefined) vals[COL.email] = d.email.trim();
   if (d.city !== undefined) vals[COL_EXTRA.city] = d.city.trim();
+  if (d.nationalId !== undefined) vals[COL_EXTRA.nationalId] = d.nationalId.trim();
   const g = d.gender === "male" ? "זכר" : d.gender === "female" ? "נקבה" : null;
   if (g) vals[COL_EXTRA.gender] = { label: g };
   if (!Object.keys(vals).length) return true;
@@ -472,7 +477,7 @@ export async function mondayRow(itemId: string): Promise<BoardRow | null> {
 /** כל השורות בלי סינוני התצוגה (דיווח בלבד / בוגרי אוגוסט) — לשימוש פנימי */
 async function mondayBoardAll(): Promise<BoardRow[] | null> {
   const ids = [COL.phone, COL.email, COL.coord, COL.status, COL.source, COL_EXTRA.src, COL_EXTRA.track,
-    COL_EXTRA.gender, COL_EXTRA.city, COL_EXTRA.clicked, COL_EXTRA.mailed, COL_EXTRA.mailFail, COL_EXTRA.webinars].map(c => `"${c}"`).join(", ");
+    COL_EXTRA.gender, COL_EXTRA.city, COL_EXTRA.nationalId, COL_EXTRA.clicked, COL_EXTRA.mailed, COL_EXTRA.mailFail, COL_EXTRA.webinars].map(c => `"${c}"`).join(", ");
   const data = await gql<{ boards: { items_page: { items: Item[] } }[] }>(
     `{ boards(ids: ${BOARD}) { items_page(limit: 500) { items { id name
        column_values(ids: [${ids}]) { id text } } } } }`
@@ -482,7 +487,7 @@ async function mondayBoardAll(): Promise<BoardRow[] | null> {
     id: it.id, name: it.name.trim(), phone: normPhone(cv(it, COL.phone)), email: cv(it, COL.email),
     coordinator: cv(it, COL.coord), status: cv(it, COL.status),
     source: cv(it, COL_EXTRA.src) || cv(it, COL.source), track: cv(it, COL_EXTRA.track),
-    gender: cv(it, COL_EXTRA.gender), city: cv(it, COL_EXTRA.city), clickedAt: cv(it, COL_EXTRA.clicked),
+    gender: cv(it, COL_EXTRA.gender), city: cv(it, COL_EXTRA.city), nationalId: cv(it, COL_EXTRA.nationalId), clickedAt: cv(it, COL_EXTRA.clicked),
     mailedAt: cv(it, COL_EXTRA.mailed), mailFail: cv(it, COL_EXTRA.mailFail),
     webinars: cv(it, COL_EXTRA.webinars),
   }));

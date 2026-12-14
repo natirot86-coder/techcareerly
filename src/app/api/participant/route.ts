@@ -28,14 +28,30 @@ type Body = {
   itemId?: string; candidateId?: string;
   firstName?: string; lastName?: string; gender?: string; city?: string;
   email?: string; phone?: string; coordinatorId?: string | null;
+  /* ת"ז — הרכז/ת מבקש/ת בפגישה 1 (נתי 14.12). לא בהרשמה: שם זה המסך שבו נופלים, והיא נדרשת רק לדיווח למשרד */
+  nationalId?: string;
 };
 
 const GENDERS = ["male", "female", "other"];
+
+/** ספרת הביקורת של ת"ז ישראלית (משקולות 1,2 לסירוגין, סכום ספרות, מודולו 10) */
+function validIsraeliId(raw: string): boolean {
+  if (!/^\d{5,9}$/.test(raw)) return false;
+  const id = raw.padStart(9, "0");
+  let sum = 0;
+  for (let i = 0; i < 9; i++) {
+    let n = Number(id[i]) * ((i % 2) + 1);
+    if (n > 9) n -= 9;
+    sum += n;
+  }
+  return sum % 10 === 0;
+}
 const genderFromBoard = (g: string) => g === "זכר" ? "male" : g === "נקבה" ? "female" : "";
 
 type Cand = { id: string; first_name: string | null; last_name: string | null; gender: string | null;
-  city: string | null; phone: string | null; phone_verified: boolean | null; coordinator_id: string | null };
-const CAND_COLS = "id, first_name, last_name, gender, city, phone, phone_verified, coordinator_id";
+  city: string | null; phone: string | null; phone_verified: boolean | null; coordinator_id: string | null;
+  national_id: string | null };
+const CAND_COLS = "id, first_name, last_name, gender, city, phone, phone_verified, coordinator_id, national_id";
 
 /** מי זה, מי הבעלים, ומה הערכים הנוכחיים — מהבעלים. משותף ל-GET ול-PATCH. */
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -68,6 +84,8 @@ async function resolve(db: SupabaseClient<any, any, any>, itemId?: string, candi
     city: (appOwned ? (cand!.city ?? "") : (row?.city ?? "")).trim(),
     email: row?.email ?? "",
     phone: appOwned ? normPhone(cand!.phone) : (row?.phone ?? ""),
+    /* ת"ז: מהבעלים, ואם אצל הבעלים ריק — מהצד השני (הלוח מולא ידנית לחלק מהאנשים לפני 14.12) */
+    nationalId: ((appOwned ? (cand!.national_id || row?.nationalId) : (row?.nationalId || cand?.national_id)) ?? "").replace(/\D/g, ""),
   };
   return { row, cand, appOwned, cur };
 }
@@ -141,7 +159,13 @@ export async function PATCH(req: NextRequest) {
     city: body.city?.trim() ?? cur.city,
     email: body.email?.trim() ?? cur.email,
     phone: body.phone !== undefined ? normPhone(body.phone) : cur.phone,
+    nationalId: body.nationalId !== undefined ? body.nationalId.replace(/\D/g, "") : cur.nationalId,
   };
+  /* ת"ז ישראלית: 5–9 ספרות (מרופדת לתשע) עם ספרת ביקורת. ריק = מחיקה מותרת */
+  if (next.nationalId && !validIsraeliId(next.nationalId)) {
+    return NextResponse.json({ error: "מספר תעודת הזהות לא תקין — כדאי לבדוק ספרה" }, { status: 400 });
+  }
+  if (next.nationalId) next.nationalId = next.nationalId.padStart(9, "0");
 
   /* ── טלפון ── */
   if (next.phone !== cur.phone) {
@@ -173,6 +197,7 @@ export async function PATCH(req: NextRequest) {
     if (changed.includes("lastName")) patch.last_name = next.lastName;
     if (changed.includes("gender")) patch.gender = next.gender || null;
     if (changed.includes("city")) patch.city = next.city || null;
+    if (changed.includes("nationalId")) patch.national_id = next.nationalId || null;
     /* טלפון שהוקלד הוא טענה, לא הוכחה — נשאר לא מאומת */
     if (changed.includes("phone")) { patch.phone = next.phone || null; patch.phone_verified = false; }
     if (Object.keys(patch).length) {
@@ -191,6 +216,7 @@ export async function PATCH(req: NextRequest) {
       ...(changed.includes("email") ? { email: next.email } : {}),
       ...(changed.includes("gender") ? { gender: next.gender } : {}),
       ...(changed.includes("city") ? { city: next.city } : {}),
+      ...(changed.includes("nationalId") ? { nationalId: next.nationalId } : {}),
     });
     if (ok === false) {
       boardWarning = appOwned

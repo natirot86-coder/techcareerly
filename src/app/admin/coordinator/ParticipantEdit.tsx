@@ -19,6 +19,7 @@ const NAVY = "#023e8a";
 type Values = {
   firstName: string; lastName: string; gender: string; city: string;
   email: string; phone: string; coordinatorId: string | null;
+  nationalId: string;
 };
 type Loaded = {
   itemId: string | null; candidateId: string | null; owner: "app" | "board";
@@ -66,7 +67,7 @@ export default function ParticipantEdit({ itemId, candidateId, appId, onClose, o
       const localPhone = v.phone ? "0" + v.phone.slice(3) : "";
       /* שולחים רק מה שהשתנה — כך היומן מתעד שינויים ולא שמירות */
       const body: Record<string, unknown> = { itemId: loaded.itemId ?? undefined, candidateId: loaded.candidateId ?? undefined };
-      (["firstName", "lastName", "gender", "city", "email"] as const).forEach(k => { if (draft[k] !== v[k]) body[k] = draft[k]; });
+      (["firstName", "lastName", "gender", "city", "email", "nationalId"] as const).forEach(k => { if ((draft[k] ?? "") !== (v[k] ?? "")) body[k] = draft[k]; });
       if (!loaded.phoneVerified && draft.phone !== localPhone) body.phone = draft.phone;
       if (loaded.canAssign && draft.coordinatorId !== v.coordinatorId) body.coordinatorId = draft.coordinatorId;
       const r = await fetch("/api/participant", {
@@ -140,6 +141,11 @@ export default function ParticipantEdit({ itemId, candidateId, appId, onClose, o
               ? "✓ אומת ב-SMS. זו הזהות של המשתתף/ת ולכן לא נערכת מכאן."
               : "לא אומת ב-SMS — אפשר לתקן אם הוקלד עם טעות.")}
           {field("מייל", <input value={draft.email} onChange={set("email")} dir="ltr" style={{ ...inputStyle, textAlign: "left" }} />)}
+          {/* ת"ז — הרכז/ת מבקש/ת בפגישה 1 (נתי 14.12). בכוונה לא בהרשמה: שם זה המסך שבו נופלים */}
+          {field("תעודת זהות",
+            <input value={draft.nationalId ?? ""} onChange={set("nationalId")} dir="ltr" inputMode="numeric" maxLength={9}
+              style={{ ...inputStyle, textAlign: "left" }} />,
+            "מבקשים בפגישה הראשונה. נדרשת לדיווח למשרד העבודה — לא שואלים אותה בהרשמה.")}
           {loaded.canAssign && field("רכז/ת", (
             <select value={draft.coordinatorId ?? ""} onChange={e => setDraft(d => d ? { ...d, coordinatorId: e.target.value || null } : d)} style={inputStyle}>
               <option value="">טרם שויך/ה</option>
