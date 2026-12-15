@@ -7,7 +7,7 @@
  * של רכז/ת להרים טלפון.
  */
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { mondayEnsureParticipant } from "@/lib/monday";
+import { mondayEnsureParticipant, mondayBoardAll, normPhone } from "@/lib/monday";
 import { fetchAll } from "@/lib/fetchAll";
 
 type Cand = {
@@ -48,9 +48,19 @@ export async function ensureAllVerifiedOnBoard(db: SupabaseClient, opts: { dry: 
     .eq("phone_verified", true).eq("is_test", false).not("phone", "is", null).order("id"));
   const names = await coordinatorNames(db);
   const out = { checked: 0, created: [] as string[], wouldCreate: [] as string[], failed: [] as string[] };
+  /*
+   * ⚠️ 15.12: עד היום כל מועמד/ת עבר/ה דרך mondayEnsureParticipant, שקורא את **כל הלוח** בכל קריאה —
+   * 35 קריאות × ~1 שנייה = ~40 שניות, שני שלישים מבדיקת הבוקר, והריצה נפלה על 60 השניות.
+   * קוראים את הלוח פעם אחת, ומי שהטלפון שלו/ה כבר שם לא נבדק/ת שוב. מי שאין לו/ה טלפון בלוח
+   * (נדיר) עובר/ת את הבדיקה המלאה, כולל מייל, כמו קודם.
+   */
+  const board = await mondayBoardAll();
+  if (!board) return { ...out, skipped: "monday unavailable" };
+  const onBoard = new Set(board.map(r => r.phone).filter(Boolean));
   for (const c of (data ?? []) as Cand[]) {
     if (opts.limit !== undefined && out.created.length >= opts.limit) break;
     out.checked++;
+    if (c.phone && onBoard.has(normPhone(c.phone))) continue;
     const r = await ensureOne(db, c, names, opts.dry);
     if (!r) out.failed.push(c.id);
     else if (r.result === "would-create") out.wouldCreate.push(c.first_name ?? c.id);
