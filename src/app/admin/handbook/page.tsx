@@ -21,7 +21,8 @@ const HANDBOOK = "https://hasifaapp.vercel.app/guides/handbook.html";
 type Source = { id: string; title: string; url: string };
 type UpdRef = { id: number; title: string; author: string | null; date: string };
 type CatRef = { id: string; title: string; screen: string; url: string | null; unverified: boolean; checked: string | null };
-type Reply = { id?: number | null; answer: string; status: string; unapproved: boolean; ask_who: string; sources: Source[]; updates?: UpdRef[]; catalog?: CatRef[]; topic: string };
+type Reply = { id?: number | null; answer: string; reflection?: string; status: string; clarify?: { question: string; options: string[] } | null;
+  unapproved: boolean; ask_who: string; sources: Source[]; updates?: UpdRef[]; catalog?: CatRef[]; topic: string };
 type Turn = { q: string; r: Reply | null; err?: string };
 type Logged = { id: number; asked_at: string; coordinator_name: string | null; question: string; answer: string | null;
   status: string; unapproved: boolean; ask_who: string | null; topic: string | null; answered_update_id: number | null };
@@ -59,7 +60,8 @@ export default function HandbookBotPage() {
     const question = text.trim();
     if (!question || busy) return;
     setBusy(true); setQ("");
-    const history = turns.filter(t => t.r).slice(-3).map(t => ({ q: t.q, a: t.r!.answer }));
+    /* תור של שאלת דיוק נכנס להיסטוריה עם סימון, כדי שהבוט ידע שכבר שאל ולא ישאל שוב (15.12) */
+    const history = turns.filter(t => t.r).slice(-3).map(t => ({ q: t.q, a: t.r!.status === "clarify" ? `[דיוק] ${t.r!.clarify?.question ?? ""} ${(t.r!.clarify?.options ?? []).join(" / ")}` : t.r!.answer }));
     setTurns(t => [...t, { q: question, r: null }]);
     try {
       const r = await fetch("/api/handbook-bot", {
@@ -131,7 +133,24 @@ export default function HandbookBotPage() {
                           )}
                         </div>
                       )}
+                      {/* הקשבה משקפת (נתי 15.12): איך הבוט הבין את השאלה — לפני התשובה, כדי שהרכז/ת תראה שראו אותה */}
+                      {t.r.reflection && (
+                        <div style={{ fontSize: 13, color: "rgba(0,0,0,0.5)", marginBottom: 6, fontStyle: "italic" }}>{t.r.reflection}</div>
+                      )}
                       <div style={{ whiteSpace: "pre-line" }}>{t.r.answer}</div>
+                      {/* שאלת דיוק — רק כששני פירושים מובילים לתשובות שונות. לחיצה שולחת את הבחירה כשאלה הבאה */}
+                      {t.r.status === "clarify" && t.r.clarify && (
+                        <div style={{ marginTop: 10 }}>
+                          <div style={{ fontSize: 14, fontWeight: 800, color: NAVY, marginBottom: 6 }}>{t.r.clarify.question}</div>
+                          <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
+                            {t.r.clarify.options.map(o => (
+                              <button key={o} type="button" disabled={busy || i !== turns.length - 1} onClick={() => ask(o)}
+                                style={{ border: "1px solid rgba(2,62,138,0.25)", background: "#fff", color: NAVY, borderRadius: 999,
+                                  padding: "6px 12px", fontSize: 13.5, fontWeight: 700, cursor: "pointer", ...HEEBO }}>{o}</button>
+                            ))}
+                          </div>
+                        </div>
+                      )}
                       {(t.r.updates ?? []).length > 0 && (
                         <div style={{ display: "flex", flexWrap: "wrap", gap: 6, marginTop: 10 }}>
                           {t.r.updates!.map(u => (

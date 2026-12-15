@@ -34,6 +34,8 @@ const RULES = `את/ה עוזר/ת לרכזי ורכזות תוכנית אינט
    - כל עדכון שהתשובה נשענת עליו נכנס ל-updates_used (המספר שבתוך [update=...]). אם נשענת גם על פרק בתיק — גם הוא ב-sources.
    - עדכון שמזכיר משתתף/ת מסוים/ת בשם או בפרט מזהה — **מתעלמים ממנו לגמרי**: אין לך מידע על אנשים (כלל 7).
    - גם בעדכונים: לא מוסיפים מספרים, תאריכים או שמות שלא כתובים בהם.
+12. **הקשבה משקפת (נתי, 15.12):** בכל תשובה, reflection = משפט אחד קצר שאומר איך הבנת את השאלה ("הבנתי שאת/ה שואל/ת על X — Y"), בניסוח של הרכז/ת ולא בניסוח של התיק. בלי "שאלה מצוינת", בלי חזרה מילולית על השאלה. השיקוף מופיע במסך מעל התשובה.
+13. **שאלת דיוק — רק כשחייבים:** אם לשאלה יש שני פירושים (או יותר) **שמובילים לתשובות שונות** (למשל "נקודות זכות" = הקורסים של טק-קריירה באקדמיה / מהנדסאי לתואר / מלגות), לא מנחשים: status="clarify", clarify = {question: שאלה אחת קצרה, options: 2–3 אפשרויות של עד 8 מילים כל אחת}, ו-answer = משפט אחד שמציג את הפירושים, בלי לענות על אף אחד מהם. אחרי שהרכז/ת בחר/ה (השאלה הבאה בהיסטוריה) — עונים רגיל, בלי לשאול שוב. שאלה שיש לה פירוש אחד סביר — עונים ישר, גם אם היא לא מנוסחת מושלם. לכל היותר שאלת דיוק אחת לכל שאלה.
 11. הקטלוג הוא **מה שאנחנו בדקנו ומתי** ("אומת אצלנו: תאריך"), לא מה שהמוסד מפרסם היום. **לכל פריט שמצטטים מהקטלוג כותבים תמיד את תאריך האימות שלו** ("אומת אצלנו ב-19.8.2026"), ואם אין — "לא אומת" — כדי שהרכז/ת תדע אם לבדוק שוב לפני שמבטיחה. כשהאימות ישן (יותר מחצי שנה) אומרים את זה במפורש. שכר בתארים הוא ממוצע 5–6 שנים אחרי התואר — לעולם לא מציגים אותו כשכר התחלתי.`;
 
 export type HandbookUpdate = { id: number; title: string; body: string; section: string | null; author_name: string | null; created_at: string };
@@ -63,7 +65,19 @@ const ANSWER_SCHEMA = {
   type: "object",
   properties: {
     answer: { type: "string", description: "התשובה בעברית, רק מתוך התיק" },
-    status: { type: "string", enum: ["answered", "unsure", "out_of_scope"] },
+    /* הקשבה משקפת (15.12): איך הבנתי את השאלה — משפט אחד, תמיד */
+    reflection: { type: "string", description: "משפט אחד: איך הבנת את השאלה, בניסוח של הרכז/ת" },
+    status: { type: "string", enum: ["answered", "unsure", "out_of_scope", "clarify"] },
+    /* שאלת דיוק — רק כששני פירושים מובילים לתשובות שונות. null ברוב התשובות */
+    clarify: {
+      anyOf: [
+        { type: "null" },
+        /* בלי minItems/maxItems — structured outputs תומך רק ב-0/1; 2–3 אפשרויות נאכפות בהוראות ובחיתוך אחרי התשובה */
+        { type: "object", properties: { question: { type: "string" }, options: { type: "array", items: { type: "string" } } },
+          required: ["question", "options"], additionalProperties: false },
+      ],
+      description: "שאלת דיוק עם 2–3 אפשרויות, רק כש-status=clarify; אחרת null",
+    },
     unapproved: { type: "boolean", description: "true אם התשובה נשענת על שורה מסומנת ⏳" },
     ask_who: { type: "string", enum: ["maya", "nati"], description: "למי לפנות אם אין ודאות או שזה לא מאושר" },
     sources: { type: "array", items: { type: "string", enum: SECTION_IDS } },
@@ -73,13 +87,14 @@ const ANSWER_SCHEMA = {
     catalog_used: { type: "array", items: { type: "string" }, description: "מזהי פריטי הקטלוג שהתשובה נשענת עליהם (הערך שבתוך [item=...])" },
     topic: { type: "string", enum: [...TOPICS] },
   },
-  required: ["answer", "status", "unapproved", "ask_who", "sources", "updates_used", "catalog_used", "topic"],
+  required: ["answer", "reflection", "status", "clarify", "unapproved", "ask_who", "sources", "updates_used", "catalog_used", "topic"],
   additionalProperties: false,
 } as const;
 
 
 export type Turn = { q: string; a: string };
-export type BotAnswer = { answer: string; status: string; unapproved: boolean; ask_who: string; sources: string[]; updates_used: number[]; catalog_used: string[]; topic: string };
+export type Clarify = { question: string; options: string[] } | null;
+export type BotAnswer = { answer: string; reflection: string; status: string; clarify: Clarify; unapproved: boolean; ask_who: string; sources: string[]; updates_used: number[]; catalog_used: string[]; topic: string };
 
 /** שאלה ⇐ תשובה מובנית. result=null כשהמודל לא החזיר תשובה תקינה (רשת/מפתח/סירוב) */
 export async function askHandbook(question: string, history: Turn[], key: string, updates: HandbookUpdate[] = []): Promise<{ result: BotAnswer | null; status: string; raw?: unknown }> {
@@ -111,7 +126,12 @@ export async function askHandbook(question: string, history: Turn[], key: string
     const out = JSON.parse(text) as BotAnswer;
     /* רק מספרים של עדכונים שבאמת נשלחו — מספר מומצא לא מגיע למסך */
     const ids = new Set(updates.map(u => u.id));
-    return { result: { ...out, sources: (out.sources ?? []).filter(x => SECTION_IDS.includes(x)),
+    /* שאלת דיוק רק פעם אחת: אם השאלה הקודמת בהיסטוריה כבר הייתה דיוק — לא שואלים שוב, עונים */
+    const askedBefore = history.slice(-1).some(t => /^\[דיוק\]/.test(String(t.a)));
+    const clarify = out.status === "clarify" && out.clarify && !askedBefore ? { question: String(out.clarify.question), options: (out.clarify.options ?? []).slice(0, 3).map(String) } : null;
+    return { result: { ...out, clarify, status: clarify ? "clarify" : out.status === "clarify" ? "answered" : out.status,
+      reflection: String(out.reflection ?? ""),
+      sources: (out.sources ?? []).filter(x => SECTION_IDS.includes(x)),
       updates_used: (out.updates_used ?? []).filter(n => ids.has(n)),
       catalog_used: (out.catalog_used ?? []).filter(x => x in CATALOG) }, status: "ok" };
   } catch (e) {

@@ -16,6 +16,8 @@ import { FUNDING } from "@/data/scholarships";
 import Link from "next/link";
 import ParticipantEdit from "./ParticipantEdit";
 import FastTrackControl from "./FastTrackControl";
+import ReferralControl from "./ReferralControl";
+import ReferralsList from "./ReferralsList";
 import AnonymousIdentities from "./AnonymousIdentities";
 import { coordinatorAuthHeaders, getCoordinatorIdentity } from "@/lib/coordinatorAuth";
 import { isPreProgram } from "@/data/meetings";
@@ -54,9 +56,15 @@ const TAB_HE = { big: "התמונה הגדולה", queue: "מי צריך אות�
 const filterLabel = (f: string) => f.startsWith("web:") ? { title: `וובינר: ${f.slice(4)}`, hint: "מי שמתויג/ת בלוח כמי שהשתתף/ה" } : FILTER_LABEL[f] ?? { title: f, hint: "" };
 
 /* מיקום בתהליך למי שעוד לא באפליקציה — לפי הסטטוס בלוח (4.11) */
-function preAppPosition(status: string, stage?: string): string {
+function preAppPosition(status: string, stage?: string, firstCall?: string): string {
   if (status === "לפני שיחה ראשונה") return "ממתין/ה לשיחה ראשונה";
-  if (status.startsWith("אין מענה")) return "ניסו להשיג — אין מענה";
+  if (status.startsWith("אין מענה")) {
+    /* הכלל (נתי 15.12): שלושה ניסיונות לאורך ארבעה שבועות בלי מענה ⇐ "נעלם". הימים נספרים מהשיחה הראשונה */
+    const days = firstCall ? Math.floor((Date.now() - +new Date(firstCall)) / 86_400_000) : null;
+    if (days !== null && days >= 28) return `ניסו להשיג — אין מענה כבר ${days} ימים · אפשר להעביר ל"נעלם"`;
+    return days !== null ? `ניסו להשיג — אין מענה (${days} ימים)` : "ניסו להשיג — אין מענה";
+  }
+  if (status === "נעלם") return "נעלם — שלושה ניסיונות בלי מענה. פותחים מחדש אם יחזור/תחזור";
   if (status === "נשלח קישור") return stage === "arrived" ? "הגיע/ה לאפליקציה ונעצר/ה בהרשמה"
     : stage === "clicked" ? "לחץ/ה על הקישור, עוד לא נרשם/ה" : "קיבל/ה קישור, עוד לא לחץ/ה";
   if (status === "בתהליך פעיל") return "קבע/ה פגישה, עוד לא נרשם/ה לאפליקציה";
@@ -269,6 +277,7 @@ function describe(e: Ev): string {
     case "waiting_prep_open":      return "קרא/ה את ההכנה לפגישה";
     case "waiting_booked_self_declared": return "סימן/ה 'כבר קבעתי'";
     case "fast_track_set":          return s(p.domain) ? `${s(p.by)} סימן/ה מסלול מקוצר: ${dom(p.domain)} ⚡` : `${s(p.by)} ביטל/ה את המסלול המקוצר`;
+    case "referred_external":       return `${s(p.by)} הפנה/תה ל${s(p.target)}${s(p.city) ? ` (${s(p.city)})` : ""} ↗`;
     case "fast_track_received":     return `המסלול המקוצר (${dom(p.domain)}) הגיע למכשיר של המשתתף/ת ✓`;
     case "stage_reset":             return `אופס/ה לשלב ${s(p.to)} על ידי ${s(p.by) || "הצוות"}${p.reason ? ` — ${s(p.reason)}` : ""}`;
     case "identity_merged":         return `התקדמות מדפדפן אחר (בלי התחברות) אוחדה לכאן — ${s(p.events)} אירועים`;
@@ -934,6 +943,7 @@ function JourneyMap({ p: person, onBack, onSaved, webinars, bookings }: {
                 ✏️ עריכת פרטים
               </button>
               <FastTrackControl candidateId={p.id} current={p.fastTrack} onSaved={onSaved} />
+              <ReferralControl candidateId={p.id} onSaved={onSaved} />
               <button
                 onClick={() => setShowStatus(true)}
                 title="סטטוס הליווי (פעיל / בסיכון / דרוש טיפול) וגיל"
@@ -1752,6 +1762,8 @@ export default function CoordinatorPage() {
       id: string; name: string; phone: string; email: string; coordinator: string;
       status: string; source: string; track: string; inApp: boolean; nextMeeting: string | null;
       mailedAt?: string;
+      /* "שיחה ראשונה" מהלוח (YYYY-MM-DD) — ל"4 שבועות בלי מענה ⇐ נעלם" (15.12) */
+      firstCall?: string;
       /* תגי "השתתפות בוובינרים" מהלוח, כפי שהם ("א, ב") — 2.11 */
       webinars?: string;
       /* תקוע/ה ב"נשלח קישור" — איפה ומאז מתי (31.10). null למי שבסטטוס אחר */
@@ -2190,6 +2202,9 @@ export default function CoordinatorPage() {
 
               {/* זהויות אנונימיות עם התקדמות (11.12) — למנהלת/בעלים, לא בתצוגת "כרכז/ת" */}
               {!data.viewingAs && (data.role === "manager" || data.role === "owner") && <AnonymousIdentities />}
+
+              {/* הפניות לגורם חיצוני (15.12) — השולחן של מאיה; רכז/ת רואה את שלו/ה */}
+              {!data.viewingAs && <ReferralsList />}
 
               {(() => {
                 /*
@@ -2936,7 +2951,7 @@ export default function CoordinatorPage() {
                     */}
                     {(() => {
                       if (!linked) return (
-                        <div style={{ fontSize: 12.5, color: "#6b6558" }}>📍 לפני האפליקציה · {preAppPosition(r.status, r.linkSent?.stage)}</div>
+                        <div style={{ fontSize: 12.5, color: /נעלם/.test(preAppPosition(r.status, r.linkSent?.stage, r.firstCall)) ? "#8a4d00" : "#6b6558" }}>📍 לפני האפליקציה · {preAppPosition(r.status, r.linkSent?.stage, r.firstCall)}</div>
                       );
                       const done = linked.checklist.filter(c => c.done).length;
                       const next = linked.checklist.find(c => !c.done)?.label;

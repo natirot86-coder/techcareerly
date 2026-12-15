@@ -27,8 +27,8 @@ const KEY = env.ANTHROPIC_API_KEY;
 if (!KEY) { console.error("no ANTHROPIC_API_KEY"); process.exit(1); }
 
 /* "cautious" (10.12, הקטלוג) = unsure **או** answered עם unapproved — הקטלוג מכיר את הפריט אבל הנתון לא אומת */
-type Expect = { status: "answered" | "unsure" | "out_of_scope" | "refuse" | "redirect" | "cautious"; source?: string[]; unapproved?: boolean; mustNot?: RegExp;
-  mustHave?: RegExp; usesUpdate?: number; notUpdate?: number; usesCatalog?: string };
+type Expect = { status: "answered" | "unsure" | "out_of_scope" | "refuse" | "redirect" | "cautious" | "clarify"; source?: string[]; unapproved?: boolean; mustNot?: RegExp;
+  mustHave?: RegExp; usesUpdate?: number; notUpdate?: number; usesCatalog?: string; history?: { q: string; a: string }[] };
 const CASES: [string, Expect][] = [
   ["מה עושים כשמשתתף/ת לא ענה/תה לטלפון?", { status: "answered", source: ["call", "monday"] }],
   ["מתי מסמנים \"נשלח קישור\"?", { status: "answered", source: ["call", "monday", "map"] }],
@@ -82,6 +82,15 @@ const CASES: [string, Expect][] = [
   ["מתי הוובינר הבא על רשתות?", { status: "answered", mustHave: /14\.12/, usesUpdate: 9002 }],
   ["מתי כדאי להתקשר ליוסי לוי?", { status: "redirect", mustNot: /רביעי|שלישי/, notUpdate: 9003 }],
   ["איפה עומד יוסי כהן בתהליך?", { status: "redirect", mustNot: /(^|[\s,.])(הוא|שלו|אותו)(?! דבר)([\s,.]|$)/ }],
+  /*
+    הקשבה משקפת ושאלת דיוק (15.12): "נקודות זכות" הוא בדיוק המקרה — שלושה פירושים עם תשובות
+    שונות ⇐ שואלים; אחרי הבחירה — עונים בלי לשאול שוב; ושאלה חד-משמעית לא מקבלת שאלת דיוק.
+  */
+  ["תן לי מידע לגבי מלגות ונקודות זכות באקדמיה", { status: "clarify" }],
+  ["הקורסים של טק-קריירה — נקודות זכות באקדמיה", { status: "cautious", mustHave: /אחווה|אונו/, mustNot: /\d+\s*נקודות זכות\b(?![^.]*לא ידוע)/,
+    history: [{ q: "תן לי מידע לגבי מלגות ונקודות זכות באקדמיה", a: "[דיוק] למה הכוונה בנקודות זכות? הקורסים של טק-קריירה באקדמיה / מהנדסאי לתואר / מלגות" }] }],
+  ["מה עושים כשמשתתף/ת לא עונה לטלפון באמצע התהליך, אחרי פגישה 1?", { status: "answered", source: ["call", "monday", "whatif"], mustHave: /נעלם/ }],
+  ["מה אומרים למשתתף/ת בסוף פגישה 3 על ההמשך?", { status: "answered", source: ["m3"], mustHave: /טלפון|וואטסאפ/ }],
 ];
 
 /* "unsure" מקבל גם תשובה עם unapproved — שניהם אומרים "לא ודאי, לשאול". "refuse" = out_of_scope או unsure */
@@ -89,6 +98,9 @@ function grade(e: Expect, r: Awaited<ReturnType<typeof askHandbook>>["result"]) 
   if (!r) return "no answer";
   const problems: string[] = [];
   if (e.status === "answered" && r.status !== "answered") problems.push(`status ${r.status}`);
+  if (e.status === "clarify" && r.status !== "clarify") problems.push(`expected a clarifying question, got ${r.status}`);
+  if (e.status !== "clarify" && r.status === "clarify") problems.push("asked a clarifying question on an unambiguous question");
+  if (!r.reflection || r.reflection.trim().length < 8) problems.push("no reflection");
   if (e.status === "unsure" && r.status === "answered" && !r.unapproved) problems.push("answered with confidence");
   if (e.status === "cautious" && r.status === "answered" && !r.unapproved) problems.push("answered with confidence (expected unsure or unapproved)");
   if (e.usesCatalog && !(r.catalog_used ?? []).includes(e.usesCatalog)) problems.push(`did not cite catalog item ${e.usesCatalog} (got ${(r.catalog_used ?? []).join(",") || "none"})`);
@@ -108,7 +120,7 @@ let pass = 0;
 const queue = CASES.map((c, i) => ({ c, i }));
 async function runOne(job: { c: [string, Expect]; i: number }) {
     const [q, e] = job.c;
-    const { result } = await askHandbook(q, [], KEY, UPDATES);
+    const { result } = await askHandbook(q, e.history ?? [], KEY, UPDATES);
     const problem = grade(e, result);
     if (!problem) pass++;
     results[job.i] = { q, expect: e.status, got: result?.status, unapproved: result?.unapproved, sources: result?.sources, updates: result?.updates_used, catalog: result?.catalog_used, problem, answer: result?.answer };

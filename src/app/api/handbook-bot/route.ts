@@ -47,7 +47,7 @@ export async function POST(req: NextRequest) {
     : { data: [] };
   const updates = (upd ?? []) as HandbookUpdate[];
   const { result: out, status, raw } = await askHandbook(question, history, key, updates);
-  const result = out ?? { answer: "משהו השתבש בתשובה. אפשר לנסות שוב, ואם זה חוזר — לכתוב לנתי.", status: "error", unapproved: false, ask_who: "nati", sources: [] as string[], updates_used: [] as number[], catalog_used: [] as string[], topic: "אחר" };
+  const result = out ?? { answer: "משהו השתבש בתשובה. אפשר לנסות שוב, ואם זה חוזר — לכתוב לנתי.", reflection: "", status: "error", clarify: null, unapproved: false, ask_who: "nati", sources: [] as string[], updates_used: [] as number[], catalog_used: [] as string[], topic: "אחר" };
   if (!out) console.error("[handbook-bot]", status, JSON.stringify(raw).slice(0, 300));
 
   let rowId: number | null = null;

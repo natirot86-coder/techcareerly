@@ -330,6 +330,8 @@ export type BoardRow = {
   city: string;
   /** תעודת זהות — הרכז/ת מבקש/ת בפגישה 1 ומקליד/ה ב"עריכת פרטים" (נתי 14.12). לא נשאלת בהרשמה בכוונה */
   nationalId: string;
+  /** "שיחה ראשונה" — מתי הסטטוס יצא מ"לפני שיחה ראשונה" (YYYY-MM-DD), או "". למדידת "4 שבועות בלי מענה" (15.12) */
+  firstCall: string;
   /** תאריך הלחיצה הראשונה על הקישור מההודעה, או "" */
   clickedAt: string;
   /** מתי יצא מייל הפתיחה, או "" */
@@ -344,6 +346,9 @@ const COL_EXTRA = {
   src: "color_mm7tee80", track: "color_mm7tahjd",
   gender: "color_mm7twyz4", city: "text_mm7tafps",
   nationalId: "text_mm7tc2y3",
+  firstCall: "date_mm8kc890",
+  /* "לאן הפנינו?" — הישגים / עולים ביחד / מרכז הזדמנות (רשימה סגורה; נכתבת מטופס ההפניה, 15.12) */
+  referredTo: "color_mm9cegps",
   /* "לחץ על הקישור" — נכתב מ-/api/r בלחיצה הראשונה (8.10). המדד היחיד ל"פתח" ברמת אדם */
   clicked: "date_mm7ye5aa",
   /* מייל הפתיחה: מתי יצא, ולמה לא (ריק = תקין) — "לא לחץ" אינו "לא קיבל" (31.10) */
@@ -367,7 +372,7 @@ const PRE_PROGRAM_SOURCE = "בוגר שסיון דיברה איתו";
 /** כל השורות בלוח. `coordinatorName` ריק ⇒ הכל (מנהלת/owner) */
 export async function mondayBoard(coordinatorName?: string | null): Promise<BoardRow[] | null> {
   const ids = [COL.phone, COL.email, COL.coord, COL.status, COL.source, COL_EXTRA.src, COL_EXTRA.track,
-    COL_EXTRA.gender, COL_EXTRA.city, COL_EXTRA.nationalId, COL_EXTRA.clicked, COL_EXTRA.mailed, COL_EXTRA.mailFail, COL_EXTRA.webinars]
+    COL_EXTRA.gender, COL_EXTRA.city, COL_EXTRA.nationalId, COL_EXTRA.firstCall, COL_EXTRA.clicked, COL_EXTRA.mailed, COL_EXTRA.mailFail, COL_EXTRA.webinars]
     .map(c => `"${c}"`).join(", ");
   const data = await gql<{ boards: { items_page: { items: Item[] } }[] }>(
     `{ boards(ids: ${BOARD}) { items_page(limit: 500) { items { id name
@@ -390,6 +395,7 @@ export async function mondayBoard(coordinatorName?: string | null): Promise<Boar
       gender: cv(it, COL_EXTRA.gender),
       city: cv(it, COL_EXTRA.city),
       nationalId: cv(it, COL_EXTRA.nationalId),
+      firstCall: cv(it, COL_EXTRA.firstCall),
       clickedAt: cv(it, COL_EXTRA.clicked),
       mailedAt: cv(it, COL_EXTRA.mailed),
       mailFail: cv(it, COL_EXTRA.mailFail),
@@ -477,7 +483,7 @@ export async function mondayRow(itemId: string): Promise<BoardRow | null> {
 /** כל השורות בלי סינוני התצוגה (דיווח בלבד / בוגרי אוגוסט) — לשימוש פנימי */
 async function mondayBoardAll(): Promise<BoardRow[] | null> {
   const ids = [COL.phone, COL.email, COL.coord, COL.status, COL.source, COL_EXTRA.src, COL_EXTRA.track,
-    COL_EXTRA.gender, COL_EXTRA.city, COL_EXTRA.nationalId, COL_EXTRA.clicked, COL_EXTRA.mailed, COL_EXTRA.mailFail, COL_EXTRA.webinars].map(c => `"${c}"`).join(", ");
+    COL_EXTRA.gender, COL_EXTRA.city, COL_EXTRA.nationalId, COL_EXTRA.firstCall, COL_EXTRA.clicked, COL_EXTRA.mailed, COL_EXTRA.mailFail, COL_EXTRA.webinars].map(c => `"${c}"`).join(", ");
   const data = await gql<{ boards: { items_page: { items: Item[] } }[] }>(
     `{ boards(ids: ${BOARD}) { items_page(limit: 500) { items { id name
        column_values(ids: [${ids}]) { id text } } } } }`
@@ -487,7 +493,7 @@ async function mondayBoardAll(): Promise<BoardRow[] | null> {
     id: it.id, name: it.name.trim(), phone: normPhone(cv(it, COL.phone)), email: cv(it, COL.email),
     coordinator: cv(it, COL.coord), status: cv(it, COL.status),
     source: cv(it, COL_EXTRA.src) || cv(it, COL.source), track: cv(it, COL_EXTRA.track),
-    gender: cv(it, COL_EXTRA.gender), city: cv(it, COL_EXTRA.city), nationalId: cv(it, COL_EXTRA.nationalId), clickedAt: cv(it, COL_EXTRA.clicked),
+    gender: cv(it, COL_EXTRA.gender), city: cv(it, COL_EXTRA.city), nationalId: cv(it, COL_EXTRA.nationalId), firstCall: cv(it, COL_EXTRA.firstCall), clickedAt: cv(it, COL_EXTRA.clicked),
     mailedAt: cv(it, COL_EXTRA.mailed), mailFail: cv(it, COL_EXTRA.mailFail),
     webinars: cv(it, COL_EXTRA.webinars),
   }));
@@ -500,6 +506,35 @@ export { mondayBoardAll };
  * ולכן mondaySetCoordinator (שמחפש לפי טלפון) לא מוצא אותו. התווית
  * מתורגמת מול הקיימות ולא ממציאים חדשה. null בשם ⇒ מנקה.
  */
+/** היעדים של "לאן הפנינו?" — בדיוק כמו התוויות בלוח. תווית אחרת הייתה נוצרת מעצמה (create_labels_if_missing) — לא רוצים */
+export const REFERRAL_TARGETS = ["הישגים", "עולים ביחד", "מרכז הזדמנות"] as const;
+export type ReferralTarget = (typeof REFERRAL_TARGETS)[number];
+
+/**
+ * הפניה לגורם חיצוני (15.12): סטטוס "הופנה לגורם חיצוני" + "לאן הפנינו?" + בועית עם הפרטים.
+ * שלוש כתיבות בשתי קריאות; אם הבועית נכשלת הסטטוס כבר נכתב — ולכן מחזירים מה הצליח.
+ * ⚠️ לא נוגעים במי שכבר "נרשמ/ה ללימודים" / "דיווח בלבד" — הפניה אחרי הרשמה היא טעות הקלדה.
+ */
+export async function mondayRefer(itemId: string, p: { target: ReferralTarget; city?: string; need: string; by: string; consent: boolean }):
+  Promise<{ columns: boolean; update: boolean } | null> {
+  if (!process.env.MONDAY_TOKEN) return null;
+  const row = await mondayRow(itemId);
+  if (row && (row.status === STATUS.enrolled || row.status === STATUS.reportOnly)) return { columns: false, update: false };
+  const vals = { [COL.status]: { label: "הופנה לגורם חיצוני" }, [COL_EXTRA.referredTo]: { label: p.target } };
+  const cols = await gql(
+    `mutation ($b: ID!, $i: ID!, $v: JSON!) { change_multiple_column_values(board_id: $b, item_id: $i, column_values: $v) { id } }`,
+    { b: BOARD, i: itemId, v: JSON.stringify(vals) }
+  );
+  const body = [
+    `↗ הופנה/תה ל${p.target}${p.city ? ` (${p.city})` : ""} על ידי ${p.by}, ${new Date().toLocaleDateString("he-IL", { timeZone: "Asia/Jerusalem" })}.`,
+    `מה האדם רוצה: ${p.need}`,
+    p.consent ? "המשתתף/ת הסכים/ה שנעביר את פרטיו/ה לגוף." : "⚠️ בלי הסכמה מפורשת להעברת פרטים — לא מעבירים פרטים, רק מכוונים.",
+    "נרשם גם ברשימת ההפניות במסך הרכזים (למאיה).",
+  ].join("\n");
+  const upd = await gql(`mutation ($i: ID!, $t: String!) { create_update(item_id: $i, body: $t) { id } }`, { i: itemId, t: body });
+  return { columns: !!cols, update: !!upd };
+}
+
 export async function mondaySetCoordinatorById(itemId: string, coordinatorName: string | null): Promise<boolean | null> {
   if (!process.env.MONDAY_TOKEN) return null;
   const label = coordinatorName ? await resolveCoordLabel(coordinatorName) : null;

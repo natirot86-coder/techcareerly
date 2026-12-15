@@ -13,6 +13,7 @@
 import { useEffect, useState } from "react";
 import { coordinatorAuthHeaders } from "@/lib/coordinatorAuth";
 import FastTrackControl from "./FastTrackControl";
+import ReferralControl from "./ReferralControl";
 
 const NAVY = "#023e8a";
 
@@ -162,6 +163,13 @@ export default function ParticipantEdit({ itemId, candidateId, appId, onClose, o
           <div style={{ display: "flex", alignItems: "center", gap: 10, padding: "10px 12px", borderRadius: 10, background: "rgba(251,133,0,0.06)", fontSize: 12.5, color: "#5c554c", flexWrap: "wrap" }}>
             <FastTrackControl candidateId={candidateId ?? appId} itemId={(candidateId ?? appId) ? undefined : itemId} onSaved={() => {}} />
             <span>{(candidateId ?? appId) ? "סגור/ה על תחום? נפתח ישר למסלולי הלימוד. נשמר מיד." : "סגור/ה על תחום? נשמר עכשיו, ונכנס לתוקף ברגע שיירשם/תירשם לאפליקציה עם הטלפון הזה."}</span>
+          </div>
+        )}
+        {/* הפניה לגורם חיצוני (15.12) — רוצה משהו שאינו הייטק. נשמר מיד, לא דרך "שמירה" */}
+        {(candidateId || appId || itemId) && (
+          <div style={{ display: "flex", alignItems: "center", gap: 10, padding: "10px 12px", borderRadius: 10, background: "rgba(2,62,138,0.05)", fontSize: 12.5, color: "#5c554c", flexWrap: "wrap" }}>
+            <ReferralControl candidateId={candidateId ?? appId} itemId={(candidateId ?? appId) ? undefined : itemId} onSaved={() => {}} />
+            <span>רוצה משהו שאינו הייטק? הסטטוס, "לאן הפנינו?" והבועית בלוח נכתבים לבד, ומאיה רואה ברשימה.</span>
           </div>
         )}
         <div style={{ display: "flex", gap: 8, marginTop: 4 }}>

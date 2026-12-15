@@ -79,7 +79,7 @@ export function waNoAnswerMessage(p: { participant: string; coordinator?: string
   ].join("\n");
 }
 
-const CLOSED_STATUSES = ["סיימ/ה תהליך", "נרשמ/ה ללימודים", "נרשמו ללימודים", "לא מעוניין", "לא רלוונטי", "הופנה לגורם חיצוני"];
+const CLOSED_STATUSES = ["סיימ/ה תהליך", "נרשמ/ה ללימודים", "נרשמו ללימודים", "לא מעוניין", "לא רלוונטי", "הופנה לגורם חיצוני", "נעלם"];
 
 export function waNoAnswerLink(p: { phone: unknown; participant: string; coordinator?: string | null; status?: string | null }): string {
   const phone = waPhone(p.phone);
