@@ -21,6 +21,7 @@ type Values = {
   firstName: string; lastName: string; gender: string; city: string;
   email: string; phone: string; coordinatorId: string | null;
   nationalId: string;
+  enrollmentDate: string; startDate: string;
 };
 type Loaded = {
   itemId: string | null; candidateId: string | null; owner: "app" | "board";
@@ -68,7 +69,7 @@ export default function ParticipantEdit({ itemId, candidateId, appId, onClose, o
       const localPhone = v.phone ? "0" + v.phone.slice(3) : "";
       /* שולחים רק מה שהשתנה — כך היומן מתעד שינויים ולא שמירות */
       const body: Record<string, unknown> = { itemId: loaded.itemId ?? undefined, candidateId: loaded.candidateId ?? undefined };
-      (["firstName", "lastName", "gender", "city", "email", "nationalId"] as const).forEach(k => { if ((draft[k] ?? "") !== (v[k] ?? "")) body[k] = draft[k]; });
+      (["firstName", "lastName", "gender", "city", "email", "nationalId", "enrollmentDate", "startDate"] as const).forEach(k => { if ((draft[k] ?? "") !== (v[k] ?? "")) body[k] = draft[k]; });
       if (!loaded.phoneVerified && draft.phone !== localPhone) body.phone = draft.phone;
       if (loaded.canAssign && draft.coordinatorId !== v.coordinatorId) body.coordinatorId = draft.coordinatorId;
       const r = await fetch("/api/participant", {
@@ -147,6 +148,13 @@ export default function ParticipantEdit({ itemId, candidateId, appId, onClose, o
             <input value={draft.nationalId ?? ""} onChange={set("nationalId")} dir="ltr" inputMode="numeric" maxLength={9}
               style={{ ...inputStyle, textAlign: "left" }} />,
             "מבקשים בפגישה הראשונה. נדרשת לדיווח למשרד העבודה — לא שואלים אותה בהרשמה.")}
+          {/* תאריכי הלימודים (15.12) — לדיווח למשרד. נכתבים גם מהעלאת האישור; כאן מתקנים */}
+          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>
+            {field("תאריך הרשמה ללימודים", <input type="date" value={draft.enrollmentDate ?? ""} onChange={set("enrollmentDate")} dir="ltr" style={inputStyle} />,
+              "התאריך שעל אישור הלימודים")}
+            {field("תחילת לימודים", <input type="date" value={draft.startDate ?? ""} onChange={set("startDate")} dir="ltr" style={inputStyle} />,
+              "מתי מתחיל/ה ללמוד")}
+          </div>
           {loaded.canAssign && field("רכז/ת", (
             <select value={draft.coordinatorId ?? ""} onChange={e => setDraft(d => d ? { ...d, coordinatorId: e.target.value || null } : d)} style={inputStyle}>
               <option value="">טרם שויך/ה</option>

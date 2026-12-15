@@ -19,7 +19,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { promoteFromMain, drainPendingWelcome } from "@/app/api/monday-webhook/route";
 import { createClient } from "@supabase/supabase-js";
-import { mondayBoardAll, mondayWriteDetails, normPhone } from "@/lib/monday";
+import { mondayBoardAll, mondayWriteDetails, normPhone, TRACK_LABEL } from "@/lib/monday";
+import { JOURNEY } from "@/data/journey";
 import { syncIntechHistory } from "@/app/api/cron/intech-history/route";
 import { ensureAllVerifiedOnBoard } from "@/lib/ensureBoardRows";
 import { flushStaleNotices } from "@/lib/linkSentGuard";
@@ -164,14 +165,52 @@ async function mirrorAppToBoard(dry: boolean) {
   if (!url || !secret) return { skipped: "no db" };
   const db = createClient(url, secret, { auth: { persistSession: false } });
   const { data: cands } = await fetchAll(() => db.from("candidates")
-    .select("first_name, last_name, gender, city, phone")
+    .select("id, first_name, last_name, gender, city, phone, current_stage, cohort, is_test, enrollment_date, studies_start_date, fast_track_domain")
     .eq("phone_verified", true).not("phone", "is", null).order("id"));
   const board = await mondayBoardAll();
   if (!board) return { skipped: "monday unavailable" };
   const byPhone = new Map(board.filter(r => r.phone).map(r => [r.phone, r]));
 
+  /*
+   * "התקדמות באפליקציה" ו"מסלול לימודים נבחר" (15.12): עד היום ריקות אצל כל השורות, עם תיאור
+   * "נכתב אוטומטית". נבנות מהאירועים — אותן הגדרות כמו מסך הרכזים: טעימה = הגיע/ה לשאלון
+   * החוויה; המסלול = track_choice האחרון; הפגישה הבאה = Cal. הלוח מראה, לא בעלים — נכתב רק כשהשתנה.
+   */
+  const ids = (cands ?? []).map(c => c.id);
+  const { data: evs } = ids.length ? await fetchAll(() => db.from("funnel_events")
+    .select("id, candidate_id, name, props, created_at")
+    .in("name", ["taste_done", "scct_done", "track_choice"]).in("candidate_id", ids).order("created_at").order("id")) : { data: [] };
+  const { data: bookings } = ids.length ? await fetchAll(() => db.from("cal_bookings")
+    .select("id, candidate_id, start_time, title, outcome, trigger")
+    .in("candidate_id", ids).gte("start_time", new Date().toISOString()).order("start_time").order("id")) : { data: [] };
+  const tasted = new Map<string, Set<string>>(), track = new Map<string, string>(), nextMeet = new Map<string, { when: string; title: string }>();
+  for (const e of (evs ?? []) as { candidate_id: string; name: string; props: Record<string, unknown> | null }[]) {
+    const p = e.props ?? {};
+    if ((e.name === "scct_done" || (e.name === "taste_done" && (p.step === "experience" || !p.step))) && p.domain) {
+      if (!tasted.has(e.candidate_id)) tasted.set(e.candidate_id, new Set());
+      tasted.get(e.candidate_id)!.add(String(p.domain));
+    }
+    if (e.name === "track_choice" && p.track) track.set(e.candidate_id, String(p.track));
+  }
+  for (const b of (bookings ?? []) as { candidate_id: string; start_time: string; title: string; trigger: string }[]) {
+    if (/cancel/i.test(b.trigger ?? "") || nextMeet.has(b.candidate_id)) continue;
+    nextMeet.set(b.candidate_id, { when: b.start_time, title: b.title });
+  }
+  const stageName = (n: number) => JOURNEY.find(s => s.n === n)?.candidate ?? `שלב ${n}`;
+  const progressText = (c: { id: string; current_stage: number | null; cohort: string | null; fast_track_domain: string | null }) => {
+    const n = Number(c.current_stage ?? 1) || 1;
+    const parts = [`שלב ${n} · ${stageName(n)}`];
+    const t = tasted.get(c.id)?.size ?? 0;
+    if (c.cohort !== "alumni") parts.push(t ? `טעימות: ${t} הושלמו` : "טעימות: עוד לא");
+    if (c.fast_track_domain) parts.push("מסלול מקוצר ⚡");
+    const m = nextMeet.get(c.id);
+    parts.push(m ? `פגישה הבאה: ${new Date(m.when).toLocaleDateString("he-IL", { day: "numeric", month: "numeric", timeZone: "Asia/Jerusalem" })}` : "אין פגישה קבועה");
+    return parts.join(" · ");
+  };
+
   const diffs: { item: string; field: string; board: string; app: string }[] = [];
   for (const c of cands ?? []) {
+    if (c.is_test) continue;
     const row = byPhone.get(normPhone(c.phone));
     if (!row) continue;
     const name = [c.first_name, c.last_name].map(x => String(x ?? "").trim()).filter(Boolean).join(" ");
@@ -181,6 +220,13 @@ async function mirrorAppToBoard(dry: boolean) {
     if (name && name !== row.name) { d.name = name; diffs.push({ item: row.id, field: "name", board: row.name, app: name }); }
     if (gender && gender !== row.gender) { d.gender = c.gender; diffs.push({ item: row.id, field: "gender", board: row.gender, app: gender }); }
     if (city && city !== row.city) { d.city = city; diffs.push({ item: row.id, field: "city", board: row.city, app: city }); }
+    /* ⚠️ ריק אצלנו לעולם לא מוחק בלוח — ריק אומר "לא ידוע", לא "אין" */
+    if (c.enrollment_date && c.enrollment_date !== row.enrollDate) { d.enrollmentDate = c.enrollment_date; diffs.push({ item: row.id, field: "enrollDate", board: row.enrollDate, app: c.enrollment_date }); }
+    if (c.studies_start_date && c.studies_start_date !== row.startDate) { d.startDate = c.studies_start_date; diffs.push({ item: row.id, field: "startDate", board: row.startDate, app: c.studies_start_date }); }
+    const prog = progressText(c);
+    if (prog !== row.progress) { d.progress = prog; diffs.push({ item: row.id, field: "progress", board: row.progress, app: prog }); }
+    const tr = track.get(c.id);
+    if (tr && TRACK_LABEL[tr] && TRACK_LABEL[tr] !== row.chosenTrack) { d.chosenTrack = tr; diffs.push({ item: row.id, field: "chosenTrack", board: row.chosenTrack, app: TRACK_LABEL[tr] }); }
     if (!dry && Object.keys(d).length) await mondayWriteDetails(row.id, d);
   }
   return { dry, changes: diffs.length, diffs };

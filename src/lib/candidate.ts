@@ -809,6 +809,26 @@ export async function uploadEnrollmentDoc(file: File): Promise<string | null> {
   return path;
 }
 
+/**
+ * תאריכי הלימודים לדיווח למשרד העבודה (15.12, נתי): התאריך שעל האישור, ומתי מתחילים ללמוד.
+ * המשתתף/ת מקליד/ה אחרי ההעלאה; השרת בודק שיש קובץ, שומר ב-candidates ומשקף ללוח.
+ */
+export async function saveStudyDates(d: { enrollmentDate: string; startDate: string }): Promise<boolean> {
+  if (!supabase) return false;
+  try {
+    localStorage.setItem("enrollment-date", d.enrollmentDate);
+    localStorage.setItem("studies-start-date", d.startDate);
+    const { data: { session } } = await supabase.auth.getSession();
+    if (!session?.access_token) return false;
+    const r = await fetch("/api/candidate/enrollment-uploaded", {
+      method: "POST", headers: { Authorization: `Bearer ${session.access_token}`, "Content-Type": "application/json" },
+      body: JSON.stringify(d),
+    });
+    logEvent("study_dates_saved", { enrollmentDate: d.enrollmentDate, startDate: d.startDate });
+    return r.ok;
+  } catch { return false; }
+}
+
 /** קישור חתום לצפייה חוזרת — שעה אחת, מספיק לפתיחה */
 export async function enrollmentDocUrl(): Promise<string | null> {
   if (!supabase) return null;

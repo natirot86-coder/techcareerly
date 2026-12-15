@@ -30,6 +30,8 @@ type Body = {
   email?: string; phone?: string; coordinatorId?: string | null;
   /* ת"ז — הרכז/ת מבקש/ת בפגישה 1 (נתי 14.12). לא בהרשמה: שם זה המסך שבו נופלים, והיא נדרשת רק לדיווח למשרד */
   nationalId?: string;
+  /* תאריכי הלימודים (15.12): התאריך שעל האישור, ומתי מתחילים. YYYY-MM-DD; "" מוחק */
+  enrollmentDate?: string; startDate?: string;
 };
 
 const GENDERS = ["male", "female", "other"];
@@ -50,8 +52,8 @@ const genderFromBoard = (g: string) => g === "זכר" ? "male" : g === "נקבה
 
 type Cand = { id: string; first_name: string | null; last_name: string | null; gender: string | null;
   city: string | null; phone: string | null; phone_verified: boolean | null; coordinator_id: string | null;
-  national_id: string | null };
-const CAND_COLS = "id, first_name, last_name, gender, city, phone, phone_verified, coordinator_id, national_id";
+  national_id: string | null; enrollment_date: string | null; studies_start_date: string | null };
+const CAND_COLS = "id, first_name, last_name, gender, city, phone, phone_verified, coordinator_id, national_id, enrollment_date, studies_start_date";
 
 /** מי זה, מי הבעלים, ומה הערכים הנוכחיים — מהבעלים. משותף ל-GET ול-PATCH. */
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -86,6 +88,9 @@ async function resolve(db: SupabaseClient<any, any, any>, itemId?: string, candi
     phone: appOwned ? normPhone(cand!.phone) : (row?.phone ?? ""),
     /* ת"ז: מהבעלים, ואם אצל הבעלים ריק — מהצד השני (הלוח מולא ידנית לחלק מהאנשים לפני 14.12) */
     nationalId: ((appOwned ? (cand!.national_id || row?.nationalId) : (row?.nationalId || cand?.national_id)) ?? "").replace(/\D/g, ""),
+    /* תאריכי הלימודים: מהבעלים, ואם ריק — מהצד השני */
+    enrollmentDate: (appOwned ? (cand!.enrollment_date || row?.enrollDate) : (row?.enrollDate || cand?.enrollment_date)) ?? "",
+    startDate: (appOwned ? (cand!.studies_start_date || row?.startDate) : (row?.startDate || cand?.studies_start_date)) ?? "",
   };
   return { row, cand, appOwned, cur };
 }
@@ -160,7 +165,12 @@ export async function PATCH(req: NextRequest) {
     email: body.email?.trim() ?? cur.email,
     phone: body.phone !== undefined ? normPhone(body.phone) : cur.phone,
     nationalId: body.nationalId !== undefined ? body.nationalId.replace(/\D/g, "") : cur.nationalId,
+    enrollmentDate: body.enrollmentDate !== undefined ? body.enrollmentDate.trim() : cur.enrollmentDate,
+    startDate: body.startDate !== undefined ? body.startDate.trim() : cur.startDate,
   };
+  for (const k of ["enrollmentDate", "startDate"] as const) {
+    if (next[k] && !/^\d{4}-\d{2}-\d{2}$/.test(next[k])) return NextResponse.json({ error: "תאריך לא תקין" }, { status: 400 });
+  }
   /* ת"ז ישראלית: 5–9 ספרות (מרופדת לתשע) עם ספרת ביקורת. ריק = מחיקה מותרת */
   if (next.nationalId && !validIsraeliId(next.nationalId)) {
     return NextResponse.json({ error: "מספר תעודת הזהות לא תקין — כדאי לבדוק ספרה" }, { status: 400 });
@@ -198,6 +208,8 @@ export async function PATCH(req: NextRequest) {
     if (changed.includes("gender")) patch.gender = next.gender || null;
     if (changed.includes("city")) patch.city = next.city || null;
     if (changed.includes("nationalId")) patch.national_id = next.nationalId || null;
+    if (changed.includes("enrollmentDate")) patch.enrollment_date = next.enrollmentDate || null;
+    if (changed.includes("startDate")) patch.studies_start_date = next.startDate || null;
     /* טלפון שהוקלד הוא טענה, לא הוכחה — נשאר לא מאומת */
     if (changed.includes("phone")) { patch.phone = next.phone || null; patch.phone_verified = false; }
     if (Object.keys(patch).length) {
@@ -217,6 +229,8 @@ export async function PATCH(req: NextRequest) {
       ...(changed.includes("gender") ? { gender: next.gender } : {}),
       ...(changed.includes("city") ? { city: next.city } : {}),
       ...(changed.includes("nationalId") ? { nationalId: next.nationalId } : {}),
+      ...(changed.includes("enrollmentDate") ? { enrollmentDate: next.enrollmentDate || null } : {}),
+      ...(changed.includes("startDate") ? { startDate: next.startDate || null } : {}),
     });
     if (ok === false) {
       boardWarning = appOwned

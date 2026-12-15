@@ -29,7 +29,7 @@ import { trackedUrl } from "@/app/api/r/route";
 import { coordinatorByLabel, calUrl as calUrlOf } from "@/lib/coordinatorLookup";
 import { heKey } from "@/lib/monday";
 import { stampFromWebhook } from "@/lib/intechHistory";
-import { guardLinkSent, flushNotices, NOTICE_QUIET_MS, PENDING_NO_COORD } from "@/lib/linkSentGuard";
+import { guardLinkSent, guardLinkSentPrereqs, flushNotices, NOTICE_QUIET_MS, PENDING_NO_COORD } from "@/lib/linkSentGuard";
 
 export const dynamic = "force-dynamic";
 /* ההמתנה לשקט לפני הודעת "נשלח קישור" (45 שניות) רצה אחרי התשובה למאנדיי */
@@ -148,6 +148,9 @@ export async function POST(req: NextRequest) {
     */
     if (body.event.columnId === COL_STATUS && body.event.value?.label?.text === LINK_SENT
         && body.event.previousValue?.label?.text !== LINK_SENT) {
+      /* בלי טלפון — הסטטוס חוזר אחורה ומי שסימן/ה מקבל/ת מייל; בלי מייל — נשאר, ומייל (נתי 15.12) */
+      const pre = await guardLinkSentPrereqs(itemId, body.event.userId, body.event.previousValue?.label?.text);
+      if (pre.reverted) return rebuildWa(itemId);
       const g = await guardLinkSent(itemId, body.event.userId);
       if (g.result === "assigned") return rebuildWa(itemId);
       /* התשובה למאנדיי לא מחכה; ההודעה המאוחדת יוצאת אחרי 45 שניות של שקט */

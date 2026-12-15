@@ -332,6 +332,12 @@ export type BoardRow = {
   nationalId: string;
   /** "שיחה ראשונה" — מתי הסטטוס יצא מ"לפני שיחה ראשונה" (YYYY-MM-DD), או "". למדידת "4 שבועות בלי מענה" (15.12) */
   firstCall: string;
+  /** תאריכי הלימודים (YYYY-MM-DD או "") — לדיווח למשרד העבודה (15.12) */
+  enrollDate: string;
+  startDate: string;
+  /** "התקדמות באפליקציה" ו"מסלול לימודים נבחר" כפי שהם בלוח — כדי לכתוב רק כשהשתנה */
+  progress: string;
+  chosenTrack: string;
   /** תאריך הלחיצה הראשונה על הקישור מההודעה, או "" */
   clickedAt: string;
   /** מתי יצא מייל הפתיחה, או "" */
@@ -349,6 +355,13 @@ const COL_EXTRA = {
   firstCall: "date_mm8kc890",
   /* "לאן הפנינו?" — הישגים / עולים ביחד / מרכז הזדמנות (רשימה סגורה; נכתבת מטופס ההפניה, 15.12) */
   referredTo: "color_mm9cegps",
+  /* תאריכי הלימודים לדיווח למשרד העבודה (15.12): מהאפליקציה (העלאת האישור) או מ"עריכת פרטים" */
+  enrollDate: "date_mma2z8g", startDate: "date_mma2cc86",
+  /*
+   * "התקדמות באפליקציה" ו"מסלול לימודים נבחר" — עד 15.12 היו ריקות אצל כל 219 השורות, עם תיאור
+   * "נכתב אוטומטית". נכתבות מבדיקת הבוקר (reconcile-main ⇐ mirrorAppToBoard). הלוח מראה, לא בעלים.
+   */
+  progress: "text_mm7ywgt2", chosenTrack: "color_mm9k9yn5",
   /* "לחץ על הקישור" — נכתב מ-/api/r בלחיצה הראשונה (8.10). המדד היחיד ל"פתח" ברמת אדם */
   clicked: "date_mm7ye5aa",
   /* מייל הפתיחה: מתי יצא, ולמה לא (ריק = תקין) — "לא לחץ" אינו "לא קיבל" (31.10) */
@@ -372,7 +385,8 @@ const PRE_PROGRAM_SOURCE = "בוגר שסיון דיברה איתו";
 /** כל השורות בלוח. `coordinatorName` ריק ⇒ הכל (מנהלת/owner) */
 export async function mondayBoard(coordinatorName?: string | null): Promise<BoardRow[] | null> {
   const ids = [COL.phone, COL.email, COL.coord, COL.status, COL.source, COL_EXTRA.src, COL_EXTRA.track,
-    COL_EXTRA.gender, COL_EXTRA.city, COL_EXTRA.nationalId, COL_EXTRA.firstCall, COL_EXTRA.clicked, COL_EXTRA.mailed, COL_EXTRA.mailFail, COL_EXTRA.webinars]
+    COL_EXTRA.gender, COL_EXTRA.city, COL_EXTRA.nationalId, COL_EXTRA.firstCall, COL_EXTRA.clicked, COL_EXTRA.mailed, COL_EXTRA.mailFail, COL_EXTRA.webinars,
+    COL_EXTRA.enrollDate, COL_EXTRA.startDate, COL_EXTRA.progress, COL_EXTRA.chosenTrack]
     .map(c => `"${c}"`).join(", ");
   const data = await gql<{ boards: { items_page: { items: Item[] } }[] }>(
     `{ boards(ids: ${BOARD}) { items_page(limit: 500) { items { id name
@@ -396,6 +410,8 @@ export async function mondayBoard(coordinatorName?: string | null): Promise<Boar
       city: cv(it, COL_EXTRA.city),
       nationalId: cv(it, COL_EXTRA.nationalId),
       firstCall: cv(it, COL_EXTRA.firstCall),
+      enrollDate: cv(it, COL_EXTRA.enrollDate), startDate: cv(it, COL_EXTRA.startDate),
+      progress: cv(it, COL_EXTRA.progress), chosenTrack: cv(it, COL_EXTRA.chosenTrack),
       clickedAt: cv(it, COL_EXTRA.clicked),
       mailedAt: cv(it, COL_EXTRA.mailed),
       mailFail: cv(it, COL_EXTRA.mailFail),
@@ -454,8 +470,17 @@ export async function mondaySetCoordinator(phone: string, coordinatorName: strin
  * שהוא על תווית ש-create_labels_if_missing היה ממציא.
  * מחזיר true אם נכתב, false אם נכשל, null אם אין טוקן.
  */
+/** תוויות "מסלול לימודים נבחר" בלוח — בדיוק כמו שם, כדי שלא תיווצר תווית חדשה */
+export const TRACK_LABEL: Record<string, string> = { degree: "אקדמיה", mahat: "מה\"ט (הנדסאי)", training: "הכשרה מקצועית" };
+
 export async function mondayWriteDetails(itemId: string, d: {
   name?: string; phone?: string; email?: string; gender?: string | null; city?: string; nationalId?: string;
+  /** YYYY-MM-DD, "" או null מוחק */
+  enrollmentDate?: string | null; startDate?: string | null;
+  /** "התקדמות באפליקציה" — טקסט חופשי מבדיקת הבוקר */
+  progress?: string;
+  /** מזהה מסלול (degree/mahat/training) — מתורגם לתווית; null מוחק */
+  chosenTrack?: string | null;
 }): Promise<boolean | null> {
   if (!process.env.MONDAY_TOKEN) return null;
   const vals: Record<string, unknown> = {};
@@ -464,6 +489,11 @@ export async function mondayWriteDetails(itemId: string, d: {
   if (d.email !== undefined) vals[COL.email] = d.email.trim();
   if (d.city !== undefined) vals[COL_EXTRA.city] = d.city.trim();
   if (d.nationalId !== undefined) vals[COL_EXTRA.nationalId] = d.nationalId.trim();
+  const dateVal = (v: string | null | undefined) => v && /^\d{4}-\d{2}-\d{2}$/.test(v) ? { date: v } : null;
+  if (d.enrollmentDate !== undefined) vals[COL_EXTRA.enrollDate] = dateVal(d.enrollmentDate);
+  if (d.startDate !== undefined) vals[COL_EXTRA.startDate] = dateVal(d.startDate);
+  if (d.progress !== undefined) vals[COL_EXTRA.progress] = d.progress.slice(0, 250);
+  if (d.chosenTrack !== undefined) vals[COL_EXTRA.chosenTrack] = d.chosenTrack && TRACK_LABEL[d.chosenTrack] ? { label: TRACK_LABEL[d.chosenTrack] } : null;
   const g = d.gender === "male" ? "זכר" : d.gender === "female" ? "נקבה" : null;
   if (g) vals[COL_EXTRA.gender] = { label: g };
   if (!Object.keys(vals).length) return true;
@@ -483,7 +513,8 @@ export async function mondayRow(itemId: string): Promise<BoardRow | null> {
 /** כל השורות בלי סינוני התצוגה (דיווח בלבד / בוגרי אוגוסט) — לשימוש פנימי */
 async function mondayBoardAll(): Promise<BoardRow[] | null> {
   const ids = [COL.phone, COL.email, COL.coord, COL.status, COL.source, COL_EXTRA.src, COL_EXTRA.track,
-    COL_EXTRA.gender, COL_EXTRA.city, COL_EXTRA.nationalId, COL_EXTRA.firstCall, COL_EXTRA.clicked, COL_EXTRA.mailed, COL_EXTRA.mailFail, COL_EXTRA.webinars].map(c => `"${c}"`).join(", ");
+    COL_EXTRA.gender, COL_EXTRA.city, COL_EXTRA.nationalId, COL_EXTRA.firstCall, COL_EXTRA.clicked, COL_EXTRA.mailed, COL_EXTRA.mailFail, COL_EXTRA.webinars,
+    COL_EXTRA.enrollDate, COL_EXTRA.startDate, COL_EXTRA.progress, COL_EXTRA.chosenTrack].map(c => `"${c}"`).join(", ");
   const data = await gql<{ boards: { items_page: { items: Item[] } }[] }>(
     `{ boards(ids: ${BOARD}) { items_page(limit: 500) { items { id name
        column_values(ids: [${ids}]) { id text } } } } }`
@@ -494,6 +525,7 @@ async function mondayBoardAll(): Promise<BoardRow[] | null> {
     coordinator: cv(it, COL.coord), status: cv(it, COL.status),
     source: cv(it, COL_EXTRA.src) || cv(it, COL.source), track: cv(it, COL_EXTRA.track),
     gender: cv(it, COL_EXTRA.gender), city: cv(it, COL_EXTRA.city), nationalId: cv(it, COL_EXTRA.nationalId), firstCall: cv(it, COL_EXTRA.firstCall), clickedAt: cv(it, COL_EXTRA.clicked),
+    enrollDate: cv(it, COL_EXTRA.enrollDate), startDate: cv(it, COL_EXTRA.startDate), progress: cv(it, COL_EXTRA.progress), chosenTrack: cv(it, COL_EXTRA.chosenTrack),
     mailedAt: cv(it, COL_EXTRA.mailed), mailFail: cv(it, COL_EXTRA.mailFail),
     webinars: cv(it, COL_EXTRA.webinars),
   }));

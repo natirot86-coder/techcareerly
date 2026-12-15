@@ -22,7 +22,13 @@ import { mondaySetCoordinatorById } from "@/lib/monday";
 import { sendMail } from "@/lib/mail";
 
 const BOARD = process.env.MONDAY_INTECH_BOARD ?? "18433888639";
+const BOARD_ID = BOARD;
 const COL_COORD = "color_mm7t74m3";
+const COL_STATUS = "color_mm7t1s7a";
+const COL_PHONE = "text_mm7tmnqc";
+const COL_EMAIL = "text_mm7tase7";
+const COL_MAIL_FAIL = "text_mm7yz6ar";
+const LINK_SENT_LABEL = "נשלח קישור";
 export const PENDING_NO_COORD = "ממתין: אין רכז/ת משויך/ת";
 const TEST_TO = "nati@tech-career.org";
 /* עדכון גורף במאנדיי שולח את כל האירועים בתוך שניות — החלון הזה תופס אותו */
@@ -53,6 +59,50 @@ const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replac
  * @returns "assigned" — נכתב/ה רכז/ת, המייל ייצא מה-webhook של שינוי הרכז/ת.
  *          "queued" — נכנס לתור; `flushNotices(email)` שולח אחרי השקט.
  */
+/**
+ * "נשלח קישור" בלי ההכנה (נתי 15.12): בלי טלפון הסימון שקרי — אי אפשר היה לשלוח וואטסאפ —
+ * ולכן הסטטוס חוזר אחורה ומי שסימן/ה מקבל/ת מייל. בלי מייל הסימון נשאר (הוואטסאפ כן יצא),
+ * "תקלת מייל" אומרת "אין כתובת מייל" (maybeSendWelcome), וגם כאן יוצא מייל למי שסימן/ה.
+ * מאנדיי לא יודע לחסום שינוי סטטוס לפי תנאי — זה הכי קרוב שיש.
+ * ⚠️ עד ש-LINK_SENT_NOTICE_LIVE=1 המייל מגיע לנתי בלבד.
+ */
+export async function guardLinkSentPrereqs(itemId: number, userId: number | undefined, previousLabel: string | undefined):
+  Promise<{ reverted: boolean; missing: ("phone" | "email")[] }> {
+  const d = await gql<{ items: { name: string; column_values: { id: string; text: string | null }[] }[] }>(
+    `{ items(ids: [${itemId}]) { name column_values(ids: ["${COL_PHONE}","${COL_EMAIL}"]) { id text } } }`);
+  const item = d?.items?.[0];
+  if (!item) return { reverted: false, missing: [] };
+  const cv = (id: string) => (item.column_values.find(c => c.id === id)?.text ?? "").trim();
+  const missing: ("phone" | "email")[] = [];
+  if (!cv(COL_PHONE).replace(/\D/g, "")) missing.push("phone");
+  if (!cv(COL_EMAIL)) missing.push("email");
+  if (!missing.length) return { reverted: false, missing };
+
+  let reverted = false;
+  if (missing.includes("phone")) {
+    const back = previousLabel && previousLabel !== LINK_SENT_LABEL ? previousLabel : "לפני שיחה ראשונה";
+    /* ה-gql כאן בלי משתנים — הערכים נכנסים כמחרוזת JSON מצוטטת בתוך השאילתה */
+    const vals = JSON.stringify({ [COL_STATUS]: { label: back }, [COL_MAIL_FAIL]: "חזר אחורה: אין טלפון בשורה — אי אפשר היה לשלוח וואטסאפ" });
+    const ok = await gql(`mutation { change_multiple_column_values(board_id: ${BOARD_ID}, item_id: ${itemId}, column_values: ${JSON.stringify(vals)}) { id } }`);
+    reverted = !!ok;
+  }
+
+  const u = userId ? (await gql<{ users: { name: string; email: string }[] }>(`{ users(ids: [${userId}]) { name email } }`))?.users?.[0] : undefined;
+  const to = process.env.LINK_SENT_NOTICE_LIVE === "1" && u?.email ? u.email : TEST_TO;
+  const what = missing.includes("phone")
+    ? `אין טלפון בשורה, ולכן אי אפשר היה לשלוח וואטסאפ. <b>הסטטוס הוחזר ל"${esc(previousLabel && previousLabel !== LINK_SENT_LABEL ? previousLabel : "לפני שיחה ראשונה")}"</b>. להשלים טלפון, לשלוח את הוואטסאפ מהעמודה, ואז לסמן שוב.`
+    : `אין כתובת מייל בשורה, ולכן מייל הפתיחה לא יצא (בעמודה "תקלת מייל": אין כתובת מייל). הוואטסאפ כן יצא, והסטטוס נשאר. להשלים מייל, ומחיקת התאריך ב"מייל פתיחה נשלח" תשלח אותו.`;
+  await sendMail({
+    to,
+    subject: `אינטק · "נשלח קישור" בלי ${missing.includes("phone") ? "טלפון" : "מייל"} · ${item.name.trim()}`,
+    html: `<div dir="rtl" style="font-family:Arial,sans-serif;font-size:15px;line-height:1.7;color:#1c1a16">
+      <p>${esc(u?.name?.split(/\s+/)[0] ?? "היי")}, סימנת "נשלח קישור" אצל <b>${esc(item.name.trim())}</b>${to === TEST_TO && u?.email ? ` <span style="color:#8d867a">(טסט — היה נשלח ל-${esc(u.email)})</span>` : ""}.</p>
+      <p>${what}</p>
+      <p style="color:#6b6558">לפני "נשלח קישור" בודקים שלושה דברים בשורה: טלפון, מייל, והשם שלך ברכז/ת אחראי. <a href="https://tech-career-team.monday.com/boards/${BOARD_ID}/pulses/${itemId}">לשורה בלוח</a></p></div>`,
+  });
+  return { reverted, missing };
+}
+
 export async function guardLinkSent(itemId: number, userId: number | undefined):
   Promise<{ result: "has-coordinator" | "assigned" | "skipped" } | { result: "queued"; email: string }> {
   const d = await gql<{ items: { name: string; column_values: { id: string; text: string | null }[] }[] }>(

@@ -12,19 +12,36 @@ import { useState, useEffect } from "react";
 import Link from "next/link";
 import BottomNav from "@/components/ui/BottomNav";
 import { StudentCheckin } from "@/components/ui/MeetingCheckin";
-import { uploadEnrollmentDoc, enrollmentDocUrl, logEvent } from "@/lib/candidate";
+import { uploadEnrollmentDoc, enrollmentDocUrl, logEvent, saveStudyDates } from "@/lib/candidate";
 
 const NAVY = "#023e8a";
 const ORANGE = "#fb8500";
 const GREEN = "#059669";
+const todayIso = () => new Date().toLocaleDateString("sv-SE");
 
 export default function EnrollPage() {
   const [state, setState] = useState<"none" | "uploading" | "done" | "error">("none");
   const [justDone, setJustDone] = useState(false);
+  /* תאריכים לדיווח למשרד העבודה (15.12): התאריך שעל האישור ומתי מתחילים. ברירת מחדל היום; הרכז/ת יכול/ה לתקן */
+  const [enrollDate, setEnrollDate] = useState(todayIso());
+  const [startDate, setStartDate] = useState(todayIso());
+  const [datesState, setDatesState] = useState<"edit" | "saving" | "saved">("edit");
 
   useEffect(() => {
-    try { if (localStorage.getItem("enrollment-doc-path")) setState("done"); } catch { /* ignore */ }
+    try {
+      if (localStorage.getItem("enrollment-doc-path")) setState("done");
+      const e = localStorage.getItem("enrollment-date"), s = localStorage.getItem("studies-start-date");
+      if (e) setEnrollDate(e);
+      if (s) setStartDate(s);
+      if (e && s) setDatesState("saved");
+    } catch { /* ignore */ }
   }, []);
+
+  async function saveDates() {
+    setDatesState("saving");
+    const ok = await saveStudyDates({ enrollmentDate: enrollDate, startDate });
+    setDatesState(ok ? "saved" : "edit");
+  }
 
   async function onFile(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
@@ -64,7 +81,25 @@ export default function EnrollPage() {
             כל מה שפתחת באפליקציה נשאר פתוח — המלגות, החשבון, המשימות —
             ואפשר לחזור ולהיעזר בכל שלב, מתי שתרצה/י.
           </p>
-          <div className="flex flex-col gap-3 mt-10">
+          {/* שני תאריכים לדיווח — שאלה קצרה, לא טופס. "שמור" אחד, ואפשר לתקן אחר כך */}
+          <div className="mt-8 rounded-2xl p-4 text-start" style={{ background: "rgba(255,255,255,0.1)" }}>
+            <div className="text-[14px] font-black">שני תאריכים, בשביל הדיווח למשרד העבודה שמממן את התוכנית</div>
+            <label className="block mt-3 text-[12.5px]" style={{ opacity: 0.85 }}>
+              התאריך שכתוב על האישור
+              <input type="date" value={enrollDate} onChange={e => { setEnrollDate(e.target.value); setDatesState("edit"); }} dir="ltr"
+                className="block w-full mt-1 rounded-xl px-3 py-2 text-[15px]" style={{ color: "#1c1a16", background: "#fff" }} />
+            </label>
+            <label className="block mt-3 text-[12.5px]" style={{ opacity: 0.85 }}>
+              מתי מתחילים ללמוד
+              <input type="date" value={startDate} onChange={e => { setStartDate(e.target.value); setDatesState("edit"); }} dir="ltr"
+                className="block w-full mt-1 rounded-xl px-3 py-2 text-[15px]" style={{ color: "#1c1a16", background: "#fff" }} />
+            </label>
+            <button onClick={saveDates} disabled={datesState !== "edit"} className="w-full mt-3 py-2.5 rounded-xl text-[14px] font-black"
+              style={{ background: datesState === "saved" ? GREEN : ORANGE, color: "#fff", opacity: datesState === "saving" ? 0.7 : 1 }}>
+              {datesState === "saved" ? "נשמר ✓" : datesState === "saving" ? "שומר…" : "שמירת התאריכים"}
+            </button>
+          </div>
+          <div className="flex flex-col gap-3 mt-6">
             <button onClick={view} className="w-full py-3.5 rounded-2xl text-[15px] font-black" style={{ background: "rgba(255,255,255,0.15)", color: "#fff" }}>
               לפתוח את האישור
             </button>

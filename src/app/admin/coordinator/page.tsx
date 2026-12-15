@@ -265,7 +265,8 @@ function describe(e: Ev): string {
     case "plan_scholarship_pick":  return s(p.on) === "true" ? `הוסיף/ה לחשבון את ${fundName(s(p.id))}` : `הסיר/ה מהחשבון את ${fundName(s(p.id))}`;
     case "paths_solution_open":    return `התעניין/ה בפתרון: ${s(p.solution)}`;
     case "taste_done":             return `השלים/ה ${TASTE_STEP_HE[s(p.step)] ?? s(p.step)} ב${dom(p.domain)}`;
-    case "enrollment_doc_uploaded": return "העלה/תה אישור לימודים 🎓";
+    case "enrollment_doc_uploaded": return s(p.source) === "coordinator" ? `${s(p.by)} העלה/תה אישור לימודים במקום המשתתף/ת 🎓` : "העלה/תה אישור לימודים 🎓";
+    case "study_dates_saved":       return `שמר/ה תאריכים: הרשמה ${s(p.enrollmentDate)} · תחילת לימודים ${s(p.startDate)}`;
     case "profile":                return "השלים/ה את פרטי הפרופיל";
     case "plan_update_sent":       return "שלח/ה עדכון לרכזת";
     case "plan_intro_done":        return "נכנס/ה לשלב התוכנית";
@@ -838,6 +839,23 @@ function JourneyMap({ p: person, onBack, onSaved, webinars, bookings }: {
   const [showStatus, setShowStatus] = useState(false);
   const [docError, setDocError] = useState<string | null>(null);
   const [docLoading, setDocLoading] = useState(false);
+  /* העלאת אישור במקום המשתתף/ת (נתי 15.12) — האישור הגיע בוואטסאפ/מייל. אותו מסלול כמו העלאה עצמית */
+  const [docUploading, setDocUploading] = useState(false);
+  const [docUploaded, setDocUploaded] = useState<string | null>(null);
+  const uploadEnrollmentDocFor = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setDocError(null); setDocUploading(true);
+    try {
+      const fd = new FormData();
+      fd.append("candidate", p.id); fd.append("file", file);
+      const r = await fetch("/api/enrollment-doc", { method: "POST", headers: await coordinatorAuthHeaders(), body: fd });
+      const data = await r.json().catch(() => ({}));
+      if (!r.ok) { setDocError(data.error || "ההעלאה נכשלה"); return; }
+      setDocUploaded(`האישור נשמר. בלוח: ${data.board === "updated" ? "סומן נרשמ/ה ללימודים" : data.board === "already" ? "כבר מסומן" : data.board}. תאריך הרשמה: ${data.dates?.enrollmentDate ?? "—"} — לתקן ב"עריכת פרטים" אם האישור אומר אחרת`);
+      onSaved();
+    } catch { setDocError("שגיאת רשת — נסו שוב"); } finally { setDocUploading(false); e.target.value = ""; }
+  };
   const downloadEnrollmentDoc = async () => {
     setDocError(null);
     setDocLoading(true);
@@ -1057,10 +1075,20 @@ function JourneyMap({ p: person, onBack, onSaved, webinars, bookings }: {
             >
               🎓 {docLoading ? "טוען..." : "הורדת אישור הלימודים — האסמכתא למשרד העבודה"}
             </button>
-            {docError && (
-              <div style={{ color: "#dc2626", fontSize: 12.5, fontWeight: 700, marginTop: 6 }}>{docError}</div>
-            )}
           </div>
+        )}
+        {/* העלאה במקום המשתתף/ת (15.12) — תמיד זמינה: האישור הגיע בוואטסאפ או במייל */}
+        <div style={{ marginTop: 10, display: "flex", gap: 10, alignItems: "center", flexWrap: "wrap" }}>
+          <label style={{ display: "inline-flex", alignItems: "center", gap: 8, border: "1px dashed rgba(2,62,138,0.35)", color: NAVY, borderRadius: 12,
+            padding: "8px 14px", fontSize: 13, fontWeight: 800, cursor: docUploading ? "default" : "pointer", opacity: docUploading ? 0.7 : 1 }}>
+            {docUploading ? "מעלה…" : "📎 להעלות אישור לימודים במקום המשתתף/ת"}
+            <input type="file" accept="image/*,.pdf" onChange={uploadEnrollmentDocFor} disabled={docUploading} style={{ display: "none" }} />
+          </label>
+          <span style={{ fontSize: 12, color: "#8d867a" }}>הגיע בוואטסאפ או במייל? זה מסמן "נרשמ/ה ללימודים" בלוח, בדיוק כמו העלאה עצמית.</span>
+        </div>
+        {docUploaded && <div style={{ color: "#04543a", fontSize: 12.5, fontWeight: 700, marginTop: 6 }}>{docUploaded}</div>}
+        {docError && (
+          <div style={{ color: "#dc2626", fontSize: 12.5, fontWeight: 700, marginTop: 6 }}>{docError}</div>
         )}
       </div>
 
