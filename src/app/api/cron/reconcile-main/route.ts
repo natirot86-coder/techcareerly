@@ -87,11 +87,16 @@ export async function GET(req: NextRequest) {
     return NextResponse.json({ error: "unauthorized" }, { status: 401 });
   }
 
+  /* זמני השלבים בתשובה (15.12) — הריצה חצתה פעם אחת את 60 השניות, ובלי זה אי אפשר לדעת איפה */
+  const t0 = Date.now();
+  const timings: Record<string, number> = {};
+  const mark = (k: string) => { timings[k] = Date.now() - t0; };
   const [main, intech] = await Promise.all([
     allItems(MAIN_BOARD, Object.values(MAIN)),
     allItems(INTECH_BOARD, Object.values(INTECH)),
   ]);
   if (!main || !intech) return NextResponse.json({ ok: false, error: "monday unavailable" }, { status: 502 });
+  mark("boards");
 
   const cv = (it: Item, id: string) => (it.column_values.find(c => c.id === id)?.text ?? "").trim();
   const phones = new Set(intech.map(i => norm(cv(i, INTECH.phone))).filter(Boolean));
@@ -116,9 +121,12 @@ export async function GET(req: NextRequest) {
     מי שאין לו טלפון ולא מייל לא ייווצר לעולם — אי אפשר לבדוק כפילות בלי
     מזהה. הוא נשאר ברשימה הזאת כל יום, וזה בכוונה: מישהו צריך להשלים לו פרטים.
   */
+  mark("promote");
   const mirror = await mirrorAppToBoard(req.nextUrl.searchParams.has("dry"));
+  mark("mirror");
   /* היסטוריית הלוח: יומן הפעילות נשמר במאנדיי 90 יום בלבד — נקלט כל בוקר */
   const history = await syncIntechHistory({ dry: req.nextUrl.searchParams.has("dry") });
+  mark("history");
   /* מי שנרשם/ה ישירות ואימת/ה טלפון — שורה בלוח, גם אם הקריאה אחרי ההרשמה התפספסה (31.10) */
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL, key = process.env.SUPABASE_SECRET_KEY;
   const direct = url && key
@@ -148,7 +156,8 @@ export async function GET(req: NextRequest) {
   /* אישור לימודים באפליקציה ⇐ "נרשמ/ה ללימודים" — אם הקריאה אחרי ההעלאה נכשלה (23.11) */
   const enrollments = process.env.ENROLL_SYNC_LIVE === "1"
     ? await syncEnrollments(req.nextUrl.searchParams.has("dry")) : { skipped: "ENROLL_SYNC_LIVE not set" };
-  return NextResponse.json({ ok: true, checked: main.length, created, skipped, mirror, history, direct, drained, notices, bounces, duplicates, adminLinks, enrollments });
+  mark("total");
+  return NextResponse.json({ ok: true, checked: main.length, created, skipped, mirror, history, direct, drained, notices, bounces, duplicates, adminLinks, enrollments, timings });
 }
 
 /*
@@ -209,6 +218,12 @@ async function mirrorAppToBoard(dry: boolean) {
   };
 
   const diffs: { item: string; field: string; board: string; app: string }[] = [];
+  /*
+   * הכתיבות ללוח יוצאות במקבצים של 6 ולא אחת-אחת: ביום הראשון של "התקדמות באפליקציה" (15.12)
+   * 39 כתיבות בטור הוסיפו ~20 שניות והריצה כולה חצתה את 60 השניות (FUNCTION_INVOCATION_TIMEOUT)
+   * — ההתקדמות נכתבה, אבל כל מה שאחריה בבדיקת הבוקר לא רץ.
+   */
+  const writes: { item: string; d: Parameters<typeof mondayWriteDetails>[1] }[] = [];
   for (const c of cands ?? []) {
     if (c.is_test) continue;
     const row = byPhone.get(normPhone(c.phone));
@@ -227,7 +242,12 @@ async function mirrorAppToBoard(dry: boolean) {
     if (prog !== row.progress) { d.progress = prog; diffs.push({ item: row.id, field: "progress", board: row.progress, app: prog }); }
     const tr = track.get(c.id);
     if (tr && TRACK_LABEL[tr] && TRACK_LABEL[tr] !== row.chosenTrack) { d.chosenTrack = tr; diffs.push({ item: row.id, field: "chosenTrack", board: row.chosenTrack, app: TRACK_LABEL[tr] }); }
-    if (!dry && Object.keys(d).length) await mondayWriteDetails(row.id, d);
+    if (Object.keys(d).length) writes.push({ item: row.id, d });
   }
-  return { dry, changes: diffs.length, diffs };
+  if (!dry) {
+    for (let i = 0; i < writes.length; i += 6) {
+      await Promise.all(writes.slice(i, i + 6).map(w => mondayWriteDetails(w.item, w.d).catch(e => console.error("[reconcile-main] mirror write failed", w.item, e))));
+    }
+  }
+  return { dry, changes: diffs.length, rows: writes.length, diffs };
 }
