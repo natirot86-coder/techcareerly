@@ -136,26 +136,42 @@ export async function GET(req: NextRequest) {
     מיילי פתיחה שממתינים למרות שהשלישייה שלמה (31.10) — למשל שיוך אוטומטי
     שה-webhook שלו התפספס. הבדיקה היומית היא ההגנה, לא האירוע.
   */
-  let drained = 0;
-  if (!req.nextUrl.searchParams.has("dry") && url && key) {
-    const { data: staff } = await createClient(url, key, { auth: { persistSession: false } })
-      .from("coordinators").select("name").eq("active", true).eq("takes_participants", true);
-    for (const c of staff ?? []) drained += await drainPendingWelcome(String(c.name));
-  }
-  /* הודעות "נשלח קישור בלי רכז/ת" שהשליחה הדחויה שלהן נקטעה */
-  const notices = req.nextUrl.searchParams.has("dry") ? 0 : await flushStaleNotices();
-  /* מיילי פתיחה שחזרו — "נשלח" אינו "הגיע" (1.11) */
-  const bounces = await scanBounces({ days: 3, dry: req.nextUrl.searchParams.has("dry") });
-  /* "חשד לכפילות" בשורות — רק אחרי אישור ההרצה הראשונה (2.11) */
-  const duplicates = process.env.DUP_MARK_LIVE === "1"
-    ? await runDuplicateMarks(req.nextUrl.searchParams.has("dry")) : { skipped: "DUP_MARK_LIVE not set" };
-  /* "פתח במסך הרכזים" בשורה של כל מי שנרשם/ה (23.11) — רק אחרי אישור ההרצה הראשונה */
-  const adminLinks = process.env.ADMIN_LINKS_LIVE === "1" && url && key
-    ? await syncAdminLinks(createClient(url, key, { auth: { persistSession: false } }), { dry: req.nextUrl.searchParams.has("dry") })
-    : { skipped: "ADMIN_LINKS_LIVE not set" };
-  /* אישור לימודים באפליקציה ⇐ "נרשמ/ה ללימודים" — אם הקריאה אחרי ההעלאה נכשלה (23.11) */
-  const enrollments = process.env.ENROLL_SYNC_LIVE === "1"
-    ? await syncEnrollments(req.nextUrl.searchParams.has("dry")) : { skipped: "ENROLL_SYNC_LIVE not set" };
+  mark("direct");
+  /*
+   * ⚠️ 15.12: הריצה היומית הגיעה ל-58 שניות בניסיון (dry) ונפלה על 60 בריצה אמיתית
+   * (FUNCTION_INVOCATION_TIMEOUT) — כלומר כל מה שאחרי "direct" לא רץ, בלי שגיאה. חמשת השלבים
+   * שלמטה אינם תלויים זה בזה (כל אחד קורא את הלוח בעצמו, ~2.5 שניות), ולכן רצים במקביל.
+   * `timed` תופס שגיאה של שלב אחד כדי שלא תפיל את השאר, ומודד.
+   */
+  const dry = req.nextUrl.searchParams.has("dry");
+  const timed = async <T,>(k: string, f: () => Promise<T>, fallback: T): Promise<T> => {
+    const t = Date.now();
+    try { return await f(); } catch (e) { console.error(`[reconcile-main] ${k} failed`, e); return fallback; }
+    finally { timings[k] = Date.now() - t; }
+  };
+  const [{ drained, notices }, bounces, duplicates, adminLinks, enrollments] = await Promise.all([
+    timed("mail", async () => {
+      let drained = 0;
+      if (!dry && url && key) {
+        const { data: staff } = await createClient(url, key, { auth: { persistSession: false } })
+          .from("coordinators").select("name").eq("active", true).eq("takes_participants", true);
+        for (const c of staff ?? []) drained += await drainPendingWelcome(String(c.name));
+      }
+      /* הודעות "נשלח קישור בלי רכז/ת" שהשליחה הדחויה שלהן נקטעה */
+      const notices = dry ? 0 : await flushStaleNotices();
+      return { drained, notices };
+    }, { drained: 0, notices: 0 }),
+    /* מיילי פתיחה שחזרו — "נשלח" אינו "הגיע" (1.11) */
+    timed<Awaited<ReturnType<typeof scanBounces>> | { skipped: string }>("bounces", () => scanBounces({ days: 3, dry }), { skipped: "failed" }),
+    /* "חשד לכפילות" בשורות — רק אחרי אישור ההרצה הראשונה (2.11) */
+    timed("duplicates", async () => process.env.DUP_MARK_LIVE === "1" ? await runDuplicateMarks(dry) : { skipped: "DUP_MARK_LIVE not set" }, { skipped: "failed" }),
+    /* "פתח במסך הרכזים" בשורה של כל מי שנרשם/ה (23.11) — רק אחרי אישור ההרצה הראשונה */
+    timed("adminLinks", async () => process.env.ADMIN_LINKS_LIVE === "1" && url && key
+      ? await syncAdminLinks(createClient(url, key, { auth: { persistSession: false } }), { dry })
+      : { skipped: "ADMIN_LINKS_LIVE not set" }, { skipped: "failed" }),
+    /* אישור לימודים באפליקציה ⇐ "נרשמ/ה ללימודים" — אם הקריאה אחרי ההעלאה נכשלה (23.11) */
+    timed("enrollments", async () => process.env.ENROLL_SYNC_LIVE === "1" ? await syncEnrollments(dry) : { skipped: "ENROLL_SYNC_LIVE not set" }, { skipped: "failed" }),
+  ]);
   mark("total");
   return NextResponse.json({ ok: true, checked: main.length, created, skipped, mirror, history, direct, drained, notices, bounces, duplicates, adminLinks, enrollments, timings });
 }
