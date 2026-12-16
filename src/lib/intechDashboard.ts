@@ -150,9 +150,14 @@ async function starts(db: SupabaseClient, now: Date, items: BoardItem[], coords:
   const cancelled = new Set((data ?? []).filter(b => b.trigger === "BOOKING_CANCELLED").map(uidOf).filter(Boolean));
   const superseded = new Set((data ?? []).map(b => b.movedFrom).filter(Boolean));
   const staffEmails = new Set(coords.map(c => (c as { email?: string }).email?.trim().toLowerCase()).filter(Boolean));
+  /* יומן של מי שלא מלווה משתתפים (נתי, ישראל) — אף פגישה בו לא התקיימה (נתי, 16.12).
+     הזמנות שנחתו שם היו מתקופת יומן ברירת המחדל (עד 11.10), לא פגישות תוכנית */
+  const nonStaffCalendars = new Set(coords.filter(c => c.takes_participants === false)
+    .map(c => (c as { email?: string }).email?.trim().toLowerCase()).filter(Boolean));
   const isTest = (b: { attendee_email: string | null; organizer_email: string | null }) => {
     const a = (b.attendee_email ?? "").trim().toLowerCase();
-    return !!a && (a === (b.organizer_email ?? "").trim().toLowerCase() || staffEmails.has(a));
+    const o = (b.organizer_email ?? "").trim().toLowerCase();
+    return nonStaffCalendars.has(o) || (!!a && (a === o || staffEmails.has(a)));
   };
   const valid = (data ?? []).filter(b =>
     b.trigger !== "BOOKING_CANCELLED" && b.start_time &&
