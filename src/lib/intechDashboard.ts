@@ -11,7 +11,10 @@
  *   הקביעה של הוותיקות לא שמרנו). כולל סבב אוגוסט של סיון. בלי ביטולים,
  *   בלי "ראיון קורס" (אינו פגישת תוכנית), ורק פגישות שכבר קרו. נזקף לבעל/ת היומן.
  * • **נרשם/ה** = סטטוס "נרשמ/ה ללימודים" בלוח **או** אישור לימודים באפליקציה —
- *   המוקדם, פעם אחת לאדם (לפי טלפון). "דיווח בלבד" לא נספר לעולם.
+ *   המוקדם, פעם אחת לאדם (לפי טלפון). **"דיווח בלבד" כן נספר** (נתי, 16.12 —
+ *   קורסי רשות החדשנות נספרים ביעד ה-800), בתאריך 15.7.2026. רק בדוח הזה —
+ *   לעולם לא במסכי הרכזים ובאנליטיקות.
+ * • **כל נרשם/ה הוא/היא גם מתחיל/ה** (נתי, 16.12), לכל המאוחר ביום ההרשמה.
  * • **שיחה ראשונה** = עמודת התאריך שנחתמת בלוח (intechHistory). ההמתנה =
  *   מיום הכניסה ללוח אינטק ועד אז. חציון, לא ממוצע.
  *
@@ -132,9 +135,9 @@ async function boardItems(): Promise<BoardItem[] | null> {
  *   1. פגישה ראשונה ב-Cal שכבר קרתה (נזקפת לבעל/ת היומן);
  *   2. הפעם הראשונה שהסטטוס בלוח הגיע ל"בתהליך פעיל" או הלאה (מההיסטוריה,
  *      נזקפת לרכז/ת בשורה) — 3 פעילים נפגשו מחוץ ל-Cal ולא נספרו לעולם.
- * "דיווח בלבד" לעולם לא כאן (נתי: רק בדוח למאיה, לא באפליקציה).
+ *   3. כל מי שנספר/ת כנרשם/ה (כולל "דיווח בלבד") — ביום ההרשמה, אם אין מוקדם יותר.
  */
-async function starts(db: SupabaseClient, now: Date, items: BoardItem[], coords: Coord[]): Promise<{ events: Event[]; undated: number }> {
+async function starts(db: SupabaseClient, now: Date, items: BoardItem[], coords: Coord[], enrolled: Enrolled[]): Promise<{ events: Event[]; undated: number }> {
   const { data } = await fetchAll(() => db.from("cal_bookings")
     .select("trigger, title, start_time, coordinator_id, attendee_phone, attendee_email").order("id"));
   const valid = (data ?? []).filter(b =>
@@ -156,6 +159,7 @@ async function starts(db: SupabaseClient, now: Date, items: BoardItem[], coords:
   const people = clusterPeople([
     ...valid.map(b => ({ phone: b.attendee_phone, email: b.attendee_email })),
     ...started.map(it => ({ phone: v(it, COL_PHONE), email: v(it, COL_EMAIL) })),
+    ...enrolled.map(e => ({ phone: e.phone, email: e.email })),
   ]);
   const first = new Map<string, { at: string; coord: string | null }>();
   const put = (p: string, at: string, coord: string | null) => {
@@ -168,17 +172,46 @@ async function starts(db: SupabaseClient, now: Date, items: BoardItem[], coords:
     const p = people[valid.length + j];
     const at = firstLog.get(it.id);
     if (at) put(p, at, matchCoordinator(coords, v(it, COL_COORD))?.id ?? null);
-    else if (!first.has(p)) undated++;   // הסטטוס נקבע לפני שההיסטוריה נשמרה (4.10) ואין פגישה ב-Cal
   });
+  /* כל מי שמדווח/ת כנרשם/ה מדווח/ת גם כמתחיל/ה (נתי, 16.12) — לכל המאוחר ביום ההרשמה.
+     פגישה מוקדמת יותר גוברת, כי put שומר את המוקדם */
+  enrolled.forEach((e, k) => put(people[valid.length + started.length + k], e.at, e.coord));
+  /* בלי תאריך: הסטטוס נקבע לפני שההיסטוריה נשמרה (4.10), ואין פגישה ב-Cal ואין הרשמה */
+  undated = new Set(started.map((_, j) => people[valid.length + j]).filter(p => !first.has(p))).size;
   return { events: [...first].map(([person, x]) => ({ person, month: monthOf(x.at), coord: x.coord })), undated };
 }
 
-async function enrollments(db: SupabaseClient, items: BoardItem[], coords: Coord[]): Promise<{ events: Event[]; undated: number }> {
-  const byPerson = new Map<string, { at: string; coord: string | null }>();
-  const put = (person: string, at: string, coord: string | null) => {
+/* מי שנרשם/ה — עם זהות, כדי שאפשר יהיה לספור אותו/ה גם כמתחיל/ה (נתי, 16.12) */
+type Enrolled = { phone: string; email: string; at: string; coord: string | null };
+
+/*
+ * "דיווח בלבד" — בוגרי קורסי רשות החדשנות (סייבר ותקשורת ענן), שהועברו מהלוח
+ * הראשי ב-4.10 כדי לדווח עליהם למשרד העבודה. **נספרים ביעד ה-800** (נתי, 16.12).
+ * לשורות אין תאריך רישום; הקורסים נפתחו בין אמצע יולי לאמצע אוגוסט, והתאריך
+ * המדווח שסוכם הוא 15.7.2026. שורה שסומנה ביד מאוחר יותר (יש לה היסטוריה) —
+ * לפי תאריך הסימון.
+ */
+const REPORT_ONLY_DATE = "2026-07-15T09:00:00.000Z";
+
+async function enrollments(db: SupabaseClient, items: BoardItem[], coords: Coord[]): Promise<{ events: Event[]; undated: number; reportOnly: number; people: Enrolled[] }> {
+  const byPerson = new Map<string, { at: string; coord: string | null; phone: string; email: string }>();
+  const put = (person: string, at: string, coord: string | null, phone = "", email = "") => {
     const cur = byPerson.get(person);
-    if (!cur || at < cur.at) byPerson.set(person, { at, coord: coord ?? cur?.coord ?? null });
+    if (!cur || at < cur.at) byPerson.set(person, { at, coord: coord ?? cur?.coord ?? null, phone: phone || cur?.phone || "", email: email || cur?.email || "" });
   };
+
+  /* דיווח בלבד */
+  const { data: roLog } = await fetchAll(() => db.from("intech_status_log").select("item_id, changed_at")
+    .eq("column_id", COL_STATUS).eq("to_value", REPORT_ONLY).order("changed_at").order("item_id"));
+  const roFirst = new Map<string, string>();
+  for (const r of roLog ?? []) if (!roFirst.has(String(r.item_id))) roFirst.set(String(r.item_id), r.changed_at);
+  const ro = items.filter(it => (it.column_values.find(c => c.id === COL_STATUS)?.text ?? "").trim() === REPORT_ONLY);
+  for (const it of ro) {
+    const v = (id: string) => (it.column_values.find(c => c.id === id)?.text ?? "").trim();
+    const person = normPhone(v(COL_PHONE)) || `item:${it.id}`;
+    put(person, roFirst.get(it.id) ?? REPORT_ONLY_DATE, matchCoordinator(coords, v(COL_COORD))?.id ?? null, v(COL_PHONE), v(COL_EMAIL));
+  }
+  const reportOnly = new Set(ro.map(it => normPhone((it.column_values.find(c => c.id === COL_PHONE)?.text ?? "").trim()) || `item:${it.id}`)).size;
 
   /* מהלוח: הפעם הראשונה שהסטטוס הפך ל"נרשמ/ה ללימודים" */
   const { data: log } = await fetchAll(() => db.from("intech_status_log").select("item_id, changed_at")
@@ -191,7 +224,7 @@ async function enrollments(db: SupabaseClient, items: BoardItem[], coords: Coord
     const at = firstLog.get(it.id);
     if (!at) { if (v(COL_STATUS) === ENROLLED) undated++; continue; }
     const person = normPhone(v(COL_PHONE)) || `item:${it.id}`;
-    put(person, at, matchCoordinator(coords, v(COL_COORD))?.id ?? null);
+    put(person, at, matchCoordinator(coords, v(COL_COORD))?.id ?? null, v(COL_PHONE), v(COL_EMAIL));
   }
 
   /* מהאפליקציה: אישור לימודים שהועלה (תיקייה לכל מועמד/ת) */
@@ -203,10 +236,14 @@ async function enrollments(db: SupabaseClient, items: BoardItem[], coords: Coord
       if (c.is_test) continue;
       const { data: files } = await db.storage.from("enrollment-docs").list(c.id, { limit: 100 });
       const at = (files ?? []).map(f => f.created_at).filter(Boolean).sort()[0];
-      if (at) put(normPhone(c.phone) || `cand:${c.id}`, at, c.coordinator_id);
+      if (at) put(normPhone(c.phone) || `cand:${c.id}`, at, c.coordinator_id, c.phone ?? "");
     }
   }
-  return { events: [...byPerson].map(([person, v]) => ({ person, month: monthOf(v.at), coord: v.coord })), undated };
+  return {
+    events: [...byPerson].map(([person, v]) => ({ person, month: monthOf(v.at), coord: v.coord })),
+    undated, reportOnly,
+    people: [...byPerson].map(([person, v]) => ({ phone: v.phone || (person.includes(":") ? "" : person), email: v.email, at: v.at, coord: v.coord })),
+  };
 }
 
 /* ── החישוב ──────────────────────────────────────────────────────────────── */
@@ -233,10 +270,12 @@ export async function computeDashboard(now = new Date()) {
   const v = (it: BoardItem, id: string) => (it.column_values.find(c => c.id === id)?.text ?? "").trim();
   const coordOf = (it: BoardItem) => matchCoordinator(coords, v(it, COL_COORD))?.id ?? null;
 
-  const startRes = await starts(db, now, live, coords);
-  const startEv = startRes.events.filter(e => yearMonths.includes(e.month));
-  const enroll = await enrollments(db, live, coords);
+  /* הנרשמים קודם (כולל "דיווח בלבד" — נספרים ביעד), ואז המתחילים: כל נרשם/ה הוא/היא גם מתחיל/ה.
+     שאר החישובים (שיחות, המתנה, אין מענה) — רק על השורות החיות */
+  const enroll = await enrollments(db, items, coords);
   const enrollEv = enroll.events.filter(e => yearMonths.includes(e.month));
+  const startRes = await starts(db, now, live, coords, enroll.people);
+  const startEv = startRes.events.filter(e => yearMonths.includes(e.month));
 
   /* שיחות ראשונות והמתנה — מהעמודה שנחתמת בלוח */
   const calls = live.flatMap(it => {
@@ -338,7 +377,7 @@ export async function computeDashboard(now = new Date()) {
     rows,
     notes: {
       startsInYear: startEv.length, startsUndated: startRes.undated, startsUnassigned: startEv.filter(e => !staff.some(c => c.id === e.coord)).length,
-      enrolledInYear: enrollEv.length, enrolledUndated: enroll.undated,
+      enrolledInYear: enrollEv.length, enrolledUndated: enroll.undated, enrolledReportOnly: enroll.reportOnly,
       firstCalls: calls.length, waitingNow: waiting.length,
     },
   };

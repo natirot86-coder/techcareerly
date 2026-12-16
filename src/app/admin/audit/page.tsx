@@ -17,7 +17,7 @@ type Month = { month: string; starts: number | null; startsQuota: number | null;
   enrollQuota: number | null; enrollGap: number | null; firstCalls: number | null; medianWait: number | null; waitingNow: number | null;
   noAnswerNow: number | null; locked: boolean | null; updated: string | null };
 type Data = { generatedAt: string; program: { yearStart: string; yearEnd: string; target: { starts: number; enrolled: number } };
-  months: Month[]; totals: { starts: number; enrolled: number; firstCalls: number }; viewer: { role: string; name: string | null } };
+  months: Month[]; totals: { starts: number; enrolled: number; firstCalls: number }; notes?: { enrolledReportOnly?: number }; viewer: { role: string; name: string | null } };
 
 const HE_MONTHS = ["ינואר", "פברואר", "מרץ", "אפריל", "מאי", "יוני", "יולי", "אוגוסט", "ספטמבר", "אוקטובר", "נובמבר", "דצמבר"];
 const monthHe = (ym: string) => { const [y, m] = ym.split("-").map(Number); return `${HE_MONTHS[m - 1]} ${y}`; };
@@ -61,8 +61,8 @@ export default function AuditPage() {
           {/* ── שתי התוצאות המרכזיות מול היעד ── */}
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))", gap: 12, marginBottom: 18 }}>
             {[
-              { label: "התחילו את התוכנית", value: data.totals.starts, target: data.program.target.starts, sub: "קיימו פגישה ראשונה עם רכז/ת" },
-              { label: "נרשמו ללימודים", value: data.totals.enrolled, target: data.program.target.enrolled, sub: "סטטוס בלוח או אישור לימודים באפליקציה" },
+              { label: "התחילו את התוכנית", value: data.totals.starts, target: data.program.target.starts, sub: "פגישה ראשונה עם רכז/ת, או נרשמו ללימודים" },
+              { label: "נרשמו ללימודים", value: data.totals.enrolled, target: data.program.target.enrolled, sub: data.notes?.enrolledReportOnly ? `כולל ${n(data.notes.enrolledReportOnly)} מקורסי רשות החדשנות` : "סטטוס בלוח או אישור לימודים באפליקציה" },
               { label: "שיחות ראשונות", value: data.totals.firstCalls, target: null, sub: "הרכז/ת יצר/ה קשר ראשון" },
             ].map(c => (
               <div key={c.label} style={{ background: "#fff", border: "1px solid rgba(2,62,138,0.12)", borderRadius: 14, padding: "14px 16px" }}>
@@ -122,10 +122,10 @@ export default function AuditPage() {
           )}
 
           <div style={{ marginTop: 22, fontSize: 12.5, color: "rgba(0,0,0,0.55)", lineHeight: 1.8 }}>
-            <b>הגדרות:</b> "התחיל/ה" — הפגישה הראשונה עם רכז/ת התקיימה (לפי יומן הפגישות), או שהרכז/ת סימן/ה בלוח מעבר לתהליך פעיל.
-            "נרשם/ה ללימודים" — סטטוס בלוח או אישור לימודים שהועלה באפליקציה, המוקדם מביניהם, פעם אחת לאדם.
+            <b>הגדרות:</b> "התחיל/ה" — הפגישה הראשונה עם רכז/ת התקיימה (לפי יומן הפגישות), או שהרכז/ת סימן/ה בלוח מעבר לתהליך פעיל. כל מי שנספר/ת כנרשם/ה נספר/ת גם כמתחיל/ה, לכל המאוחר ביום ההרשמה.
+            "נרשם/ה ללימודים" — סטטוס בלוח או אישור לימודים שהועלה באפליקציה, המוקדם מביניהם, פעם אחת לאדם. כולל משתתפי קורסי רשות החדשנות (סייבר ותקשורת ענן), שנספרים ביעד; לרשומות שלהם אין תאריך הרשמה, והם נספרים ב-15.7.2026 — הקורסים נפתחו בין אמצע יולי לאמצע אוגוסט. נוספו לדוח ב-16.12.2026.
             "מכסה חודשית" — היעד שנותר חלקי החודשים שנותרו (מתגלגלת). "פער מצטבר" — מה שנעשה פחות היעד הלינארי עד החודש.
-            אדם נספר פעם אחת גם אם יש לו כמה רשומות (זיהוי לפי טלפון ומייל). חודש שהסתיים נעול ולא משתנה.
+            אדם נספר פעם אחת גם אם יש לו כמה רשומות (זיהוי לפי טלפון ומייל). 
           </div>
         </>
       )}
