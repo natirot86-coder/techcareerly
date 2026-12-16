@@ -139,9 +139,24 @@ async function boardItems(): Promise<BoardItem[] | null> {
  */
 async function starts(db: SupabaseClient, now: Date, items: BoardItem[], coords: Coord[], enrolled: Enrolled[]): Promise<{ events: Event[]; undated: number }> {
   const { data } = await fetchAll(() => db.from("cal_bookings")
-    .select("trigger, title, start_time, coordinator_id, attendee_phone, attendee_email").order("id"));
+    .select("trigger, title, start_time, coordinator_id, attendee_phone, attendee_email, organizer_email, uid:raw->>uid, puid:raw->payload->>uid, movedFrom:raw->payload->>rescheduleUid").order("id"));
+  /*
+   * (16.12) שלושה סוגי שורות שנספרו בטעות כ"התחיל/ה":
+   * • פגישה שבוטלה — שורת הביטול סוננה, אבל שורת הקביעה של אותה פגישה נשארה;
+   * • פגישה שהוזזה — המועד הישן נשאר כשורה ונספר כאילו התקיים;
+   * • פגישת בדיקה של הצוות — מוזמן/ת = בעל/ת היומן, או מייל של איש/אשת סגל.
+   */
+  const uidOf = (b: { uid?: string | null; puid?: string | null }) => b.puid ?? b.uid ?? null;
+  const cancelled = new Set((data ?? []).filter(b => b.trigger === "BOOKING_CANCELLED").map(uidOf).filter(Boolean));
+  const superseded = new Set((data ?? []).map(b => b.movedFrom).filter(Boolean));
+  const staffEmails = new Set(coords.map(c => (c as { email?: string }).email?.trim().toLowerCase()).filter(Boolean));
+  const isTest = (b: { attendee_email: string | null; organizer_email: string | null }) => {
+    const a = (b.attendee_email ?? "").trim().toLowerCase();
+    return !!a && (a === (b.organizer_email ?? "").trim().toLowerCase() || staffEmails.has(a));
+  };
   const valid = (data ?? []).filter(b =>
     b.trigger !== "BOOKING_CANCELLED" && b.start_time &&
+    !cancelled.has(uidOf(b) ?? "") && !superseded.has(uidOf(b) ?? "") && !isTest(b) &&
     !(b.title ?? "").includes("ראיון קורס") &&
     Date.parse(b.start_time) <= now.getTime() &&
     (b.attendee_phone || b.attendee_email));
@@ -260,7 +275,7 @@ export async function computeDashboard(now = new Date()) {
 
   const [items, coordRes] = await Promise.all([
     boardItems(),
-    db.from("coordinators").select("id, name, phone, cal_m1, cal_m2, cal_m3, takes_participants, is_intake, quota_weight, created_at").eq("active", true),
+    db.from("coordinators").select("id, name, email, phone, cal_m1, cal_m2, cal_m3, takes_participants, is_intake, quota_weight, created_at").eq("active", true),
   ]);
   if (!items) return { error: "monday unavailable or board > 500 rows" as const };
   const coords = (coordRes.data ?? []) as Coord[];
