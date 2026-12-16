@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>אינטק — תמונת מצב · 16.12.2026</title>
+<style>
+  :root{
+    --navy:#0b2a55; --ink:#1c2430; --muted:#5d6878; --line:#dfe4ec;
+    --paper:#f6f7f9; --card:#ffffff; --accent:#e07a1f; --good:#1f7a4d; --warn:#b54708;
+  }
+  *{box-sizing:border-box}
+  html{scroll-snap-type:y mandatory;scroll-behavior:smooth}
+  body{margin:0;font-family:"Segoe UI","Heebo","Arial Hebrew",Arial,sans-serif;color:var(--ink);background:var(--paper);line-height:1.55}
+  section{min-height:100vh;scroll-snap-align:start;padding:56px 7vw 72px;display:flex;flex-direction:column;justify-content:center;gap:22px;border-bottom:1px solid var(--line)}
+  .eyebrow{font-size:14px;letter-spacing:.04em;color:var(--accent);font-weight:700}
+  h1{font-size:clamp(34px,5vw,58px);line-height:1.1;margin:0;color:var(--navy);text-wrap:balance}
+  h2{font-size:clamp(26px,3.4vw,40px);line-height:1.15;margin:0;color:var(--navy);text-wrap:balance}
+  p.lead{font-size:clamp(17px,1.6vw,21px);color:var(--muted);max-width:62ch;margin:0}
+  .grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr))}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px}
+  .card h3{margin:0 0 6px;font-size:18px;color:var(--navy)}
+  .card p{margin:0;color:var(--muted);font-size:15.5px}
+  .big{font-size:clamp(40px,5.5vw,68px);font-weight:800;color:var(--navy);line-height:1;font-variant-numeric:tabular-nums}
+  .big small{font-size:.38em;color:var(--muted);font-weight:600}
+  .bar{height:10px;background:#e8ecf2;border-radius:99px;overflow:hidden;margin-top:12px}
+  .bar i{display:block;height:100%;background:var(--navy);border-radius:99px}
+  .note{font-size:13.5px;color:var(--muted);max-width:80ch}
+  .tag{display:inline-block;font-size:12.5px;font-weight:700;padding:2px 9px;border-radius:99px;background:#fff4e8;color:var(--warn);border:1px solid #f6d2ad}
+  .tag.ok{background:#eaf6ef;color:var(--good);border-color:#bfe3cf}
+  .stages{display:flex;gap:8px;flex-wrap:wrap;align-items:stretch}
+  .stage{flex:1 1 150px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+  .stage b{display:block;color:var(--navy);font-size:16px}
+  .stage span{font-size:13.5px;color:var(--muted)}
+  .meet{flex:0 0 auto;align-self:center;font-size:12.5px;font-weight:700;color:#fff;background:var(--accent);border-radius:99px;padding:4px 10px}
+  table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;background:var(--card);border-radius:14px;overflow:hidden;border:1px solid var(--line)}
+  th,td{padding:10px 12px;text-align:right;border-bottom:1px solid var(--line);font-size:15px}
+  th{background:#eef2f8;color:var(--navy);font-size:13.5px}
+  .tw{overflow-x:auto}
+  .shots{display:flex;gap:18px;flex-wrap:wrap}
+  .shots figure{margin:0;flex:1 1 200px;max-width:260px}
+  .shots img{width:100%;border-radius:18px;border:1px solid var(--line);box-shadow:0 6px 24px rgba(11,42,85,.10)}
+  .shots figcaption{font-size:14px;color:var(--muted);margin-top:8px}
+  .ask{background:var(--navy);color:#fff;border-radius:16px;padding:22px 24px}
+  .ask h3{color:#fff;margin:0 0 8px;font-size:21px}
+  .ask p,.ask li{color:#d9e3f2;font-size:16px}
+  .ask ul{margin:6px 0 0;padding-inline-start:20px}
+  a{color:var(--navy)}
+  nav.dots{position:fixed;inset-inline-start:14px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:8px;z-index:5}
+  nav.dots a{width:10px;height:10px;border-radius:50%;background:#c6cfdc;display:block}
+  nav.dots a.on{background:var(--navy)}
+  footer.pg{position:fixed;bottom:12px;inset-inline-end:16px;font-size:12.5px;color:var(--muted);z-index:5}
+  #gate{position:fixed;inset:0;background:var(--paper);display:flex;align-items:center;justify-content:center;z-index:20}
+  #gate form{background:#fff;border:1px solid var(--line);border-radius:16px;padding:28px;display:flex;flex-direction:column;gap:12px;width:min(92vw,360px)}
+  #gate input{font-size:18px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;direction:ltr;text-align:center}
+  #gate button{font-size:17px;padding:10px;border:0;border-radius:10px;background:var(--navy);color:#fff;font-weight:700;cursor:pointer}
+  #gate .err{color:#b42318;font-size:14px;min-height:1em}
+  :focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+  @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+  @media print{#gate,nav.dots,footer.pg{display:none} section{min-height:auto;page-break-after:always}}
+</style>
+</head>
+<body>
+
+<div id="gate" role="dialog" aria-label="כניסה">
+  <form id="gateForm">
+    <h2 style="font-size:22px">אינטק · תמונת מצב</h2>
+    <label for="code" class="note">קוד כניסה</label>
+    <input id="code" autocomplete="off" inputmode="text">
+    <div class="err" id="err"></div>
+    <button type="submit">כניסה</button>
+  </form>
+</div>
+
+<nav class="dots" aria-label="שקפים"></nav>
+<footer class="pg">המספרים נכונים ל-16.12.2026</footer>
+
+<main>
+
+<section id="s1">
+  <div class="eyebrow">טק-קריירה · In-Tech</div>
+  <h1>אינטק: איפה אנחנו, ומה צריך כדי להגיע ליעד</h1>
+  <p class="lead">תמונת מצב לבת שבע, מנהלת המיזם. התוכנית, היעדים, המצב מול התוכנית, ואיפה נדרשת מעורבות ההנהלה.</p>
+  <p class="note">הנתונים נלקחו ממערכת התוכנית (לוח האינטק, יומני הפגישות והאפליקציה) והוקפאו ל-16.12.2026.</p>
+</section>
+
+<section id="s2">
+  <div class="eyebrow">התוכנית</div>
+  <h2>ליווי אישי מהרגע הראשון ועד ההרשמה ללימודים</h2>
+  <p class="lead">אינטק מלווה מועמדים בבחירת מקצוע טכנולוגי ומסלול לימודים ועד ההרשמה בפועל. הליווי משלב שלוש פגישות עם רכז/ת ואפליקציה שבה המשתתף/ת עובד/ת בין הפגישות.</p>
+  <div class="grid">
+    <div class="card"><h3>רכז/ת אישי/ת</h3><p>שיחה ראשונה, שלוש פגישות, ומעקב צמוד עד ההרשמה.</p></div>
+    <div class="card"><h3>אפליקציה</h3><p>טעימות מתשעה תחומי הייטק, השוואת מסלולים (תואר · הכשרה · הנדסאי), מוסדות, מלגות ותוכנית הרשמה אישית.</p></div>
+    <div class="card"><h3>הכוונה, לא רק מידע</h3><p>חסמים כמו כסף, זמן ותנאי קבלה מקבלים מענה מעשי: מלגות, מכינות, מסלולי קבלה חלופיים.</p></div>
+  </div>
+</section>
+
+<section id="s3">
+  <div class="eyebrow">המסע של המשתתף/ת</div>
+  <h2>שישה שלבים, שלוש פגישות</h2>
+  <div class="stages">
+    <div class="stage"><b>1 · פתיחת חשבון</b><span>הרשמה ושאלון</span></div>
+    <div class="stage"><b>2 · היכרות</b><span>מבוא לעולם ההייטק</span></div>
+    <span class="meet">פגישה 1</span>
+    <div class="stage"><b>3 · טעימות הייטק</b><span>סימולציות מתחומים</span></div>
+    <span class="meet">פגישה 2</span>
+    <div class="stage"><b>4 · בחירת מסלול</b><span>תחום, מסלול, מוסד</span></div>
+    <span class="meet">פגישה 3</span>
+    <div class="stage"><b>5 · מלגות והרשמה</b><span>מימון ומשימות</span></div>
+    <div class="stage"><b>6 · סטודנט/ית</b><span>אישור לימודים</span></div>
+  </div>
+  <p class="note">בוגרי קורסי טק-קריירה עוברים מסע מקוצר: חמישה שלבים ושתי פגישות, בלי טעימות.</p>
+</section>
+
+<section id="s4">
+  <div class="eyebrow">האפליקציה</div>
+  <h2>מה המשתתף/ת רואה</h2>
+  <div class="shots">
+    <figure><img src="how.png" alt="מסך 'מה מחכה לך' — שלבי המסע"><figcaption>מה מחכה לך: המסע במבט אחד</figcaption></figure>
+    <figure><img src="journey.png" alt="מסך המסע עם התחנות"><figcaption>מפת המסע: כל תחנה שעבר/ה</figcaption></figure>
+    <figure><img src="paths.png" alt="מסך השוואת המסלולים"><figcaption>בחירת מסלול: תואר, הכשרה או הנדסאי</figcaption></figure>
+  </div>
+  <p class="note">להעמקה: <a href="https://hasifaapp.vercel.app/how-it-works" target="_blank" rel="noopener">hasifaapp.vercel.app/how-it-works</a></p>
+</section>
+
+<section id="s5">
+  <div class="eyebrow">היעדים</div>
+  <h2>שנת התוכנית: 1.7.2026 עד 30.6.2027</h2>
+  <div class="grid">
+    <div class="card"><div class="big">1,600</div><h3>מתחילים</h3><p>קיימו פגישה ראשונה עם רכז/ת. כל מי שנרשם/ה ללימודים נספר/ת גם כמתחיל/ה.</p></div>
+    <div class="card"><div class="big">800</div><h3>נרשמים ללימודים</h3><p>סטטוס "נרשם/ה" בלוח, או אישור לימודים שהועלה לאפליקציה.</p></div>
+  </div>
+  <p class="note">היעד הוא של הצוות כולו, ומתחלק בין הרכזים לפי היקף המשרה.</p>
+</section>
+
+<section id="s6">
+  <div class="eyebrow">המצב מול התוכנית · 16.12.2026</div>
+  <h2>חצי שנה עברה, ורוב הדרך עוד לפנינו</h2>
+  <div class="grid">
+    <div class="card"><div class="big">92 <small>/ 1,600</small></div><h3>מתחילים · 5.8%</h3><div class="bar"><i style="width:5.8%"></i></div></div>
+    <div class="card"><div class="big">37 <small>/ 800</small></div><h3>נרשמים · 4.6%</h3><div class="bar"><i style="width:4.6%"></i></div></div>
+  </div>
+  <div class="tw"><table>
+    <thead><tr><th>חודש</th><th>מתחילים</th><th>נרשמים</th><th>שיחות ראשונות</th></tr></thead>
+    <tbody>
+      <tr><td>יולי</td><td>32</td><td>32</td><td>—</td></tr>
+      <tr><td>אוגוסט</td><td>17</td><td>0</td><td>—</td></tr>
+      <tr><td>ספטמבר</td><td>3</td><td>0</td><td>—</td></tr>
+      <tr><td>אוקטובר</td><td>17</td><td>3</td><td>66</td></tr>
+      <tr><td>נובמבר</td><td>20</td><td>1</td><td>83</td></tr>
+      <tr><td>דצמבר (עד 16.12)</td><td>3</td><td>1</td><td>3</td></tr>
+    </tbody>
+  </table></div>
+  <p class="note">ביולי: 32 משתתפי קורסי רשות החדשנות (סייבר ותקשורת ענן), שנספרים ביעד לפי מועד פתיחת הקורסים. הליווי עצמו פועל במלואו מאוקטובר, עם עליית הלוחות, היומנים והאפליקציה. מספר הפגישות בדצמבר נמוך, כי הוא נספר רק אחרי שהפגישה התקיימה.</p>
+</section>
+
+<section id="s7">
+  <div class="eyebrow">מה כבר עובד</div>
+  <h2>תשתית שנבנתה בשלושה חודשים, וקצב שמתגבר</h2>
+  <div class="grid">
+    <div class="card"><h3>שיחות ראשונות: 66 ← 83</h3><p>אוקטובר מול נובמבר. 152 שיחות ראשונות מאז אוקטובר.</p></div>
+    <div class="card"><h3>מערכת אחת מקצה לקצה</h3><p>לוח מעקב, יומני פגישות לכל רכז/ת, מיילים והודעות פתיחה אוטומטיים, ודף בקרה למשרד העבודה.</p></div>
+    <div class="card"><h3>תיק חפיפה וצ'טבוט</h3><p>רכז/ת חדש/ה לומד/ת את התהליך מהתיק, ושואל/ת את הבוט. הקליטה מהירה, וזה מה שהופך תקנים חדשים לתפוקה מהר.</p></div>
+    <div class="card"><h3>וובינרים והקלטות</h3><p>מקור לידים חמים. ההקלטות זמינות באפליקציה לכל משתתף/ת.</p></div>
+  </div>
+</section>
+
+<section id="s8">
+  <div class="eyebrow">הצוות</div>
+  <h2>אחרי ינואר: 1.7 משרות. בתקציב: 8 רכזים.</h2>
+  <div class="tw"><table>
+    <thead><tr><th>תפקיד</th><th>היקף</th><th>הערה</th></tr></thead>
+    <tbody>
+      <tr><td>סיון · רכזת קליטה</td><td>100%</td><td><span class="tag">יוצאת לחופשת לידה בינואר 2027</span> כ-100 משתתפים בטיפולה</td></tr>
+      <tr><td>שי · רכז</td><td>100%</td><td><span class="tag">מסיים את תפקידו באינטק</span> משתתפים בטיפולו עוברים לרכזת אחרת</td></tr>
+      <tr><td>רבקה · רכזת</td><td>100%</td><td><span class="tag ok">הצטרפה בדצמבר</span></td></tr>
+      <tr><td>מימי · רכזת</td><td>70%</td><td></td></tr>
+      <tr><td>מאיה · מנהלת התוכנית</td><td></td><td>ניהול, שותפויות, ליווי הצוות</td></tr>
+    </tbody>
+  </table></div>
+  <p class="lead">בתקציב שהוגש למשרד: <b>7 רכזים ב-2026 ועוד אחד ב-2027.</b> מינואר יישארו רבקה (100%) ומימי (70%): <b>1.7 משרות</b>, ורק אחת מהן במשרה מלאה.</p>
+</section>
+
+<section id="s9">
+  <div class="eyebrow">החשבון קדימה</div>
+  <h2>מה צריך כדי לסגור את הפער עד 30.6.2027</h2>
+  <div class="grid">
+    <div class="card"><div class="big">~250</div><h3>מתחילים בחודש</h3><p>1,508 שנותרו, על פני ששת החודשים מינואר.</p></div>
+    <div class="card"><div class="big">~127</div><h3>נרשמים בחודש</h3><p>763 שנותרו, באותה תקופה.</p></div>
+    <div class="card"><div class="big">~16</div><h3>מתחילים בחודש לרכז/ת מנוסה</h3><p>החודשים החזקים של רכזת במשרה מלאה, לצד ליווי הקיימים. <span class="tag">הנחה, לאישור מאיה</span></p></div>
+  </div>
+  <p class="lead">גם עם 8 התקנים המתוקצבים, בקצב הנוכחי (8 × 16 ≈ 128 בחודש) מגיעים לכחצי מהקצב הנדרש. לכן איוש מהיר של התקנים הוא התנאי הראשון, אבל לא היחיד: צריך גם יותר אנשים שמגיעים לתוכנית, ושותפים שמקצרים את הדרך להרשמה.</p>
+</section>
+
+<section id="s10">
+  <div class="eyebrow">החסמים</div>
+  <h2>איפה זה נתקע</h2>
+  <div class="grid">
+    <div class="card"><h3>כוח אדם</h3><p>1.7 משרות מינואר, מול 7 מתוקצבות. שי מסיים וסיון יוצאת לחופשת לידה, ויחד יש בטיפולם כ-120 משתתפים שצריכים לעבור לרכזת אחרת בלי ללכת לאיבוד.</p></div>
+    <div class="card"><h3>התחלה מאוחרת</h3><p>שנת היעד התחילה ביולי, והליווי המלא פועל מאוקטובר. שלושה חודשים מתוך שנים-עשר עברו כמעט בלי תפוקה.</p></div>
+    <div class="card"><h3>עומס מעקב</h3><p>47 אנשים ב"אין מענה" ו-39 שקיבלו קישור ועוד לא קבעו פגישה. כל אחד מהם מחכה לטלפון חוזר, וזה זמן רכז/ת.</p></div>
+    <div class="card"><h3>הדרך להרשמה</h3><p>ההרשמה נשענת על מוסדות הלימוד. בלי קשר בדרג ההנהלה, כל רכז/ת מתחיל/ה כל פנייה מאפס.</p></div>
+  </div>
+</section>
+
+<section id="s11">
+  <div class="eyebrow">איפה צריך את בת שבע</div>
+  <h2>שתי בקשות</h2>
+  <div class="ask">
+    <h3>1 · כוח אדם</h3>
+    <ul>
+      <li>איוש התקנים שתוקצבו: 7 ב-2026 ועוד אחד ב-2027.</li>
+      <li>מחליפים לשי ולסיון <b>לפני</b> ינואר, כדי שכ-120 המשתתפים שבטיפולם יעברו בחפיפה ולא ייפלו בין הכיסאות.</li>
+    </ul>
+  </div>
+  <div class="ask">
+    <h3>2 · פתיחת דלתות במוסדות הלימוד, בדרג ההנהלה</h3>
+    <ul>
+      <li>אוניברסיטאות: מכינות ויחידות תמיכה.</li>
+      <li>מכללות מה"ט: מסלול ההנדסאים.</li>
+      <li>מכללות שמקבלות רבים מהקהל שלנו: מסלולי קבלה וליווי.</li>
+      <li>אחווה ואונו: הכרה בקורסי טק-קריירה כנקודות זכות לתואר. <span class="tag">לאימות</span></li>
+    </ul>
+  </div>
+</section>
+
+<section id="s12">
+  <div class="eyebrow">סיכום</div>
+  <h2>התשתית מוכנה. מה שחסר עכשיו זה אנשים ודלתות.</h2>
+  <p class="lead">המערכת, התהליך והחפיפה בנויים כך שכל רכז/ת חדש/ה מתחיל/ה לעבוד מהר. איוש התקנים וקשר בדרג ההנהלה עם המוסדות הם מה שיקבע אם אפשר להתקרב ליעד השנה.</p>
+</section>
+
+</main>
+
+<script>
+(function(){
+  var OK = "intech";
+  var gate = document.getElementById("gate");
+  if (sessionStorage.getItem("deck-ok") === "1") gate.remove();
+  document.getElementById("gateForm").addEventListener("submit", function(e){
+    e.preventDefault();
+    var v = document.getElementById("code").value.trim().toLowerCase();
+    if (v === OK) { sessionStorage.setItem("deck-ok","1"); gate.remove(); }
+    else document.getElementById("err").textContent = "הקוד שגוי. נסו שוב.";
+  });
+  var secs = Array.prototype.slice.call(document.querySelectorAll("main section"));
+  var nav = document.querySelector("nav.dots");
+  secs.forEach(function(s){ var a=document.createElement("a"); a.href="#"+s.id; a.setAttribute("aria-label","שקף "+s.id.slice(1)); nav.appendChild(a); });
+  var dots = nav.querySelectorAll("a");
+  var io = new IntersectionObserver(function(es){ es.forEach(function(en){ if(en.isIntersecting){ var i=secs.indexOf(en.target); dots.forEach(function(d,k){ d.classList.toggle("on",k===i); }); } }); },{threshold:.55});
+  secs.forEach(function(s){ io.observe(s); });
+  document.addEventListener("keydown", function(e){
+    if (document.getElementById("gate")) return;
+    var cur = secs.findIndex(function(s){ var r=s.getBoundingClientRect(); return r.top>-innerHeight/2 && r.top<innerHeight/2; });
+    if (["ArrowDown","PageDown"," "].indexOf(e.key)>=0 || e.key==="ArrowLeft") { e.preventDefault(); (secs[cur+1]||secs[cur]).scrollIntoView(); }
+    if (["ArrowUp","PageUp"].indexOf(e.key)>=0 || e.key==="ArrowRight") { e.preventDefault(); (secs[cur-1]||secs[0]).scrollIntoView(); }
+  });
+})();
+</script>
+</body>
+</html>
