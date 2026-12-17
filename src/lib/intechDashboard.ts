@@ -15,8 +15,10 @@
  *   קורסי רשות החדשנות נספרים ביעד ה-800), בתאריך 15.7.2026. רק בדוח הזה —
  *   לעולם לא במסכי הרכזים ובאנליטיקות.
  * • **כל נרשם/ה הוא/היא גם מתחיל/ה** (נתי, 16.12), לכל המאוחר ביום ההרשמה.
- * • **שיחה ראשונה** = עמודת התאריך שנחתמת בלוח (intechHistory). ההמתנה =
- *   מיום הכניסה ללוח אינטק ועד אז. חציון, לא ממוצע.
+ * • **שיחה ראשונה** = עמודת התאריך שנחתמת בלוח (intechHistory) — נחתמת בניסיון הראשון,
+ *   גם כשלא ענו. ההמתנה = מיום הכניסה ללוח אינטק ועד הניסיון. חציון, לא ממוצע.
+ *   **מ-17.12 (נתי) "שיחות ראשונות" סופר רק שיחות שקרו** — השורה הגיעה פעם לסטטוס שאינו
+ *   "אין מענה"/"נעלם", בחודש שבו הגיעה אליו. מי שלא ענה אף פעם נספר בנפרד (callsNoAnswer).
  *
  * ─── המכסה ───────────────────────────────────────────────────────────────────
  * המכסה היא **של הצוות**, וכל רכז/ת מקבל/ת חלק לפי `quota_weight` — כך שמי
@@ -43,6 +45,9 @@ const APP_MONDAY_USER = 33064689;
 const REPORT_ONLY = "נרשמו ללימודים — דיווח בלבד";
 const ENROLLED = "נרשמ/ה ללימודים";
 const NO_ANSWER_PREFIX = "אין מענה";
+/* סטטוסים שאינם עדות לשיחה: עוד לא דיברו, או ניסו ולא ענו */
+const NOT_TALKED = (s: string) => !s || s.startsWith(NO_ANSWER_PREFIX) || s === "נעלם" || s.startsWith("לפני שיחה");
+const CLOSED_NOT_FIT = ["לא רלוונטי", "לא מעוניין בתוכנית"];
 
 const YEAR_START = "2026-07";
 const MONTHS = 12;
@@ -54,7 +59,9 @@ const TARGET = { starts: 1600, enrolled: 800 };
  */
 type ColKey = "month" | "coord" | "starts" | "startsQuota" | "startsGap" | "enrolled" | "enrollQuota"
   | "enrollGap" | "firstCalls" | "medianWait" | "waitingNow" | "noAnswerNow" | "oldestWait"
-  | "nextStartsQuota" | "nextEnrollQuota" | "locked" | "updated" | "unassignedWaiting";
+  | "nextStartsQuota" | "nextEnrollQuota" | "locked" | "updated" | "unassignedWaiting"
+  /* בלי עמודה בלוח הניהול — לדף הבקרה בלבד */
+  | "callsNoAnswer";
 const TARGET_BOARD: Record<"team" | "coords", { board: string; group: string; col: Partial<Record<ColKey, string>> }> = {
   team: {
     board: "18437652475", group: "group_mm8kjmxr",
@@ -139,7 +146,7 @@ async function boardItems(): Promise<BoardItem[] | null> {
  */
 async function starts(db: SupabaseClient, now: Date, items: BoardItem[], coords: Coord[], enrolled: Enrolled[]): Promise<{ events: Event[]; undated: number }> {
   const { data } = await fetchAll(() => db.from("cal_bookings")
-    .select("trigger, title, start_time, coordinator_id, attendee_phone, attendee_email, organizer_email, uid:raw->>uid, puid:raw->payload->>uid, movedFrom:raw->payload->>rescheduleUid").order("id"));
+    .select("trigger, title, start_time, coordinator_id, attendee_name, attendee_phone, attendee_email, organizer_email, uid:raw->>uid, puid:raw->payload->>uid, movedFrom:raw->payload->>rescheduleUid").order("id"));
   /*
    * (16.12) שלושה סוגי שורות שנספרו בטעות כ"התחיל/ה":
    * • פגישה שבוטלה — שורת הביטול סוננה, אבל שורת הקביעה של אותה פגישה נשארה;
@@ -154,10 +161,14 @@ async function starts(db: SupabaseClient, now: Date, items: BoardItem[], coords:
      הזמנות שנחתו שם היו מתקופת יומן ברירת המחדל (עד 11.10), לא פגישות תוכנית */
   const nonStaffCalendars = new Set(coords.filter(c => c.takes_participants === false)
     .map(c => (c as { email?: string }).email?.trim().toLowerCase()).filter(Boolean));
-  const isTest = (b: { attendee_email: string | null; organizer_email: string | null }) => {
+  /* (17.12) גם מוזמן/ת בשם המלא של איש/אשת סגל — סיון הזמינה את עצמה מהמייל הפרטי (11.8) */
+  const squash = (x: string) => x.replace(/\s+/g, " ").trim();
+  const staffNames = coords.map(c => squash(c.name ?? "")).filter(nm => nm.includes(" "));
+  const isTest = (b: { attendee_email: string | null; organizer_email: string | null; attendee_name?: string | null }) => {
     const a = (b.attendee_email ?? "").trim().toLowerCase();
     const o = (b.organizer_email ?? "").trim().toLowerCase();
-    return nonStaffCalendars.has(o) || (!!a && (a === o || staffEmails.has(a)));
+    const nm = squash(b.attendee_name ?? "");
+    return nonStaffCalendars.has(o) || (!!a && (a === o || staffEmails.has(a))) || staffNames.some(sn => nm.startsWith(sn));
   };
   const valid = (data ?? []).filter(b =>
     b.trigger !== "BOOKING_CANCELLED" && b.start_time &&
@@ -297,11 +308,25 @@ export async function computeDashboard(now = new Date()) {
   const startRes = await starts(db, now, live, coords, enroll.people);
   const startEv = startRes.events.filter(e => yearMonths.includes(e.month));
 
-  /* שיחות ראשונות והמתנה — מהעמודה שנחתמת בלוח */
-  const calls = live.flatMap(it => {
+  /* שיחות ראשונות והמתנה. העמודה נחתמת בניסיון הראשון — גם כשלא ענו (17.12).
+     שיחה שקרתה = השורה הגיעה לסטטוס שאינו "אין מענה"; התאריך — מתי הגיעה אליו לראשונה
+     (מהיסטוריית הסטטוסים), ואם קרה לפני שההיסטוריה נשמרה — תאריך העמודה */
+  const { data: statusLog } = await fetchAll(() => db.from("intech_status_log").select("item_id, to_value, changed_at")
+    .eq("column_id", COL_STATUS).order("changed_at").order("item_id"));
+  const talkedAt = new Map<string, string>();
+  for (const r of statusLog ?? []) {
+    const id = String(r.item_id);
+    if (!talkedAt.has(id) && !NOT_TALKED(String(r.to_value ?? ""))) talkedAt.set(id, ilDate(new Date(r.changed_at as string)));
+  }
+  const attempts = live.flatMap(it => {
     const d = v(it, COL_FIRST_CALL);
-    return d ? [{ month: d.slice(0, 7), coord: coordOf(it), wait: daysBetween(ilDate(new Date(it.created_at)), d) }] : [];
+    if (!d) return [];
+    const talked = talkedAt.get(it.id) ?? (NOT_TALKED(v(it, COL_STATUS)) ? null : d);
+    return [{ month: d.slice(0, 7), coord: coordOf(it), wait: daysBetween(ilDate(new Date(it.created_at)), d), talked }];
   });
+  const calls = attempts.filter(a => a.talked).map(a => ({ ...a, month: (a.talked as string).slice(0, 7) }));
+  const unanswered = attempts.filter(a => !a.talked);
+  const notFit = CLOSED_NOT_FIT.map(st => ({ status: st, count: live.filter(it => v(it, COL_STATUS) === st).length }));
   const today = ilDate(now);
   const waiting = live.filter(it => v(it, COL_STATUS) === BEFORE_FIRST_CALL)
     .map(it => ({ coord: coordOf(it), days: daysBetween(ilDate(new Date(it.created_at)), today) }));
@@ -343,6 +368,8 @@ export async function computeDashboard(now = new Date()) {
     const label = `${m.slice(5)}.${m.slice(0, 4)}`;
 
     const callsIn = (cid?: string) => calls.filter(c => c.month === m && (cid === undefined || c.coord === cid));
+    const waitsIn = (cid?: string) => attempts.filter(c => c.month === m && (cid === undefined || c.coord === cid)).map(c => c.wait);
+    const noAnsIn = (cid?: string) => unanswered.filter(c => c.month === m && (cid === undefined || c.coord === cid)).length;
     const snapshot = (cid?: string) => isCur ? {
       waitingNow: waiting.filter(w => cid === undefined || w.coord === cid).length,
       noAnswerNow: noAnswer.filter(c => cid === undefined || c === cid).length,
@@ -357,7 +384,7 @@ export async function computeDashboard(now = new Date()) {
         startsGap: round1(doneThrough.s - pace.s * (i + 1)),
         enrolled: count(enrollEv, m), enrollQuota: round1(teamQuota.e),
         enrollGap: round1(doneThrough.e - pace.e * (i + 1)),
-        firstCalls: callsIn().length, medianWait: median(callsIn().map(c => c.wait)),
+        firstCalls: callsIn().length, callsNoAnswer: noAnsIn(), medianWait: median(waitsIn()),
         ...snapshot(),
         /* מי שלא משויך/ת לאף אחד/ת לא נכנס/ת למכסה של אף אחד/ת — אף אחד לא מרגיש אחראי */
         unassignedWaiting: isCur ? waiting.filter(w => w.coord === null).length : null,
@@ -383,7 +410,7 @@ export async function computeDashboard(now = new Date()) {
           month: `${m}-01`, coord: first,
           starts: count(startEv, m, c.id), startsQuota: round1(teamQuota.s * sh), startsGap: round1(gapS),
           enrolled: count(enrollEv, m, c.id), enrollQuota: round1(teamQuota.e * sh), enrollGap: round1(gapE),
-          firstCalls: callsIn(c.id).length, medianWait: median(callsIn(c.id).map(x => x.wait)),
+          firstCalls: callsIn(c.id).length, callsNoAnswer: noAnsIn(c.id), medianWait: median(waitsIn(c.id)),
           ...snapshot(c.id),
           unassignedWaiting: null,
           nextStartsQuota: isCur ? round1(nextQuota.s * sh) : null, nextEnrollQuota: isCur ? round1(nextQuota.e * sh) : null,
@@ -398,7 +425,7 @@ export async function computeDashboard(now = new Date()) {
     notes: {
       startsInYear: startEv.length, startsUndated: startRes.undated, startsUnassigned: startEv.filter(e => !staff.some(c => c.id === e.coord)).length,
       enrolledInYear: enrollEv.length, enrolledUndated: enroll.undated, enrolledReportOnly: enroll.reportOnly,
-      firstCalls: calls.length, waitingNow: waiting.length,
+      firstCalls: calls.length, callsNoAnswer: unanswered.length, callAttempts: attempts.length, notFit, waitingNow: waiting.length,
     },
   };
 }

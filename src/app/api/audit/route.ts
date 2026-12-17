@@ -25,7 +25,7 @@ export async function GET(req: NextRequest) {
     month: r.month,
     starts: r.values.starts, startsQuota: r.values.startsQuota, startsGap: r.values.startsGap,
     enrolled: r.values.enrolled, enrollQuota: r.values.enrollQuota, enrollGap: r.values.enrollGap,
-    firstCalls: r.values.firstCalls, medianWait: r.values.medianWait,
+    firstCalls: r.values.firstCalls, callsNoAnswer: r.values.callsNoAnswer, medianWait: r.values.medianWait,
     waitingNow: r.values.waitingNow, noAnswerNow: r.values.noAnswerNow,
     locked: r.values.locked, updated: r.values.updated,
   }));
@@ -37,6 +37,8 @@ export async function GET(req: NextRequest) {
       starts: team.reduce((n, r) => n + (Number(r.starts) || 0), 0),
       enrolled: team.reduce((n, r) => n + (Number(r.enrolled) || 0), 0),
       firstCalls: team.reduce((n, r) => n + (Number(r.firstCalls) || 0), 0),
+      callsNoAnswer: team.reduce((n, r) => n + (Number(r.callsNoAnswer) || 0), 0),
+      notFit: res.notes.notFit,
     },
     notes: res.notes,
     viewer: { role: auth.role, name: auth.name },

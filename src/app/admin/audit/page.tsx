@@ -14,10 +14,10 @@ import { coordinatorAuthHeaders } from "@/lib/coordinatorAuth";
 const NAVY = "#023e8a";
 const HEEBO = { fontFamily: "'Heebo', sans-serif" } as const;
 type Month = { month: string; starts: number | null; startsQuota: number | null; startsGap: number | null; enrolled: number | null;
-  enrollQuota: number | null; enrollGap: number | null; firstCalls: number | null; medianWait: number | null; waitingNow: number | null;
+  enrollQuota: number | null; enrollGap: number | null; firstCalls: number | null; callsNoAnswer?: number | null; medianWait: number | null; waitingNow: number | null;
   noAnswerNow: number | null; locked: boolean | null; updated: string | null };
 type Data = { generatedAt: string; program: { yearStart: string; yearEnd: string; target: { starts: number; enrolled: number } };
-  months: Month[]; totals: { starts: number; enrolled: number; firstCalls: number }; notes?: { enrolledReportOnly?: number }; viewer: { role: string; name: string | null } };
+  months: Month[]; totals: { starts: number; enrolled: number; firstCalls: number; callsNoAnswer?: number; notFit?: { status: string; count: number }[] }; notes?: { enrolledReportOnly?: number }; viewer: { role: string; name: string | null } };
 
 const HE_MONTHS = ["ינואר", "פברואר", "מרץ", "אפריל", "מאי", "יוני", "יולי", "אוגוסט", "ספטמבר", "אוקטובר", "נובמבר", "דצמבר"];
 const monthHe = (ym: string) => { const [y, m] = ym.split("-").map(Number); return `${HE_MONTHS[m - 1]} ${y}`; };
@@ -59,16 +59,17 @@ export default function AuditPage() {
       {data && (
         <>
           {/* ── שתי התוצאות המרכזיות מול היעד ── */}
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))", gap: 12, marginBottom: 18 }}>
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))", gap: 12, marginBottom: 18 }}>
             {[
               { label: "התחילו את התוכנית", value: data.totals.starts, target: data.program.target.starts, sub: "פגישה ראשונה עם רכז/ת, או נרשמו ללימודים" },
               { label: "נרשמו ללימודים", value: data.totals.enrolled, target: data.program.target.enrolled, sub: data.notes?.enrolledReportOnly ? `כולל ${n(data.notes.enrolledReportOnly)} מקורסי רשות החדשנות` : "סטטוס בלוח או אישור לימודים באפליקציה" },
-              { label: "שיחות ראשונות", value: data.totals.firstCalls, target: null, sub: "הרכז/ת יצר/ה קשר ראשון" },
+              { label: "שיחות ראשונות שהתקיימו", value: data.totals.firstCalls, target: null, extra: data.totals.callsNoAnswer ? `(+${n(data.totals.callsNoAnswer)} לא ענו)` : "", sub: "הרכז/ת דיבר/ה עם המשתתף/ת. בסוגריים: ניסו ולא ענו עד היום" },
+              { label: "לא רלוונטי / לא מעוניין", value: (data.totals.notFit ?? []).reduce((s, x) => s + x.count, 0), target: null, extra: "", sub: (data.totals.notFit ?? []).map(x => `${x.status}: ${n(x.count)}`).join(" · ") || "—" },
             ].map(c => (
               <div key={c.label} style={{ background: "#fff", border: "1px solid rgba(2,62,138,0.12)", borderRadius: 14, padding: "14px 16px" }}>
                 <div style={{ fontSize: 13, color: "rgba(0,0,0,0.55)", fontWeight: 700 }}>{c.label}</div>
                 <div style={{ fontSize: 34, fontWeight: 900, color: NAVY, lineHeight: 1.15, fontVariantNumeric: "tabular-nums" }}>
-                  {n(c.value)}{c.target ? <span style={{ fontSize: 15, color: "rgba(0,0,0,0.4)", fontWeight: 700 }}> / {n(c.target)} ({pct(c.value, c.target)}%)</span> : null}
+                  {n(c.value)}{c.extra ? <span style={{ fontSize: 15, color: "rgba(0,0,0,0.45)", fontWeight: 700 }}> {c.extra}</span> : null}{c.target ? <span style={{ fontSize: 15, color: "rgba(0,0,0,0.4)", fontWeight: 700 }}> / {n(c.target)} ({pct(c.value, c.target)}%)</span> : null}
                 </div>
                 <div style={{ fontSize: 12, color: "rgba(0,0,0,0.5)", marginTop: 2 }}>{c.sub}{c.target ? " · יעד שנתי" : ""}</div>
               </div>
@@ -80,7 +81,7 @@ export default function AuditPage() {
             <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 13.5, fontVariantNumeric: "tabular-nums" }}>
               <thead>
                 <tr style={{ background: "#eef3fa", color: NAVY }}>
-                  {["חודש", "התחילו", "מכסה חודשית", "פער מצטבר", "נרשמו ללימודים", "מכסה חודשית", "פער מצטבר", "שיחות ראשונות", "המתנה חציונית (ימים)"].map(h => (
+                  {["חודש", "התחילו", "מכסה חודשית", "פער מצטבר", "נרשמו ללימודים", "מכסה חודשית", "פער מצטבר", "שיחות ראשונות (לא ענו)", "המתנה חציונית (ימים)"].map(h => (
                     <th key={h} style={{ textAlign: "right", padding: "10px 12px", fontWeight: 800, whiteSpace: "nowrap" }}>{h}</th>
                   ))}
                 </tr>
@@ -95,7 +96,7 @@ export default function AuditPage() {
                     <td style={{ padding: "9px 12px", fontWeight: 800 }}>{n(m.enrolled)}</td>
                     <td style={{ padding: "9px 12px", color: "rgba(0,0,0,0.55)" }}>{n(m.enrollQuota)}</td>
                     <td style={{ padding: "9px 12px", color: gapColor(m.enrollGap), fontWeight: 700 }}>{gap(m.enrollGap)}</td>
-                    <td style={{ padding: "9px 12px" }}>{n(m.firstCalls)}</td>
+                    <td style={{ padding: "9px 12px" }}>{n(m.firstCalls)}{m.callsNoAnswer ? <span style={{ color: "rgba(0,0,0,0.45)" }}> ({n(m.callsNoAnswer)})</span> : null}</td>
                     <td style={{ padding: "9px 12px" }}>{n(m.medianWait)}</td>
                   </tr>
                 ))}
@@ -107,7 +108,7 @@ export default function AuditPage() {
                   <td /><td />
                   <td style={{ padding: "10px 12px" }}>{n(data.totals.enrolled)}</td>
                   <td /><td />
-                  <td style={{ padding: "10px 12px" }}>{n(data.totals.firstCalls)}</td>
+                  <td style={{ padding: "10px 12px" }}>{n(data.totals.firstCalls)}{data.totals.callsNoAnswer ? <span style={{ opacity: 0.6 }}> ({n(data.totals.callsNoAnswer)})</span> : null}</td>
                   <td />
                 </tr>
               </tfoot>
@@ -125,6 +126,7 @@ export default function AuditPage() {
             <b>הגדרות:</b> "התחיל/ה" — הפגישה הראשונה עם רכז/ת התקיימה (לפי יומן הפגישות), או שהרכז/ת סימן/ה בלוח מעבר לתהליך פעיל. כל מי שנספר/ת כנרשם/ה נספר/ת גם כמתחיל/ה, לכל המאוחר ביום ההרשמה.
             "נרשם/ה ללימודים" — סטטוס בלוח או אישור לימודים שהועלה באפליקציה, המוקדם מביניהם, פעם אחת לאדם. כולל משתתפי קורסי רשות החדשנות (סייבר ותקשורת ענן), שנספרים ביעד; לרשומות שלהם אין תאריך הרשמה, והם נספרים ב-15.7.2026 — הקורסים נפתחו בין אמצע יולי לאמצע אוגוסט. נוספו לדוח ב-16.12.2026.
             "מכסה חודשית" — היעד שנותר חלקי החודשים שנותרו (מתגלגלת). "פער מצטבר" — מה שנעשה פחות היעד הלינארי עד החודש.
+            "שיחה ראשונה" — הרכז/ת דיבר/ה עם המשתתף/ת, ונספרת בחודש שבו קרתה. מי שהרכז/ת ניסה/תה להשיג ולא ענה/תה עד היום מופיע/ה בסוגריים, בחודש הניסיון הראשון. "המתנה חציונית" — מהכניסה ללוח ועד הניסיון הראשון ליצור קשר.
             אדם נספר פעם אחת גם אם יש לו כמה רשומות (זיהוי לפי טלפון ומייל). 
           </div>
         </>
