@@ -42,6 +42,14 @@ const COL_EMAIL = "text_mm7tase7";
 const STARTED_STATUSES = ["בתהליך פעיל", "סיימ/ה תהליך", "נרשמ/ה ללימודים"];
 /* החשבון שהאפליקציה כותבת דרכו ללוח (הטוקן של נתי) */
 const APP_MONDAY_USER = 33064689;
+/*
+ * שורות בלוח אינטק שסומנו "בתהליך פעיל" בלי שהייתה פגישה 1 — לא נספרות כ"התחיל/ה" דרך הסטטוס
+ * (נתי, 17.12). הכלל סופר את הפעם הראשונה שאדם סימן את הסטטוס, ולכן תיקון בלוח לא מוריד מהספירה.
+ * לפי מזהה שורה, לעולם לא לפי שם. פגישה ב-Cal או הרשמה עדיין נספרות כרגיל.
+ */
+const NOT_A_START_ITEMS = new Set<string>([
+  "13201546193", // שיחת טלפון בלבד, סוכם שיעקוב לבד אחרי קורסים (מאיה, 17.12)
+]);
 const REPORT_ONLY = "נרשמו ללימודים — דיווח בלבד";
 const ENROLLED = "נרשמ/ה ללימודים";
 const NO_ANSWER_PREFIX = "אין מענה";
@@ -178,7 +186,7 @@ async function starts(db: SupabaseClient, now: Date, items: BoardItem[], coords:
     (b.attendee_phone || b.attendee_email));
 
   const v = (it: BoardItem, id: string) => (it.column_values.find(c => c.id === id)?.text ?? "").trim();
-  const started = items.filter(it => STARTED_STATUSES.includes(v(it, COL_STATUS)));
+  const started = items.filter(it => STARTED_STATUSES.includes(v(it, COL_STATUS)) && !NOT_A_START_ITEMS.has(it.id));
   /* ⚠️ רק שינוי של אדם. "בתהליך פעיל" נכתב אוטומטית ברגע הקביעה ב-Cal (מחשבון
      האפליקציה) — ספירה שלו הייתה מקדימה את ההתחלה מהפגישה לקביעה */
   const { data: log } = await fetchAll(() => db.from("intech_status_log").select("item_id, changed_at")
