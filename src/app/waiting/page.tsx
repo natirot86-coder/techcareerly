@@ -34,6 +34,7 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { track as trackEvent } from "@vercel/analytics";
 import { logEvent, cachedCohort, myCoordinator } from "@/lib/candidate";
+import { supabase } from "@/lib/supabase";
 import { type CohortId } from "@/data/journey";
 import { WhyDegreeCard, WhyDegreeDone, WHY_DEGREE_TOTAL } from "./WhyDegree";
 import BottomNav from "@/components/ui/BottomNav";
@@ -160,6 +161,28 @@ export default function WaitingPage() {
         setDeclaredRecently(!!declared && Date.now() < new Date(declared).getTime() + 3 * 24 * 60 * 60 * 1000);
       }
     } catch { /* empty storage */ }
+
+    /*
+     * בלי מועד מקומי — שואלים את השרת אם יש פגישה 1 ב-Cal (17.12). מי שקבע/ה מהוואטסאפ
+     * לפני ההרשמה ולחץ/ה "כבר קבעתי" נתקע/ה שלושה ימים מול "נשאל איך היה", גם אחרי
+     * שהפגישה התקיימה. המועד נשמר כ-meeting-1-at ומסתנכרן כרגיל.
+     */
+    if (localStorage.getItem("meeting-1-at") || new URLSearchParams(window.location.search).has("demo")) return;
+    (async () => {
+      try {
+        const token = (await supabase?.auth.getSession())?.data.session?.access_token;
+        if (!token) return;
+        const r = await fetch("/api/candidate/my-meeting1", { headers: { Authorization: `Bearer ${token}` } });
+        if (!r.ok) return;
+        const { at } = await r.json() as { at: string | null };
+        if (!at || localStorage.getItem("meeting-1-at")) return;
+        localStorage.setItem("meeting-1-at", at);
+        localStorage.setItem("meeting-1-booked", "true");
+        setBooked(true);
+        setHasDate(true);
+        setPassed(Date.now() > new Date(at).getTime() + 60 * 60 * 1000);
+      } catch { /* המסך עובד גם בלי */ }
+    })();
   }, []);
 
   function markAttendance(v: "yes" | "missed") {
