@@ -38,7 +38,7 @@ function whereYouAre(): string {
 }
 import { CourseDetail, MajorDetail } from "./CourseDetail";
 import { voucherFor, voucherTag } from "@/data/vouchers";
-import { degreesFor, ENTRY_LABEL, HAVE_CHIPS, type Degree } from "@/data/degrees";
+import { degreesFor, ENTRY_LABEL, HAVE_CHIPS, HAVE_EXCLUSIVE, type Degree } from "@/data/degrees";
 import { FUNDING } from "@/data/scholarships";
 import dynamic from "next/dynamic";
 import InstitutionCard from "@/components/ui/InstitutionCard";
@@ -406,6 +406,8 @@ type Blocker = {
   lead: string;
   /** שורת אמת שמופיעה לפני הפתרונות — כשהמציאות מחייבת סיוג */
   truth?: string;
+  /** משפט שתלוי במה שסימן — מוצג לפני הפתרונות, רק כשהוא מחזיר טקסט */
+  note?: (q: QuizAnswers) => string | null;
   solutions: Solution[];
 };
 
@@ -416,6 +418,19 @@ const BLOCKERS: Blocker[] = [
     said: "אין לי בגרות מלאה",
     heading: "זה חוסם את התואר היום — ולא לתמיד",
     lead: "מכינה קדם-אקדמית היא שנה אחת שסוגרת בדיוק את הפער, ולרוב היא מסובסדת מאוד או חינמית. בחלק מהמקומות היא גם מחליפה את הפסיכומטרי.",
+    /*
+     * בגרות חלקית עם מתמטיקה ואנגלית (נתי 20.12) — "חסרה לך בגרות" הופך
+     * ל"יש דלת פתוחה". שני המסלולים מהקטלוג: לוחמים להייטק (courses.ts,
+     * אומת 14.12) ועתידאים (scholarships.ts — needs-check, ולכן מנוסח
+     * כ"לבדוק עם הרכז/ת" ולא כעובדה).
+     */
+    note: q => {
+      const h = hasOf(q);
+      const math = h.includes("math3") || h.includes("math4") || h.includes("math5");
+      const eng = h.includes("english3") || h.includes("english");
+      if (!math || !eng) return null;
+      return "סימנת מתמטיקה ואנגלית — וזה כבר משהו ביד. יש מסלולים שמקבלים גם בלי בגרות מלאה: לוחמים להייטק מקבלים 12 שנות לימוד עם 3 יח׳ מתמטיקה ו-3 יח׳ אנגלית (ללוחמים/ות עד 5 שנים מהשחרור), ועתידאים (הנדסאים) מקבלים לפי מה שפורסם גם בגרות חלקית — מתמטיקה 3, אנגלית 3 ועברית 2. את זה עוד צריך לאמת, אז שווה לשאול את הרכז/ת.";
+    },
     solutions: [
       { name: "מכינה קדם-אקדמית במימון מלא — האגף לחיילים משוחררים", detail: "שכר לימוד מלא + דמי קיום למכינה שסוגרת את פער הבגרות — לא יורד מהפיקדון, ויוצאי אתיופיה באוכלוסיות המועדפות. תנאי: 80 אחוז נוכחות. ואם הזכאות נגמרת באמצע — ממשיכים לממן עד סוף המכינה.", link: "https://www.hachvana.mod.gov.il/MainEducation/TwelveYearsStudies/Pages/PreAcademic.aspx" },
       { name: "מכינת בראודה — כמעט חינם, ופטור מפסיכומטרי ב-85+", detail: "כל הרשמה היא גם בקשת מלגה (משרד החינוך + הקרן), ובוגרים בממוצע 85+ מתקבלים לתואר הנדסי בלי פסיכומטרי. יש גם מסלול מואץ של 4.5 חודשים.", link: "https://w3.braude.ac.il/department/mechina/" },
@@ -1604,9 +1619,8 @@ export default function PathsPage() {
                     <button
                       key={c.id}
                       onClick={() => {
-                        // זוג הפסיכומטרי הדדית בלעדי — סימון אחד מבטל את השני
-                        const PAIR: Record<string, string> = { psycho: "psycho-low", "psycho-low": "psycho" };
-                        const drop = PAIR[c.id];
+                        // זוגות בלעדיים (פסיכומטרי, אנגלית) — סימון אחד מבטל את השני
+                        const drop = HAVE_EXCLUSIVE[c.id];
                         setChips(on
                           ? chips.filter(x => x !== c.id)
                           : [...chips.filter(x => x !== drop), c.id]);
@@ -2134,6 +2148,14 @@ export default function PathsPage() {
               <div className="text-[12.5px] leading-[1.75] mb-4" style={{ color: "rgba(0,0,0,0.6)" }}>
                 {b.lead}
               </div>
+
+              {/* משפט שתלוי במה שסימן */}
+              {b.note?.(answers) && (
+                <div className="text-[12.5px] leading-[1.75] mb-4 px-3.5 py-3 rounded-xl"
+                  style={{ background: "rgba(2,62,138,0.06)", color: NAVY }}>
+                  {b.note(answers)}
+                </div>
+              )}
 
               {/* אמת לפני פתרונות — מוצגת רק כשהיא באמת חלה */}
               {b.truth && answers.time === "A" && (

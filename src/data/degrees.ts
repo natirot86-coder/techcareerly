@@ -83,11 +83,21 @@ export const HAVE_CHIPS: { id: string; label: string }[] = [
   { id: "math4",   label: "מתמטיקה 4 יח׳" },
   { id: "math5",   label: "מתמטיקה 5 יח׳" },
   { id: "science", label: "פיזיקה או ביולוגיה מורחב" },
+  /* אנגלית מפוצלת (נתי 20.12): 3 יח׳ חשובות דווקא למי שאין לו בגרות מלאה —
+     בגרות חלקית עם מתמטיקה 3 ואנגלית 3 פותחת מסלולים (ראה חסם הבגרות).
+     המזהה `english` נשאר ל-4–5, כדי שמי שכבר סימן לא ישנה משמעות. */
+  { id: "english3", label: "אנגלית 3 יח׳" },
   { id: "english", label: "אנגלית 4–5 יח׳" },
   { id: "psycho",  label: "יש לי פסיכומטרי ואני מרוצה מהציון" },
   { id: "psycho-low", label: "יש לי פסיכומטרי ואני לא מרוצה מהציון" },
   { id: "degree",  label: "כבר יש לי תואר ראשון" },
 ];
+
+/** זוגות שסימון אחד מהם מבטל את השני — מקור אחד לשתי הזרימות */
+export const HAVE_EXCLUSIVE: Record<string, string> = {
+  psycho: "psycho-low", "psycho-low": "psycho",
+  english: "english3", english3: "english",
+};
 
 export const DEGREES: Degree[] = [
   {

@@ -21,7 +21,7 @@
 
 import { useState } from "react";
 import { DOMAIN_LABEL, type Domain } from "@/data/institutions";
-import { HAVE_CHIPS } from "@/data/degrees";
+import { HAVE_CHIPS, HAVE_EXCLUSIVE } from "@/data/degrees";
 import { logEvent, savePathsAnswers } from "@/lib/candidate";
 import { track as trackEvent } from "@vercel/analytics";
 
@@ -146,7 +146,7 @@ export default function AlumniIntake({ onDone, preview }: { onDone: () => void; 
       setChips(prev => optId === "none" ? ["none"]
         : prev.filter(c => c !== "none").includes(optId)
           ? prev.filter(c => c !== optId && c !== "none")
-          : [...prev.filter(c => c !== "none"), optId]);
+          : [...prev.filter(c => c !== "none" && c !== HAVE_EXCLUSIVE[optId]), optId]);
       return;
     }
     const next = { ...ans, [q.key]: optId };
