@@ -1141,7 +1141,7 @@ function MoneyView() {
       "יש לי המון זמן" בזמן שלשנה א׳ שלו החלון כבר נסגר. זו מלגה
       ששווה שנה שלמה, ולכן אומרים את זה במפורש במקום לסמוך על השנה.
     */
-    const missedWindow = !!(closes && f.closesAt && closes.getFullYear() > new Date().getFullYear());
+    const missedWindow = !!closes && missedThisYear(f); // כולל "פתוח עכשיו" (21.12)
     const on = picked.includes(f.id);
     return (
       <div
