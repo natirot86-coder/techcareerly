@@ -65,7 +65,10 @@ for (const f of FUNDING.filter(f => f.status !== "hidden")) {
       line("מה זה", f.what),
       line("מי זכאי/ת", f.who),
       f.covers?.length ? `מה מקבלים: ${f.covers.join(" · ")}` : null,
-      f.amount ? `סכום: ${f.amount.toLocaleString("he-IL")} ₪${f.amountNote ? ` (${f.amountNote})` : ""}` : "סכום: לא אומת — לא לנקוב במספר",
+      f.amount ? `סכום: ${f.amount.toLocaleString("he-IL")} ₪${f.amountNote ? ` (${f.amountNote})` : ""}`
+        /* בלי מספר אחד אבל עם הערה במלגה מאומתת (מדרגות, אחוז משכ״ל) — ההערה היא התשובה. 21.12, מיל-go! */
+        : f.amountNote && !unverified ? `סכום: ${f.amountNote}`
+        : "סכום: לא אומת — לא לנקוב במספר",
       f.opensAt || f.closesAt ? `מועדים: ${f.opensAt ? `נפתחת ${dm(f.opensAt)}` : ""}${f.opensAt && f.closesAt ? " · " : ""}${f.closesAt ? `נסגרת ${dm(f.closesAt)}` : ""}` : line("מועדים", f.windowNote),
       f.annualHours ? `התחייבות: ~${f.annualHours} שעות בשנה (כ-${Math.round(f.annualHours / 40)} שבועיות)` : null,
       line("שימו לב", f.catch),

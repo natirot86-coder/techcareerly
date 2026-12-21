@@ -117,6 +117,21 @@ export function nextOccurrence(d: number, m: number, from = new Date()): Date {
   return thisYear >= from ? thisYear : new Date(y + 1, m - 1, d, 23, 59, 59);
 }
 
+/**
+ * החלון פתוח עכשיו: הסגירה הבאה מגיעה לפני הפתיחה הבאה.
+ *
+ * עד 21.12.2026 הקוד בדק רק "מתי הפתיחה הבאה" — ובאמצע חלון פתוח היא
+ * תמיד בשנה הבאה, אז מלגה פתוחה הוצגה כ"נפתחת בדצמבר 2027". נתפס עם
+ * מל-GO (16.12 → 14.1), אבל זה נכון לכל מלגה בזמן שהחלון שלה פתוח.
+ */
+export function windowOpenNow(
+  s: { opensAt?: { d: number; m: number }; closesAt?: { d: number; m: number } },
+  from = new Date(),
+): boolean {
+  if (!s.opensAt || !s.closesAt) return false;
+  return nextOccurrence(s.closesAt.d, s.closesAt.m, from) < nextOccurrence(s.opensAt.d, s.opensAt.m, from);
+}
+
 export function daysUntil(date: Date, from = new Date()): number {
   const a = new Date(from.getFullYear(), from.getMonth(), from.getDate());
   const b = new Date(date.getFullYear(), date.getMonth(), date.getDate());
@@ -190,7 +205,23 @@ export function buildPlan(
     if (s.id === "yeud44" && !shortlist.some(x => INSTITUTIONS.find(i => i.name === x.name)?.priority44)) continue;
     if (s.id === "yeud46") continue; // רק לבוגרי מכינה — נכנס ידנית
 
-    if (s.opensAt) {
+    /*
+      מיל-go! (21.12.2026): תנאי סף הוא ללמוד **באותה שנת לימודים**. החלון
+      של דצמבר הוא של מי שכבר לומד/ת — מי שמתחיל/ה באוקטובר הבא מגיש/ה
+      בדצמבר שאחריו. כמו ייעוד 44: משימה בלי תאריך, שאומרת מתי.
+    */
+    if (s.id === "milgo") {
+      add({
+        id: "s-milgo",
+        title: "מיל-go! — בדצמבר של שנת הלימודים: להירשם (בערך 16.12–14.1) ולהשלים את ההגשה (עד סוף ינואר)",
+        note: s.catch ?? s.what,
+        area: "scholarship",
+        due: null,
+      });
+      continue;
+    }
+
+    if (s.opensAt && !windowOpenNow(s, today)) {
       const opens = nextOccurrence(s.opensAt.d, s.opensAt.m, today);
       if (daysUntil(opens, today) >= 0) {
         add({

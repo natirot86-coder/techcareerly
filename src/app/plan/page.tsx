@@ -33,7 +33,7 @@ import type { Track } from "@/data/institutions";
 import {
   BUDGETED_TUITION, SCHOLARSHIPS, RECOMMENDED_STACK, DOC_CATALOG,
   AREA_LABEL, buildPlan, monthKey, monthLabel, dueText, daysUntil,
-  nextOccurrence, MONTHS, EXCLUSIONS, type PlanTask, type TaskArea, type Scholarship,
+  nextOccurrence, windowOpenNow, MONTHS, EXCLUSIONS, type PlanTask, type TaskArea, type Scholarship,
 } from "@/data/plan";
 import { INSTITUTIONS } from "@/data/institutions";
 
@@ -1118,6 +1118,7 @@ function MoneyView() {
   */
   const missedThisYear = (f: Scholarship) => {
     if (!f.closesAt) return false;
+    if (windowOpenNow(f)) return false; // חלון פתוח עכשיו — גם אם נסגר בינואר הבא (מיל-go!, 21.12)
     return nextOccurrence(f.closesAt.d, f.closesAt.m).getFullYear() > new Date().getFullYear();
   };
   const pickedItems = picked
