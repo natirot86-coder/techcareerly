@@ -19,6 +19,8 @@ import FastTrackControl from "./FastTrackControl";
 import ReferralControl from "./ReferralControl";
 import ReferralsList from "./ReferralsList";
 import AnonymousIdentities from "./AnonymousIdentities";
+import MyJourney from "./MyJourney";
+import { GROUP_LABEL, type JourneyGroup, type JourneyPerson } from "@/lib/myJourney";
 import { coordinatorAuthHeaders, getCoordinatorIdentity } from "@/lib/coordinatorAuth";
 import { isPreProgram } from "@/data/meetings";
 import { parseWebinarColumn } from "@/lib/webinars";
@@ -52,8 +54,8 @@ const FILTER_LABEL: Record<string, { title: string; hint: string }> = {
   week: { title: "פגישות השבוע", hint: "שבעת הימים הקרובים" },
 };
 /** שמות הלשוניות — מקום אחד לכותרת, לפירורי הלחם ולסרגל (14.12) */
-const TAB_HE = { big: "התמונה הגדולה", queue: "מי צריך אותי היום", all: "כל המשתתפים", meetings: "הפגישות שלי" } as const;
-const filterLabel = (f: string) => f.startsWith("web:") ? { title: `וובינר: ${f.slice(4)}`, hint: "מי שמתויג/ת בלוח כמי שהשתתף/ה" } : FILTER_LABEL[f] ?? { title: f, hint: "" };
+const TAB_HE = { big: "התמונה הגדולה", journey: "המסע של המשתתפים", queue: "מי צריך אותי היום", all: "כל המשתתפים", meetings: "הפגישות שלי" } as const;
+const filterLabel = (f: string) => f.startsWith("j:") ? { title: GROUP_LABEL[f.slice(2) as JourneyGroup]?.title ?? f, hint: "" } : f.startsWith("web:") ? { title: `וובינר: ${f.slice(4)}`, hint: "מי שמתויג/ת בלוח כמי שהשתתף/ה" } : FILTER_LABEL[f] ?? { title: f, hint: "" };
 
 /* מיקום בתהליך למי שעוד לא באפליקציה — לפי הסטטוס בלוח (4.11) */
 function preAppPosition(status: string, stage?: string, firstCall?: string): string {
@@ -1797,6 +1799,8 @@ export default function CoordinatorPage() {
       /* תקוע/ה ב"נשלח קישור" — איפה ומאז מתי (31.10). null למי שבסטטוס אחר */
       linkSent?: { stage: "noclick" | "clicked" | "arrived" | "registered"; since: string | null; days: number | null; mailFail: string; where?: string | null } | null;
     }[] | null;
+    /* "המסע של המשתתפים שלי" (22.12) — נבנה בשרת ממה שקרה, src/lib/myJourney.ts. null בלי לוח */
+    journey?: JourneyPerson[] | null;
     role?: "coordinator" | "manager" | "owner";
     viewingAs?: string | null;
     staff?: { id: string; name: string }[];
@@ -1817,7 +1821,7 @@ export default function CoordinatorPage() {
     "איפה כולם עומדים", והוא הפך את המסך לכזה שעונה על שאלה אחת מתוך שתיים.
     ה"תמונה הגדולה" היא עכשיו הבית, ותור החילוץ נשאר בדיוק מה שהוא.
   */
-  const [tab, setTab] = useState<"big" | "queue" | "all" | "meetings">("big");
+  const [tab, setTab] = useState<"big" | "journey" | "queue" | "all" | "meetings">("big");
   const [bigFilter, setBigFilter] = useState<string | null>(null);
   /* סינון הפגישות לפי רכז/ת במסך "כל הרכזות" (נתי, 2.11). null = כולם · "?" = יומן לא מזוהה */
   const [meetCoord, setMeetCoord] = useState<string | null>(null);
@@ -1854,7 +1858,7 @@ export default function CoordinatorPage() {
       fromPop.current = true;
       if (isPop) depth.current = Math.max(0, depth.current - 1);
       const v = q.get("view");
-      setTab(v === "queue" || v === "all" || v === "meetings" ? v : "big");
+      setTab(v === "journey" || v === "queue" || v === "all" || v === "meetings" ? v : "big");
       setBigFilter(q.get("f"));
       setJourneyFor(q.get("p"));
     };
@@ -2025,6 +2029,7 @@ export default function CoordinatorPage() {
           <div style={{ display: "flex", gap: 6, background: "rgba(2,62,138,0.06)", borderRadius: 12, padding: 4, marginBottom: 14 }}>
             {([
               ["big", "התמונה הגדולה", "איפה כולם עומדים"],
+              ...(data.journey ? [["journey", "המסע של המשתתפים", "איפה כל אחד/ת נעצר/ה"] as const] : []),
               ["queue", "מי צריך אותי היום", "רק מי שתקוע או שקט"],
               ["all", `כל המשתתפים (${data.board?.length ?? data.total})`, "הרשימה המלאה"],
               ["meetings", `הפגישות שלי (${data.myBookings?.length ?? 0})`, "היומן וסימון מה קרה"],
@@ -2310,69 +2315,72 @@ export default function CoordinatorPage() {
                 );
               })()}
 
-              {(() => {
-                /*
-                  ── תקועים ב"נשלח קישור" (נתי, 31.10) ──────────────────────────
-                  הרכז/ת חשב/ה שהוא מתאים ושלח/ה — ואין עדות שהתקדם. שלוש קבוצות כי
-                  לכל אחת פעולה אחרת. ספים (נתי): מופיע אחרי יום, כתום מ-4 ימים.
-                  ימים לא ידועים (עבר ל"נשלח קישור" לפני שההיסטוריה נשמרה) — מופיע.
-                */
-                const stuck = board.filter(r => r.linkSent && (r.linkSent.days === null || r.linkSent.days >= STUCK_SHOW_DAYS));
-                const groups = ([
-                  ["noclick", "לא לחצו על הקישור", "ההודעה לא נראתה — או לא נשלחה"],
-                  ["clicked", "רק לחיצה", "ייתכן סורק מייל או תצוגה מקדימה"],
-                  ["arrived", "הגיעו לאפליקציה, לא נרשמו", "נעצרו בהרשמה"],
-                  ["registered", "נרשמו, לא קבעו", "נתקעו ביומן"],
-                ] as const).map(([stage, label, hint]) => {
-                  const list = stuck.filter(r => r.linkSent!.stage === stage);
-                  return { key: `ls_${stage}`, label, hint, n: list.length, old: list.filter(r => (r.linkSent!.days ?? 0) >= STUCK_ORANGE_DAYS).length };
-                });
-                if (!stuck.length) return null;
+              {/*
+                ── המסע — סיכום (22.12) ──────────────────────────────────────────
+                מחליף את "תקועים בנשלח קישור" (31.10) ואת "המסע שלהם" לפי סטטוס: שניהם
+                נשענו על הסטטוס בלוח, ושתי מפות עם מספרים שונים באותו מסך הן מה שמבלבל.
+                המקור עכשיו אחד — המסע שנבנה ממה שקרה (src/lib/myJourney.ts).
+              */}
+              {data.journey ? (() => {
+                const j = data.journey!;
+                const KEY: JourneyGroup[] = ["call", "reg", "m1", "taste", "m2", "domain", "m3", "inst", "doc"];
+                const rows = KEY.map(g => ({ g, n: j.filter(p => p.group === g).length })).filter(x => x.n);
                 return (
-                  <div>
-                    <div style={{ fontSize: 13, fontWeight: 900, color: NAVY, marginBottom: 7 }}>
-                      תקועים ב״נשלח קישור״ ({stuck.length})
-                    </div>
-                    <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(140px, 1fr))", gap: 9 }}>
-                      {groups.map(g => (
-                        <button key={g.key} disabled={!g.n}
-                          onClick={() => { setBigFilter(g.key); setTab("all"); }}
-                          style={{
-                            background: g.old ? "#fff7ec" : "#fff", textAlign: "right", cursor: g.n ? "pointer" : "default",
-                            border: `1px solid ${g.old ? "rgba(180,83,9,0.25)" : "rgba(2,62,138,0.12)"}`,
-                            borderRadius: 14, padding: "13px 15px", fontFamily: "'Heebo', sans-serif", opacity: g.n ? 1 : 0.55,
-                          }}>
-                          <div style={{ fontSize: 28, fontWeight: 900, lineHeight: 1.1, color: g.old ? "#b45309" : NAVY }}>{g.n}</div>
-                          <div style={{ fontSize: 13, fontWeight: 800, color: "#3d3a33", marginTop: 2 }}>{g.label}</div>
-                          <div style={{ fontSize: 11.5, color: "#8d867a", marginTop: 1 }}>
-                            {g.old ? `${g.old} מהם ${STUCK_ORANGE_DAYS}+ ימים` : g.hint}
-                          </div>
+                  <div style={{ background: "#fff", border: "1px solid rgba(2,62,138,0.12)", borderRadius: 14, padding: "15px 17px" }}>
+                    <div style={{ fontSize: 13.5, fontWeight: 900, color: NAVY, marginBottom: 2 }}>איפה נעצרו</div>
+                    <div style={{ fontSize: 11.5, color: "#8d867a", marginBottom: 10 }}>ממה שקרה בפועל — לא מהסטטוס בלוח. לחיצה פותחת את הרשימה</div>
+                    <div style={{ display: "flex", flexDirection: "column", gap: 5 }}>
+                      {rows.map(({ g, n }) => (
+                        <button key={g} onClick={() => { setTab("journey"); setBigFilter(`j:${g}`); }}
+                          style={{ all: "unset", cursor: "pointer", display: "flex", alignItems: "center", gap: 10, padding: "5px 6px", borderRadius: 9 }}>
+                          <span style={{ fontSize: 16, fontWeight: 900, color: NAVY, minWidth: 28, textAlign: "center" }}>{n}</span>
+                          <span style={{ fontSize: 12.5, color: "#3d3a33", fontWeight: 700 }}>{GROUP_LABEL[g].title}</span>
                         </button>
                       ))}
                     </div>
+                    <button onClick={() => { setTab("journey"); setBigFilter(null); }}
+                      style={{ marginTop: 10, fontSize: 12.5, fontWeight: 800, padding: "6px 14px", borderRadius: 999, cursor: "pointer",
+                        fontFamily: "'Heebo', sans-serif", background: NAVY, color: "#fff", border: "none" }}>
+                      למפת המסע המלאה ←
+                    </button>
                   </div>
                 );
-              })()}
-
+              })() : (
               <div style={{ background: "#fff", border: "1px solid rgba(2,62,138,0.12)", borderRadius: 14, padding: "15px 17px" }}>
-                <div style={{ fontSize: 13.5, fontWeight: 900, color: NAVY, marginBottom: 2 }}>המסע שלהם</div>
-                <div style={{ fontSize: 11.5, color: "#8d867a", marginBottom: 12 }}>כמה אנשים בכל תחנה — איפה הם נעצרים</div>
-                <div style={{ display: "flex", flexDirection: "column", gap: 7 }}>
-                  {funnel.map(f => (
-                    <div key={f.label} style={{ display: "flex", alignItems: "center", gap: 10 }}>
-                      <span style={{ fontSize: 12.5, color: "#5b5648", width: 118, flex: "0 0 auto" }}>{f.label}</span>
-                      <span style={{ flex: 1, height: 9, background: "rgba(2,62,138,0.07)", borderRadius: 99, overflow: "hidden" }}>
-                        <span style={{ display: "block", height: "100%", width: `${Math.round(f.n / peak * 100)}%`, background: NAVY, borderRadius: 99 }} />
-                      </span>
-                      <span style={{ fontSize: 13.5, fontWeight: 900, color: f.n ? NAVY : "#c4bfb4", width: 26, textAlign: "left", flex: "0 0 auto" }}>{f.n}</span>
-                    </div>
-                  ))}
+                  <div style={{ fontSize: 13.5, fontWeight: 900, color: NAVY, marginBottom: 2 }}>המסע שלהם</div>
+                  <div style={{ fontSize: 11.5, color: "#8d867a", marginBottom: 12 }}>כמה אנשים בכל תחנה — איפה הם נעצרים</div>
+                  <div style={{ display: "flex", flexDirection: "column", gap: 7 }}>
+                    {funnel.map(f => (
+                      <div key={f.label} style={{ display: "flex", alignItems: "center", gap: 10 }}>
+                        <span style={{ fontSize: 12.5, color: "#5b5648", width: 118, flex: "0 0 auto" }}>{f.label}</span>
+                        <span style={{ flex: 1, height: 9, background: "rgba(2,62,138,0.07)", borderRadius: 99, overflow: "hidden" }}>
+                          <span style={{ display: "block", height: "100%", width: `${Math.round(f.n / peak * 100)}%`, background: NAVY, borderRadius: 99 }} />
+                        </span>
+                        <span style={{ fontSize: 13.5, fontWeight: 900, color: f.n ? NAVY : "#c4bfb4", width: 26, textAlign: "left", flex: "0 0 auto" }}>{f.n}</span>
+                      </div>
+                    ))}
+                  </div>
+                  <div style={{ fontSize: 11.5, color: "#8d867a", marginTop: 11, lineHeight: 1.6 }}>
+                    שלוש התחנות הראשונות מגיעות מהלוח במאנדיי · &quot;נכנסו לאפליקציה&quot; מהאפליקציה עצמה.
+                  </div>
                 </div>
-                <div style={{ fontSize: 11.5, color: "#8d867a", marginTop: 11, lineHeight: 1.6 }}>
-                  שלוש התחנות הראשונות מגיעות מהלוח במאנדיי · &quot;נכנסו לאפליקציה&quot; מהאפליקציה עצמה.
-                </div>
-              </div>
+              )}
             </div>
+          );
+        })()}
+
+        {!journeyFor && tab === "journey" && data?.journey && (() => {
+          const allView = !data.viewingAs && (data.role === "manager" || data.role === "owner");
+          const who = allView ? null : (data.staff?.find(c => c.id === data.viewingAs)?.name ?? null);
+          const openable = new Set([...data.needsAttention, ...(data.quietList ?? [])].map(q => q.id));
+          const me = getCoordinatorIdentity()?.name ?? null;
+          const sel = bigFilter?.startsWith("j:") ? bigFilter.slice(2) as JourneyGroup : null;
+          return (
+            <MyJourney people={data.journey}
+              title={allView ? "המסע של המשתתפים — כל הרכזים" : who ? `המסע של המשתתפים של ${who}` : "המסע של המשתתפים שלי"}
+              showCoordinator={allView} openable={openable} onOpen={id => setJourneyFor(id)}
+              waText={name => queueWaMessage(name, me)}
+              selected={sel} onSelect={g => setBigFilter(g ? `j:${g}` : null)} />
           );
         })()}
 

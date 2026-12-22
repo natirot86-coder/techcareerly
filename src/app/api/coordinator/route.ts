@@ -19,6 +19,7 @@ import { mondayBoard, mondaySetCoordinator, heKey, type BoardRow } from "@/lib/m
 import { clusterPeople, meetingKind, phoneKey } from "@/lib/personIdentity";
 import { findDuplicates, type DupGroup } from "@/lib/duplicates";
 import { fetchAll } from "@/lib/fetchAll";
+import { buildJourney, type JBooking, type JourneyPerson } from "@/lib/myJourney";
 
 export const dynamic = "force-dynamic";
 
@@ -61,6 +62,17 @@ export async function GET(req: NextRequest) {
 
   /* ⚠️ בלי MONDAY_TOKEN מחזיר null והמסך נופל חזרה להתנהגות הקודמת בדיוק */
   const fullBoardP: Promise<BoardRow[] | null> = mondayBoard(null).catch(() => null);
+
+  /*
+    כל ההזמנות ב-Cal, כולל ביטולים (22.12) — פעם אחת לבקשה. משמשות גם את הקשר
+    האדם בפגישות (withPersonContext, שקרא אותן בעצמו) וגם את "המסע של המשתתפים
+    שלי", שצריך את הביטולים כדי לא לספור פגישה שבוטלה כפגישה שנקבעה.
+  */
+  const allBookingsP: Promise<JBooking[] | null> = fetchAll(() => db.from("cal_bookings")
+    .select("id, title, start_time, created_at, attendee_name, attendee_phone, attendee_email, trigger, outcome, uid:raw->>uid, puid:raw->payload->>uid, movedFrom:raw->payload->>rescheduleUid")
+    .order("id"))
+    .then(r => (r.error ? null : (r.data ?? []) as unknown as JBooking[]))
+    .catch(() => null);
 
   /*
     ⚠️ fetchAll ולא קריאה ישירה (1.12): Supabase מחזיר עד 1,000 שורות לבקשה
@@ -423,6 +435,8 @@ export async function GET(req: NextRequest) {
    */
   let board: (BoardRow & { inApp: boolean; nextMeeting: string | null; linkSent: LinkSent | null })[] | null = null;
   let fullBoard: BoardRow[] | null = null;
+  /* "המסע של המשתתפים שלי" (22.12) — null כשאין לוח */
+  let journey: JourneyPerson[] | null = null;
   try {
     /*
      * ⚠️ **הבורר "צפייה בתור" לא הגיע עד לכאן** (נתי, 11.10). הפגישות סוננו
@@ -450,7 +464,14 @@ export async function GET(req: NextRequest) {
         if (!cur || b.start_time < cur) nextBy.set(ph, b.start_time);
       }
       const sentIds = rows.filter(r => r.status === "נשלח קישור").map(r => r.id);
-      const [sentAt, stoppedAt] = await Promise.all([linkSentDates(db, sentIds), registrationStops(db, sentIds)]);
+      /*
+        איפה בהרשמה עצר/ה — לכל השורות ולא רק ל"נשלח קישור" (22.12): מי שהסטטוס שלו
+        זז הלאה ביד (או נשכח מאחור) עדיין יכול להיות מי שנתקע בהרשמה.
+      */
+      const allIds = rows.map(r => r.id);
+      const [sentAt, stoppedAt, statusLog, allBookings] = await Promise.all([
+        linkSentDates(db, sentIds), registrationStops(db, allIds), statusHistory(db, allIds), allBookingsP,
+      ]);
       board = rows.map(r => {
         const inApp = !!r.phone && appPhones.has(r.phone);
         const ls = linkSentState(r, inApp, sentAt.get(r.id));
@@ -460,6 +481,20 @@ export async function GET(req: NextRequest) {
         const stage = ls && where && ls.stage !== "registered" ? "arrived" as const : ls?.stage;
         return { ...r, inApp, nextMeeting: nextBy.get(r.phone) ?? null, linkSent: ls && { ...ls, stage: stage!, where } };
       });
+      try {
+        journey = buildJourney({
+          rows,
+          candidates: real.map(c => ({
+            id: c.id, phone: c.phone, cohort: c.cohort, fast_track_domain: c.fast_track_domain,
+            chosen_domain: c.chosen_domain, created_at: c.created_at, last_active_at: c.last_active_at,
+            phone_verified: c.phone_verified,
+          })),
+          events: (events.data ?? []) as { candidate_id: string; name: string; props: unknown; created_at: string }[],
+          bookings: allBookings ?? [],
+          statusLog,
+          regStops: stoppedAt,
+        });
+      } catch (e) { console.error("[coordinator] journey failed:", e); }
     }
   } catch { /* מאנדיי לא זמין — המסך ממשיך בלעדיו */ }
 
@@ -477,19 +512,24 @@ export async function GET(req: NextRequest) {
    * היום" (31.10). הכרטיסים מראים את התמונה; התור הוא מה שגורם להרים טלפון.
    * רק מי שבאפליקציה נמצא בתור, ולכן רק השלב הזה — את השאר מראים הכרטיסים.
    */
-  for (const r of board ?? []) {
-    const ls = r.linkSent;
-    if (!ls || ls.stage !== "registered" || ls.days === null || ls.days < 1) continue;
-    const q = queue.find(x => String(x.phone ?? "").replace(/[^0-9]/g, "") === r.phone);
+  /*
+    ⚠️ מ-22.12 נגזר מהמסע (מה שקרה) ולא מהסטטוס "נשלח קישור": מי שהסטטוס שלו זז
+    הלאה ביד ועדיין לא קבע/ה היה בלתי נראה כאן — 1 מתוך 6 ב-21.12.
+  */
+  for (const j of journey ?? []) {
+    if (j.group !== "m1" || !j.candidateId || j.nextMeeting || j.days === null || j.days < 1) continue;
+    if (!j.step.startsWith("לא") && !j.step.startsWith("פתחו")) continue; /* רק מי שלא קבע/ה — לא מי שלא הגיע/ה */
+    if (j.step.startsWith("לא הגיעו")) continue;
+    const q = queue.find(x => x.id === j.candidateId);
     if (!q) continue;
-    q.signals.push({ severity: ls.days >= 4 ? 1 : 2, reason: `קיבל/ה קישור לפני ${ls.days} ימים, נרשם/ה ולא קבע/ה פגישה`, action: "call" });
+    q.signals.push({ severity: j.days >= 4 ? 1 : 2, reason: `נרשם/ה לפני ${j.days} ימים ולא קבע/ה פגישת היכרות (${j.step})`, action: "call" });
     q.signals.sort((a, b) => a.severity - b.severity);
     q.topSeverity = Math.min(...q.signals.map(s => s.severity));
   }
 
   tick("board");
   try {
-    myBookings = await withPersonContext(db, myBookings as Booking[], fullBoard ?? []);
+    myBookings = await withPersonContext(myBookings as Booking[], fullBoard ?? [], await allBookingsP);
   } catch (e) { console.error("[coordinator] person context failed:", e); }
   tick("personContext");
 
@@ -520,6 +560,7 @@ export async function GET(req: NextRequest) {
     timings,
     duplicates,
     board,
+    journey,
     unmatchedBookings: unmatched,
     myBookings,
     role: auth.role,
@@ -730,13 +771,11 @@ export type PersonContext = {
 };
 
 /** `board` — הלוח שכבר נקרא ב-GET (14.12); קודם נקרא כאן שוב, ~2.5 שניות מיותרות */
-async function withPersonContext(db: SupabaseClient, mine: Booking[], board: BoardRow[]) {
+async function withPersonContext(mine: Booking[], board: BoardRow[], allBookings: JBooking[] | null) {
   if (!mine.length) return mine;
-  const { data, error } = await fetchAll(() => db.from("cal_bookings")
-    .select("id, title, start_time, attendee_name, attendee_phone, attendee_email, trigger, outcome, uid:raw->>uid, puid:raw->payload->>uid, movedFrom:raw->payload->>rescheduleUid")
-    .neq("trigger", "BOOKING_CANCELLED").order("id"));
-  if (error) throw new Error(error.message);
-  const raw = (data ?? []) as AllBooking[];
+  /* נקראו פעם אחת ב-GET (22.12) */
+  if (!allBookings) throw new Error("cal_bookings read failed");
+  const raw = (allBookings as unknown as AllBooking[]).filter(b => b.trigger !== "BOOKING_CANCELLED");
   const moved = new Set(raw.map(b => b.movedFrom).filter(Boolean));
   const all = raw.filter(b => !moved.has(b.uid ?? b.puid ?? ""));
 
@@ -791,6 +830,14 @@ async function linkSentDates(db: SupabaseClient, itemIds: string[]) {
     .in("item_id", itemIds.map(Number)).order("changed_at");
   for (const r of data ?? []) out.set(String(r.item_id), r.changed_at as string);
   return out;
+}
+
+/** כל שינויי הסטטוס של השורות (intech_status_log) — לעדות "ענו בטלפון" ו"קיבלו קישור" גם אחרי שהסטטוס זז */
+async function statusHistory(db: SupabaseClient, itemIds: string[]) {
+  if (!itemIds.length) return [];
+  const { data } = await fetchAll(() => db.from("intech_status_log").select("item_id, to_value, changed_at")
+    .eq("column_id", "color_mm7t1s7a").in("item_id", itemIds.map(Number)).order("changed_at").order("id"));
+  return (data ?? []) as { item_id: number; to_value: string | null; changed_at: string }[];
 }
 
 function linkSentState(r: BoardRow, inApp: boolean, loggedAt: string | undefined): LinkSent | null {
