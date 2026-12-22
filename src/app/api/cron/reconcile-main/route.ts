@@ -27,6 +27,7 @@ import { flushStaleNotices } from "@/lib/linkSentGuard";
 import { scanBounces } from "@/lib/bounces";
 import { runDuplicateMarks } from "@/app/api/cron/duplicates/route";
 import { syncAdminLinks } from "@/lib/adminLinks";
+import { syncMeetingCount } from "@/lib/meetingCount";
 import { syncEnrollments } from "@/app/api/candidate/enrollment-uploaded/route";
 import { fetchAll } from "@/lib/fetchAll";
 
@@ -149,7 +150,7 @@ export async function GET(req: NextRequest) {
     try { return await f(); } catch (e) { console.error(`[reconcile-main] ${k} failed`, e); return fallback; }
     finally { timings[k] = Date.now() - t; }
   };
-  const [{ drained, notices }, bounces, duplicates, adminLinks, enrollments] = await Promise.all([
+  const [{ drained, notices }, bounces, duplicates, adminLinks, enrollments, meetingCount] = await Promise.all([
     timed("mail", async () => {
       let drained = 0;
       if (!dry && url && key) {
@@ -171,9 +172,13 @@ export async function GET(req: NextRequest) {
       : { skipped: "ADMIN_LINKS_LIVE not set" }, { skipped: "failed" }),
     /* אישור לימודים באפליקציה ⇐ "נרשמ/ה ללימודים" — אם הקריאה אחרי ההעלאה נכשלה (23.11) */
     timed("enrollments", async () => process.env.ENROLL_SYNC_LIVE === "1" ? await syncEnrollments(dry) : { skipped: "ENROLL_SYNC_LIVE not set" }, { skipped: "failed" }),
+    /* "מספר פגישה" — רק פגישות שרכז/ת סימן/ה "התקיימה" (22.12) */
+    timed("meetingCount", async () => url && key
+      ? await syncMeetingCount(createClient(url, key, { auth: { persistSession: false } }), { dry })
+      : { skipped: "no db" }, { skipped: "failed" }),
   ]);
   mark("total");
-  return NextResponse.json({ ok: true, checked: main.length, created, skipped, mirror, history, direct, drained, notices, bounces, duplicates, adminLinks, enrollments, timings });
+  return NextResponse.json({ ok: true, checked: main.length, created, skipped, mirror, history, direct, drained, notices, bounces, duplicates, adminLinks, enrollments, meetingCount, timings });
 }
 
 /*

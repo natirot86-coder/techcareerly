@@ -95,6 +95,8 @@ export type JourneyPerson = {
   lastActive: string | null;
   /** טעימות שלמות (הגיעו לשאלון החוויה) */
   tastes: number;
+  /** כמה פגישות ביומן קרו (0–3, במספור של Cal) — לעמודה "מספר פגישה" */
+  meetingsDone: 0 | 1 | 2 | 3;
 };
 
 const DAY = 864e5;
@@ -103,8 +105,16 @@ const toMs = (v: unknown) => { const t = v ? Date.parse(String(v)) : NaN; return
 
 type Meet = { booked: boolean; future: string | null; held: string | null; noShow: string | null; unmarked: string | null; bookedAt: string | null };
 
+/*
+  היומן הישן של סיון — "פגישת תוכנית חשיפה (In-Tech) בין…" — שימש גם באוקטובר לפגישה 1 (22.12: 4 הזמנות,
+  3 התקיימו). meetingKind מחזיר לו null בכוונה, כי לפני 1.9 זה סבב אוגוסט שלא נספר. כאן כל ההזמנות
+  כבר אחרי PROGRAM_START, ולכן הוא פגישה 1.
+*/
+const OLD_M1 = /^פגישת תוכנית חשיפה/;
+const kindOf = (b: JBooking) => meetingKind(b.title) ?? (OLD_M1.test(b.title ?? "") ? 1 : null);
+
 function meetings(bks: JBooking[], k: 1 | 2 | 3, now: number): Meet {
-  const all = bks.filter(b => meetingKind(b.title) === k).sort((a, b) => a.start_time.localeCompare(b.start_time));
+  const all = bks.filter(b => kindOf(b) === k).sort((a, b) => a.start_time.localeCompare(b.start_time));
   const past = all.filter(b => toMs(b.start_time) <= now);
   const future = all.find(b => toMs(b.start_time) > now)?.start_time ?? null;
   /* "עברה" רק שעה אחרי תחילתה — כמו בפגישות שלי (29.10) */
@@ -232,6 +242,16 @@ export function buildJourney(input: {
     const closed = CLOSED_STATUS.some(c => status.startsWith(c));
     const group: JourneyGroup = closed && reached !== "doc" ? "closed" : MILESTONES[far].group;
 
+    /*
+      "מספר פגישה" (22.12) — כמה מהפגישות ביומן באמת קרו, במספור של Cal ולא של אבני הדרך: לבוגרים
+      פגישה 2 היא נעילת המסלול, ולמסלול המקוצר אין פגישה 2 — אז אחרי פגישה 1 הבאה היא 3.
+      קרתה = **רק** סימון של רכז/ת "התקיימה" (נתי, 22.12 — לא "היה טוב" של המשתתף/ת). פגישה מאוחרת
+      שסומנה מעידה על הקודמות.
+    */
+    const held2 = alumni ? !!m3.held : !!m2.held;
+    const held3 = !alumni && !!m3.held;
+    const meetingsDone = held3 ? 3 : held2 ? 2 : m1.held ? 1 : 0;
+
     const since = evidence[reached].at;
     const nextMeeting = [m1.future, m2.future, m3.future].filter(Boolean).sort()[0] ?? null;
     const lastEv = evs.map(e => e.created_at).sort().at(-1) ?? null;
@@ -242,7 +262,7 @@ export function buildJourney(input: {
       candidateId: cand?.id ?? null, cohort, reached, group,
       step: stepOf(group, { r, status, m1, m2, m3, has, tastes, regStop: input.regStops.get(r.id) ?? null, alumni }),
       since, days: since ? Math.floor((now - toMs(since)) / DAY) : null,
-      nextMeeting, lastActive, tastes: tastes.size,
+      nextMeeting, lastActive, tastes: tastes.size, meetingsDone,
     };
   });
 }

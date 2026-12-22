@@ -11,11 +11,13 @@
  * וזו גם השכבה הראשונה והזולה בשער פגישה 2 (27.8): הרכזת כבר ביומן, וסימון
  * אחד שלה חוסך מהמועמד להיתקע מול מסך נעול — בלי שאיש יצטרך לזכור כלום.
  */
-import { NextRequest, NextResponse } from "next/server";
+import { NextRequest, NextResponse, after } from "next/server";
 import { createClient } from "@supabase/supabase-js";
 import { verifyCoordinator, canSeeEveryone } from "@/lib/serverCoordinatorAuth";
+import { syncMeetingCount } from "@/lib/meetingCount";
 
 export const dynamic = "force-dynamic";
+export const maxDuration = 60;
 
 const OUTCOMES = ["happened", "no_show", "cancelled", null] as const;
 
@@ -62,6 +64,9 @@ export async function POST(req: NextRequest) {
   if (!data?.length) {
     return NextResponse.json({ error: "הפגישה לא נמצאה או שאינה שלך" }, { status: 404 });
   }
+
+  /* "מספר פגישה" בלוח — מיד, לא מחר בבוקר. אחרי התשובה, כדי שהסימון לא יחכה למאנדיי */
+  after(() => syncMeetingCount(db, { dry: false }).catch(e => console.error("[booking-outcome] meetingCount", e)));
 
   return NextResponse.json({ ok: true, outcome });
 }

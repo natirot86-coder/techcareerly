@@ -346,6 +346,8 @@ export type BoardRow = {
   mailFail: string;
   /** תגי הוובינרים כפי שהם בלוח ("א, ב"), או "" */
   webinars: string;
+  /** "מספר פגישה" כפי שהוא בלוח — נקרא רק ב-mondayBoardAll, כדי לכתוב רק כשהשתנה */
+  meetingCount?: string;
 };
 
 const COL_EXTRA = {
@@ -368,6 +370,8 @@ const COL_EXTRA = {
   mailed: "date_mm7tvfnx", mailFail: "text_mm7yz6ar",
   /* "השתתפות בוובינרים" — תגים, כמה לכל אדם (2.11). ראה src/lib/webinars.ts */
   webinars: "dropdown_mm8qn0gc",
+  /* "מספר פגישה" — לפני פגישה 1 / אחרי פגישה 1–3 (22.12). נכתב מ-meetingCount.ts, הלוח מראה */
+  meetingCount: "color_mma9chtj",
   /* "מסלול מקוצר" אינו בלוח בכוונה (נתי 10.12: רק דרך האפליקציה) — fast_track_pending + candidates */
 } as const;
 
@@ -514,7 +518,7 @@ export async function mondayRow(itemId: string): Promise<BoardRow | null> {
 async function mondayBoardAll(): Promise<BoardRow[] | null> {
   const ids = [COL.phone, COL.email, COL.coord, COL.status, COL.source, COL_EXTRA.src, COL_EXTRA.track,
     COL_EXTRA.gender, COL_EXTRA.city, COL_EXTRA.nationalId, COL_EXTRA.firstCall, COL_EXTRA.clicked, COL_EXTRA.mailed, COL_EXTRA.mailFail, COL_EXTRA.webinars,
-    COL_EXTRA.enrollDate, COL_EXTRA.startDate, COL_EXTRA.progress, COL_EXTRA.chosenTrack].map(c => `"${c}"`).join(", ");
+    COL_EXTRA.enrollDate, COL_EXTRA.startDate, COL_EXTRA.progress, COL_EXTRA.chosenTrack, COL_EXTRA.meetingCount].map(c => `"${c}"`).join(", ");
   const data = await gql<{ boards: { items_page: { items: Item[] } }[] }>(
     `{ boards(ids: ${BOARD}) { items_page(limit: 500) { items { id name
        column_values(ids: [${ids}]) { id text } } } } }`
@@ -527,11 +531,19 @@ async function mondayBoardAll(): Promise<BoardRow[] | null> {
     gender: cv(it, COL_EXTRA.gender), city: cv(it, COL_EXTRA.city), nationalId: cv(it, COL_EXTRA.nationalId), firstCall: cv(it, COL_EXTRA.firstCall), clickedAt: cv(it, COL_EXTRA.clicked),
     enrollDate: cv(it, COL_EXTRA.enrollDate), startDate: cv(it, COL_EXTRA.startDate), progress: cv(it, COL_EXTRA.progress), chosenTrack: cv(it, COL_EXTRA.chosenTrack),
     mailedAt: cv(it, COL_EXTRA.mailed), mailFail: cv(it, COL_EXTRA.mailFail),
-    webinars: cv(it, COL_EXTRA.webinars),
+    webinars: cv(it, COL_EXTRA.webinars), meetingCount: cv(it, COL_EXTRA.meetingCount),
   }));
 }
 
 export { mondayBoardAll };
+
+/** "מספר פגישה" לשורה אחת (22.12). התווית חייבת להיות אחת מהארבע — לא ממציאים חדשה */
+export async function mondaySetMeetingCount(itemId: string, label: string): Promise<boolean> {
+  const ok = await gql(
+    `mutation ($b: ID!, $i: ID!, $v: JSON!) { change_multiple_column_values(board_id: $b, item_id: $i, column_values: $v) { id } }`,
+    { b: BOARD, i: itemId, v: JSON.stringify({ [COL_EXTRA.meetingCount]: { label } }) });
+  return !!ok;
+}
 
 /**
  * רכז/ת לשורה לפי מזהה השורה (16.10) — למי שאין לו עדיין טלפון בלוח,
