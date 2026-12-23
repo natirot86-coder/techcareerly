@@ -20,7 +20,8 @@ import { parseVerified } from "@/lib/freshness";
 export const FRESH_DAYS = 60;
 const CLOSING_WINDOW = 21; // נסגרות בתוך 3 שבועות
 const OPENING_WINDOW = 14; // נפתחות בתוך שבועיים
-const COURSE_WINDOW = 30;  // מחזורים שמתחילים בתוך חודש
+const COURSE_WINDOW = 14;  // מחזורים שמתחילים בתוך שבועיים (23.12: חודש יצר 13 קורסים בהודעה אחת — ארוך מדי לוואטסאפ)
+const EVENT_WINDOW = 30;   // אירועים — חודש קדימה, כדי שיהיה זמן להירשם
 
 export type DigestEvent = { title: string; organizer?: string; starts_at: string; city?: string; link?: string; note?: string };
 
@@ -130,7 +131,7 @@ export function buildDigest(today = new Date(), events: DigestEvent[] = []): Dig
     .map(({ c, start }) => ({ text: courseLine(c, start), fresh: isFresh(c.verified, today), why: c.name }));
 
   const evLines: Line[] = events
-    .filter(e => { const l = daysUntil(new Date(e.starts_at), today); return l >= 0 && l <= COURSE_WINDOW; })
+    .filter(e => { const l = daysUntil(new Date(e.starts_at), today); return l >= 0 && l <= EVENT_WINDOW; })
     .map(e => {
       const d = new Date(e.starts_at);
       const hhmm = d.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", timeZone: "Asia/Jerusalem" });
@@ -173,6 +174,21 @@ export function buildDigest(today = new Date(), events: DigestEvent[] = []): Dig
 
 const esc = (s: string) => s.replace(/[&<>"]/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[ch] as string));
 
+/**
+ * הטקסט לוואטסאפ כ-HTML — **שורה = בלוק נפרד** (23.12).
+ * הגרסה הראשונה סמכה על white-space:pre-wrap, ו-Outlook (שמרנדר ב-Word) מתעלם
+ * ממנו: כל ההודעה התמזגה לפסקה אחת והקישורים הלטיניים הפכו את כיוון העברית סביבם.
+ * שורת קישור מקבלת dir="ltr" משלה, כך שהיא לא גוררת את השורה העברית לידה.
+ */
+function whatsappHtml(text: string): string {
+  return text.split("\n").map(line => {
+    if (!line.trim()) return `<div style="height:10px;line-height:10px">&nbsp;</div>`;
+    const m = line.match(/^🔗 (\S+)$/u);
+    if (m) return `<div dir="rtl" style="margin:0">🔗 <span dir="ltr">${esc(m[1])}</span></div>`;
+    return `<div dir="rtl" style="margin:0">${esc(line)}</div>`;
+  }).join("");
+}
+
 /** המייל למאיה: הסבר קצר · הטקסט להעתקה · מה לבדוק לפני שמעבירים */
 export function digestEmail(d: Digest): { subject: string; html: string } {
   const subject = d.empty
@@ -187,7 +203,7 @@ export function digestEmail(d: Digest): { subject: string; html: string } {
 ${d.empty
   ? `<p>השבוע אין מלגה שנסגרת או נפתחת בקרוב, ואין מחזור הכשרה שמתחיל בחודש הקרוב — אין מה להעביר.</p>`
   : `<p>זה הטקסט של השבוע לקבוצת הוואטסאפ של המשתתפים. אפשר להעתיק כמו שהוא (הכוכביות הופכות להדגשה בוואטסאפ) או לערוך לפני.</p>
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td style="background:#f3f6f4;border:1px solid #d5e0d8;border-radius:8px;padding:14px 16px;white-space:pre-wrap;font-family:Arial,sans-serif;font-size:14px">${esc(d.whatsapp)}</td></tr></table>`}
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td dir="rtl" style="background:#f3f6f4;border:1px solid #d5e0d8;border-radius:8px;padding:14px 16px;font-family:Arial,sans-serif;font-size:14px;line-height:1.55">${whatsappHtml(d.whatsapp)}</td></tr></table>`}
 ${check}
 <p style="margin-top:22px;color:#5b6470;font-size:13px">נבנה אוטומטית מהקטלוג של האפליקציה. רק מה שאומת ב-${FRESH_DAYS} הימים האחרונים נכנס לטקסט.</p>
 </div>`;
