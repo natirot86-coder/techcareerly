@@ -1,0 +1,188 @@
+/**
+ * ההודעה השבועית למשתתפים (23.12.2026, נתי).
+ *
+ * כל יום ראשון בבוקר יוצא למאיה מייל עם טקסט מוכן להדבקה בקבוצת הוואטסאפ:
+ * מלגות שנסגרות בקרוב, מלגות שנפתחות, מחזורי הכשרה שמתחילים, ואירועים.
+ * **נגזר מהקטלוג, לא נכתב ביד** — אותם קבצים שהמסכים קוראים.
+ *
+ * שני כללים שמגינים על קבוצה של 100 איש:
+ *   1. **רק מה שאומת ב-60 הימים האחרונים** נכנס לטקסט להעברה. ישן יותר — יוצא
+ *      למאיה בנפרד, "לבדוק לפני שמעבירים". טעות בקטלוג פוגעת באחד; בקבוצה — בכולם.
+ *   2. **לכל פריט שורת "למי"** וסיום קבוע "לא בטוחים? כתבו לרכז/ת". הודעה
+ *      קבוצתית מגיעה לכולם והזכאות לא — מי שלא זכאי לא אמור לבזבז ערב.
+ */
+import { FUNDING, type Funding } from "@/data/scholarships";
+import { COURSES, type Course } from "@/data/courses";
+import { INSTITUTIONS } from "@/data/institutions";
+import { nextOccurrence, windowOpenNow, daysUntil } from "@/data/plan";
+import { parseVerified } from "@/lib/freshness";
+
+export const FRESH_DAYS = 60;
+const CLOSING_WINDOW = 21; // נסגרות בתוך 3 שבועות
+const OPENING_WINDOW = 14; // נפתחות בתוך שבועיים
+const COURSE_WINDOW = 30;  // מחזורים שמתחילים בתוך חודש
+
+export type DigestEvent = { title: string; organizer?: string; starts_at: string; city?: string; link?: string };
+
+type Line = { text: string; fresh: boolean; why?: string };
+export type Digest = {
+  date: string;
+  closing: Line[];
+  opening: Line[];
+  courses: Line[];
+  events: Line[];
+  /** טקסט מוכן לוואטסאפ — רק פריטים טריים */
+  whatsapp: string;
+  /** לבדיקה של מאיה לפני העברה — פריטים שלא אומתו לאחרונה */
+  toCheck: string[];
+  empty: boolean;
+};
+
+const dm = (d: Date) => `${d.getDate()}.${d.getMonth() + 1}`;
+
+function isFresh(verified: string | undefined, today: Date): boolean {
+  const v = parseVerified(verified);
+  if (!v) return false;
+  const age = daysUntil(today, v); // today − verified, בימים
+  return age >= 0 && age <= FRESH_DAYS;
+}
+
+/** שורת "למי" קצרה: הקטע הראשון של `who`, נחתך בפסיק ולא באמצע מילה */
+function shortWho(who?: string): string | null {
+  if (!who) return null;
+  let s = who.split(" · ")[0].replace(/\*\*/g, "").trim();
+  if (s.length > 140) {
+    const cut = s.lastIndexOf(",", 140);
+    s = (cut > 60 ? s.slice(0, cut) : s.slice(0, 140)).trim() + "…";
+  }
+  return s;
+}
+
+const shortName = (f: Funding) => f.name.replace(/ — .*$/, "");
+
+function amountLine(f: Funding): string | null {
+  if (f.amount) return `עד ${f.amount.toLocaleString("he-IL")} ₪`;
+  return null;
+}
+
+function fundingLine(f: Funding, when: string): string {
+  const parts = [`*${shortName(f)}* — ${when}`];
+  const amt = amountLine(f);
+  if (amt) parts.push(`💰 ${amt}`);
+  const who = shortWho(f.who);
+  if (who) parts.push(`👤 למי: ${who}`);
+  if (f.link) parts.push(`🔗 ${f.link}`);
+  return parts.join("\n");
+}
+
+function courseLine(c: Course, start: Date): string {
+  const inst = INSTITUTIONS.find(i => i.id === c.institutionId)?.name;
+  const where = c.online ? "אונליין" : c.city;
+  // רוב שמות הקורסים כבר נושאים את הספק ("… — קרנליוס") — לא לחזור עליו
+  const showInst = inst && !c.name.includes(" — ");
+  const head = `*${c.name}*${showInst ? ` · ${inst}` : ""} — מתחיל ב-${dm(start)}`;
+  const parts = [head];
+  const meta = [where, c.format].filter(Boolean).join(" · ");
+  if (meta) parts.push(`📍 ${meta}`);
+  if (c.cost) parts.push(`💰 ${c.cost}`);
+  const who = shortWho(c.who);
+  if (who) parts.push(`👤 למי: ${who}`);
+  parts.push(`🔗 ${c.link}`);
+  return parts.join("\n");
+}
+
+export function buildDigest(today = new Date(), events: DigestEvent[] = []): Digest {
+  const closing: Line[] = [];
+  const opening: Line[] = [];
+
+  for (const f of FUNDING) {
+    if (f.status === "hidden") continue;
+    const fresh = isFresh(f.verified, today) && f.status === "active";
+    if (f.closesAt) {
+      const closes = nextOccurrence(f.closesAt.d, f.closesAt.m, today);
+      const left = daysUntil(closes, today);
+      const openNow = !f.opensAt || windowOpenNow(f, today);
+      if (openNow && left >= 0 && left <= CLOSING_WINDOW) {
+        const when = left <= 7 ? `⏰ נסגרת ב-${dm(closes)} (עוד ${left} ימים)` : `נסגרת ב-${dm(closes)}`;
+        closing.push({ text: fundingLine(f, when), fresh, why: shortName(f) });
+        continue;
+      }
+    }
+    if (f.opensAt && !windowOpenNow(f, today)) {
+      const opens = nextOccurrence(f.opensAt.d, f.opensAt.m, today);
+      const left = daysUntil(opens, today);
+      if (left >= 0 && left <= OPENING_WINDOW) {
+        opening.push({ text: fundingLine(f, `נפתחת ב-${dm(opens)}`), fresh, why: shortName(f) });
+      }
+    }
+  }
+
+  const courses: Line[] = COURSES
+    .filter(c => c.status !== "hidden" && c.startsAt)
+    .map(c => ({ c, start: new Date(c.startsAt!) }))
+    .filter(({ start }) => { const l = daysUntil(start, today); return l >= 0 && l <= COURSE_WINDOW; })
+    .sort((a, b) => a.start.getTime() - b.start.getTime())
+    .map(({ c, start }) => ({ text: courseLine(c, start), fresh: isFresh(c.verified, today), why: c.name }));
+
+  const evLines: Line[] = events
+    .filter(e => { const l = daysUntil(new Date(e.starts_at), today); return l >= 0 && l <= COURSE_WINDOW; })
+    .map(e => {
+      const d = new Date(e.starts_at);
+      const hhmm = d.toLocaleTimeString("he-IL", { hour: "2-digit", minute: "2-digit", timeZone: "Asia/Jerusalem" });
+      const parts = [`*${e.title}*${e.organizer ? ` · ${e.organizer}` : ""} — ${dm(d)} ב-${hhmm}`];
+      parts.push(`📍 ${e.city || "אונליין"}`);
+      if (e.link) parts.push(`🔗 ${e.link}`);
+      return { text: parts.join("\n"), fresh: true };
+    });
+
+  const section = (title: string, lines: Line[]) => {
+    const ok = lines.filter(l => l.fresh);
+    return ok.length ? `${title}\n\n${ok.map(l => l.text).join("\n\n")}` : null;
+  };
+  const body = [
+    section("⏳ *מלגות שנסגרות בקרוב*", closing),
+    section("🆕 *נפתחות בקרוב*", opening),
+    section("🎓 *מחזורי הכשרה שמתחילים*", courses),
+    section("📅 *אירועים וימים פתוחים*", evLines),
+  ].filter(Boolean);
+
+  const whatsapp = body.length
+    ? [
+        "שבוע טוב! 👋 מה חשוב לדעת השבוע:",
+        ...body,
+        "—\nלא בטוחים שזה מתאים לכם, או צריכים עזרה בהגשה? כתבו לרכז/ת שלכם 💬",
+      ].join("\n\n")
+    : "";
+
+  const toCheck = [...closing, ...opening, ...courses]
+    .filter(l => !l.fresh)
+    .map(l => l.why ?? l.text.split("\n")[0]);
+
+  return {
+    date: dm(today), closing, opening, courses, events: evLines,
+    whatsapp, toCheck, empty: !whatsapp,
+  };
+}
+
+const esc = (s: string) => s.replace(/[&<>"]/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[ch] as string));
+
+/** המייל למאיה: הסבר קצר · הטקסט להעתקה · מה לבדוק לפני שמעבירים */
+export function digestEmail(d: Digest): { subject: string; html: string } {
+  const subject = d.empty
+    ? `הודעה שבועית למשתתפים · ${d.date} — השבוע אין חדש`
+    : `הודעה שבועית למשתתפים · ${d.date}`;
+  const check = d.toCheck.length
+    ? `<p style="margin:18px 0 6px;font-weight:700;color:#8a4b00">לבדוק לפני שמעבירים (לא אומת ב-${FRESH_DAYS} הימים האחרונים — לא נכנס לטקסט):</p>
+       <ul style="margin:0;padding-inline-start:20px">${d.toCheck.map(t => `<li>${esc(t)}</li>`).join("")}</ul>`
+    : "";
+  const html = `<div dir="rtl" style="font-family:Arial,sans-serif;font-size:15px;line-height:1.6;color:#1b1f27">
+<p>שלום מאיה,</p>
+${d.empty
+  ? `<p>השבוע אין מלגה שנסגרת או נפתחת בקרוב, ואין מחזור הכשרה שמתחיל בחודש הקרוב — אין מה להעביר.</p>`
+  : `<p>זה הטקסט של השבוע לקבוצת הוואטסאפ של המשתתפים. אפשר להעתיק כמו שהוא (הכוכביות הופכות להדגשה בוואטסאפ) או לערוך לפני.</p>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td style="background:#f3f6f4;border:1px solid #d5e0d8;border-radius:8px;padding:14px 16px;white-space:pre-wrap;font-family:Arial,sans-serif;font-size:14px">${esc(d.whatsapp)}</td></tr></table>`}
+${check}
+<p style="margin-top:22px;color:#5b6470;font-size:13px">נבנה אוטומטית מהקטלוג של האפליקציה. רק מה שאומת ב-${FRESH_DAYS} הימים האחרונים נכנס לטקסט.</p>
+</div>`;
+  return { subject, html };
+}
