@@ -1,0 +1,119 @@
+[
+  {
+    "id": "bgu-social",
+    "overall": "changes",
+    "fields": [
+      { "field": "link", "current": "https://in.bgu.ac.il/Pages/social-involvement.aspx", "found": "הקישור הישן מפנה (302) לדף הבית של האוניברסיטה. הדף החדש של המחלקה: https://www.bgu.ac.il/community-engagement/social-outreach/ (תוכניות המלגה בתתי-דפים: telam-leadership, klein, keren-gross)", "verdict": "changed", "url": "https://www.bgu.ac.il/community-engagement/social-outreach/", "quote": "המחלקה למעורבות חברתית", "source": "official", "cycle": "" },
+      { "field": "amount", "current": null, "found": "תל\"ם: 11,000 ₪ לשנה · קליין: 9,000 ₪ (באר שבע) / 11,000 ₪ (מחוץ לב\"ש בנגב) · קרן גרוס: 10,000 ₪ לשנה", "verdict": "changed", "url": "https://www.bgu.ac.il/community-engagement/social-outreach/pages/telam-leadership/", "quote": "גובה המלגה: 11,000 ש\"ח לשנת פעילות. | (קליין) גובה המלגה:     9,000 ₪ לסטודנטים שיפעלו בבאר שבע. 11,000 ₪ לסטודנטים שיפעלו מחוץ לבאר שבע באיזור הנגב. | (קרן גרוס) גובה המלגה: 10,000 ש\"ח לשנת פעילות.", "source": "official", "cycle": "תשפ\"ז / 2026-27" },
+      { "field": "annualHours", "current": null, "found": "תל\"ם: 100 שעות מעשיות + כ-50 שעות סמינרים · קליין: 100 שעות + כ-15 שעות הכשרה · קרן גרוס: 80 שעות + כ-50 שעות סמינרים", "verdict": "changed", "url": "https://www.bgu.ac.il/community-engagement/social-outreach/pages/telam-leadership/", "quote": "פעילות מעשית: 3-4 שעות שבועיות לטובת פעילות בקהילה (סך כולל של 100 שעות בשנה). פעילות עיונית: 4 סמינרים בימי חמישי 17:00-21:00 ושישי 08:00-14:00 (סך כולל של כ-50 שעות בשנה). | (קליין) היקף שנתי 100 שעות פעילות. | (קרן גרוס) פעילות מעשית: 3 שעות שבועיות לטובת הקהילה (סך כולל של 80 שעות בשנה).", "source": "official", "cycle": "תשפ\"ז / 2026-27" },
+      { "field": "who", "current": "סטודנטים בבן-גוריון", "found": "נכון לקליין (רק סטודנטים מבן-גוריון; מהנדסה/מדמ\"ח/מדעי הטבע). תל\"ם: בעלי נחיצות כלכלית. קרן גרוס: משוחררים עד 5 שנים שניצלו מעל 8,000 ₪ מהפיקדון", "verdict": "confirmed", "url": "https://www.bgu.ac.il/community-engagement/social-outreach/pages/klein/", "quote": "האם אני חייב/ת ללמוד באוניברסיטת בן גוריון? כן. רק סטודנטים/יות מבן גוריון יכולים/ות להגיש מועמדות | (קרן גרוס) סטודנטים או סטודנטיות שהם חיילים משוחררים (עד 5 שנים מיום השחרור משירות החובה), אשר ניצלו מעל 8,000 ש\"ח מהפיקדון האישי.", "source": "official", "cycle": "תשפ\"ז / 2026-27" },
+      { "field": "windowNote", "current": null, "found": "קרן גרוס: הרשמה 01.09.2026–25.11.2026 (נסגרה). תל\"ם: הדף מציג \"15.09.2026-20.05.2026\" — טווח הפוך, כנראה שגיאת הקלדה; לא להסיק ממנו. קליין: הפעילות מתחילה 12/2026", "verdict": "changed", "url": "https://www.bgu.ac.il/community-engagement/social-outreach/pages/keren-gross/", "quote": "מתי ההרשמה נפתחת?  01.09.2026 – 25.11.2026 (בכפוף למילוי המכסה הנדרשת). | (תל\"ם) מתי ההרשמה נפתחת? 15.09.2026-20.05.2026 (בכפוף למילוי המכסה הנדרשת). | (קליין) מתי מתחילה הפעילות? בחודש 12/2026", "source": "official", "cycle": "תשפ\"ז / 2026-27" },
+      { "field": "blocks", "current": null, "found": "קליין: מותר גם למי שקיבל מלגת דקאנט; \"ייתכן שיתוף פעולה\" עם מלגות מפעל הפיס. לא נמצא כלל לגבי מרום/פר\"ח", "verdict": "not-found", "url": "https://www.bgu.ac.il/community-engagement/social-outreach/pages/klein/", "quote": "האם אני יכול/ה להגיש מועמדות אם קבלתי מלגה מדקאנט הסטודנטים? כן | *ייתכן שיתוף פעולה עם מלגות של מפעל הפיס. פרטים יפורסמו בהמשך.", "source": "official", "cycle": "תשפ\"ז / 2026-27" }
+    ],
+    "blocked_urls": [],
+    "note": "הקישור הישן שבור (מפנה לדף הבית). המחלקה מפעילה כמה תוכניות מלגה נפרדות (תל\"ם, קליין, קרן גרוס) עם סכומים 9,000–11,000 ₪ ו-80–100 שעות + סמינרים — כדאי לפצל או לפחות לעדכן קישור, סכום וטווח שעות. אין כלל מפורש על צבירה עם פר\"ח/מרום."
+  },
+  {
+    "id": "techleaders",
+    "overall": "changes",
+    "fields": [
+      { "field": "status", "current": "needs-check", "found": "ההרשמה סגורה כרגע — האתר מזמין להשאיר פרטים לקראת סבב ההרשמה הבא (מועד לא פורסם). דדליין 18.10.2024 כבר לא מופיע", "verdict": "changed", "url": "https://www.techleaders.org.il/", "quote": "נשמח לעדכן אותך ברגע שייפתח סבב ההרשמה הבא!", "source": "official", "cycle": "סבב הבא — לא פורסם (האתר © 2026)" },
+      { "field": "who", "current": "בשלב מכינה או קדם-מכינה, גיל 18+, קריטריוני הכנסה ומגורים, יכולת אקדמית גבוהה", "found": "מכינה/קדם מכינה באחד מארבעת המוסדות + כוונה לתואר STEM + הכנסה, אזור מגורים בגיל 18 ובית ספר אחרון. \"גיל 18+\" לא מופיע — 18 הוא גיל שלפיו נבדק אזור המגורים, לא סף גיל", "verdict": "changed", "url": "https://www.techleaders.org.il/", "quote": "הרקע האישי והכלכלי שלך תואם את דרישות התוכנית. המדדים הנבחנים, בין היתר: הכנסה נוכחית, אזור מגורים בגיל 18 ובית הספר או המסגרת החינוכית האחרונה שבה למדת.", "source": "official", "cycle": "" },
+      { "field": "other", "current": "catch: STEM בלבד; הכניסה בשלב המכינה", "found": "מאושר: STEM למעט ביולוגיה; ההרשמה רק בשלבי קדם מכינה/מכינה", "verdict": "confirmed", "url": "https://www.techleaders.org.il/", "quote": "ההרשמה פתוחה אך ורק לשלבי קדם מכינה או מכינה. | מדעים (למעט ביולוגיה), טכנולוגיה, הנדסה, מתמטיקה או חקלאות.", "source": "official", "cycle": "" },
+      { "field": "other", "current": "covers: שכר לימוד, מלגת מחיה, מחשב נייד…", "found": "מאושר", "verdict": "confirmed", "url": "https://www.techleaders.org.il/", "quote": "מימון שכר הלימוד, מלגת קיום אישית לכל אורך התואר ומחשב נייד שיתמוך בשגרת הלימודים שלך.", "source": "official", "cycle": "" },
+      { "field": "amount", "current": null, "found": "לא מפורסם סכום", "verdict": "not-found", "url": "https://www.techleaders.org.il/", "quote": "", "source": "official", "cycle": "" },
+      { "field": "link", "current": "https://www.techleaders.org.il/", "found": "עובד", "verdict": "confirmed", "url": "https://www.techleaders.org.il/", "quote": "תוכנית המלגות המובילה למקצועות ה-STEM", "source": "official", "cycle": "" }
+    ],
+    "blocked_urls": [],
+    "note": "ההרשמה סגורה ומחכה לסבב הבא (בלי תאריך). \"גיל 18+\" בשדה who אינו מבוסס — יש להחליף ב\"אזור מגורים בגיל 18\". שים לב: שאלה נפוצה באתר עדיין מדברת על \"סבב ההרשמה הנוכחי\" — טקסט ישן."
+  },
+  {
+    "id": "atudim",
+    "overall": "changes",
+    "fields": [
+      { "field": "closesAt", "current": { "d": 31, "m": 8 }, "found": "אין תאריך סגירה קבוע — \"הרישום תקופתי, בד\"כ מאי-ספטמבר\". מתאים יותר כ-windowNote", "verdict": "changed", "url": "https://atidim.org/program/taasya/", "quote": "* במקרה של תוכנית עתידים לתעשייה ולהייטק, הרישום הוא תקופתי - בד\"כ מאי-ספטמבר", "source": "official", "cycle": "כללי; הדף מתייחס למתחילים באוקטובר 2026 (תשפ\"ז)" },
+      { "field": "amount", "current": 77000, "found": "\"למעלה מ-75,000 ₪\" (מענק הצטיידות + סיוע מדורג בשכ\"ל + מלגת קיום חודשית)", "verdict": "changed", "url": "https://atidim.org/program/taasya/", "quote": "מעטפת בשווי של למעלה מ-75,000 ₪ הכוללת: מענק הצטיידות חד פעמי, סיוע מדורג בשכר הלימוד ומלגת קיום חודשית להוצאות מחייה.", "source": "official", "cycle": "תשפ\"ז" },
+      { "field": "annualHours", "current": null, "found": "60 שעות התנדבות בקהילה בשנה + ממוצע 75 ומעלה", "verdict": "changed", "url": "https://atidim.org/program/taasya/", "quote": "נדרש לשמור על ממוצע ציונים אקדמי תקין (75 ומעלה), להשתתף בפעילויות התוכנית, כולל 60 שעות התנדבות בקהילה בשנה ומפגשי נטוורקינג.", "source": "official", "cycle": "" },
+      { "field": "who", "current": null, "found": "מתחילי שנה א' (אוקטובר או סמסטר אביב) בהנדסה, פיזיקה או מדעי המחשב, בטכניון/בן-גוריון/ת\"א/העברית/בר-אילן/בראודה/HIT/אריאל; עדיפות לפריפריה, חיילים בודדים ואוכלוסיות גיוון. האתר לא מזכיר את מנהל עסקים, מערכות מידע או תעו\"נ", "verdict": "changed", "url": "https://atidim.org/program/taasya/", "quote": "לנרשמים/ות לתואר ראשון בהנדסה, בפיזיקה או במדעי המחשב | למתחילים ללמוד שנה א' באוקטובר 2026 / סמסטר אביב בציון 75 ומעלה | מוסדות אקדמיה: טכניון | בן גוריון | תל אביב | העברית | בר אילן | בראודה | HIT | אריאל", "source": "official", "cycle": "תשפ\"ז" },
+      { "field": "blocks", "current": ["perach"], "found": "דף התוכנית לא מזכיר הגבלת צבירה עם פר\"ח או מפעל הפיס; לא נמצא מקור רשמי", "verdict": "not-found", "url": "https://atidim.org/program/taasya/", "quote": "", "source": "official", "cycle": "" },
+      { "field": "link", "current": null, "found": "https://atidim.org/program/taasya/ (השם הרשמי: \"עתידים לתעשייה ולהייטק\")", "verdict": "changed", "url": "https://atidim.org/program/taasya/", "quote": "עמותת עתידים | עתידים לתעשייה ולהייטק", "source": "official", "cycle": "" }
+    ],
+    "blocked_urls": [],
+    "note": "הסכום עודכן ל\"למעלה מ-75,000 ₪\" (לא 77,000), אין תאריך סגירה 31.8 אלא חלון \"בד\"כ מאי-ספטמבר\", ונוספה דרישת 60 שעות התנדבות בשנה. החסימה של פר\"ח וההחרגה של מנהל עסקים לא מופיעות בדף הרשמי — לא אומתו (לא בהכרח שגויות)."
+  },
+  {
+    "id": "tau-admas",
+    "overall": "confirmed",
+    "fields": [
+      { "field": "who", "current": "יוצאי אתיופיה", "found": "מאושר", "verdict": "confirmed", "url": "https://deanstudents.tau.ac.il/advancement/ethiopian-students", "quote": "תכנית 'אדמאס' הינה תכנית מקיפה עבור סטודנטיות וסטודנטים מקהילת יוצאי אתיופיה", "source": "official", "cycle": "" },
+      { "field": "other", "current": "covers: מסלול קבלה חלופי, מלגת שכ\"ל, מלגת מחיה, ליווי", "found": "מאושר; אין סכומים ואין מועדים בדף", "verdict": "confirmed", "url": "https://deanstudents.tau.ac.il/advancement/ethiopian-students", "quote": "מלגות שכר לימוד ומחייה | בנוסף, באוניברסיטת תל אביב קיים ערוץ קבלה מותאם למי שאינו עומד בספי הקבלה ללימודים.", "source": "official", "cycle": "" },
+      { "field": "link", "current": "https://deanstudents.tau.ac.il/advancement/ethiopian-students", "found": "עובד. כותרת הדף: \"ערוצי קבלה ומעטפת תמיכה לקהילת יוצאי אתיופיה - אדמאס\". אנשי קשר: וואטסאפ קבלה 050-2054171; רכזת ליטל ניב כהן 03-6409677", "verdict": "confirmed", "url": "https://deanstudents.tau.ac.il/advancement/ethiopian-students", "quote": "וואטסאפ: 050-2054171 | ליטל ניב כהן, רכזת 03-6409677, litalinc@tauex.tau.ac.il", "source": "official", "cycle": "" }
+    ],
+    "blocked_urls": [],
+    "note": "הדף חי ותואם את מה שמוצג. אין בו סכומים או מועדי הרשמה — לא חסר אצלנו דבר שפורסם."
+  },
+  {
+    "id": "runi-keren-or",
+    "overall": "changes",
+    "fields": [
+      { "field": "opensAt", "current": null, "found": "ההרשמה למיונים לתשפ\"ח נפתחת בינואר 2027 (בסבב הקודם: רגיל 1.1.26–12.3.26, מאוחר 13.3.26–22.3.26)", "verdict": "changed", "url": "https://www.runi.ac.il/admissions/undergraduate/scholarships/keren-or", "quote": "ההרשמה למיוני התכנית לשנה\"ל תשפ\"ח יפתחו בינואר 2027 | מועדי רישוםרישום רגיל – 12.3.26 – 1.1.26רישום מאוחר – 22.3.26 – 13.3.26", "source": "official", "cycle": "תשפ\"ח / 2027 (פתיחה); תשפ\"ז (תאריכי הסבב הקודם)" },
+      { "field": "amount", "current": null, "found": "שכר הלימוד בתוכנית לכל התואר (תשפ\"ז): מדמ\"ח 12,552 ₪ סה\"כ (שנת קליטה 4,000 · א' 3,000 · ב' 3,000 · ג' 2,552); כלכלה-יזמות 12,552; מנע\"ס-חשבונאות 14,336. כלומר כל התואר בערך כמו שנה אחת במוסד מתוקצב — זול בהרבה מ\"קרוב למתוקצב\" שבתיאור", "verdict": "changed", "url": "https://www.runi.ac.il/admissions/undergraduate/scholarships/keren-or", "quote": "שכר הלימוד לשנת תשפ\"ז הינו: סה\"כ שנה ג' שנה ב' שנה א' שנת קליטה 12,552 ש\"ח 2552 ש\"ח 3000 ש\"ח 3000 ש\"ח 4000 ש\"ח מדמ\"ח", "source": "official", "cycle": "תשפ\"ז" },
+      { "field": "who", "current": null, "found": "זכאות לבגרות מלאה (בלי פסיכומטרי), לא עומדים בסף הרגיל, בלי לימודים על-תיכוניים/תואר קודם, נזקקות כלכלית מוכחת, סיום שירות צבאי/לאומי מלא, אמירנט לפני הלימודים. 3 מסלולים: מדמ\"ח, כלכלה-יזמות, מנע\"ס-חשבונאות. מי שהתמיין בעבר לא יכול שוב", "verdict": "changed", "url": "https://www.runi.ac.il/admissions/undergraduate/scholarships/keren-or", "quote": "1. זכאות לתעודת בגרות מלאה (אין צורך בציונים גבוהים וללא צורך בפסיכומטרי)2. מועמדים שאינם עומדים בציוני הסף לקבלה למסלול הרגיל | 3. מי שסיימו שירות צבאי/לאומי מלא.", "source": "official", "cycle": "תשפ\"ז" },
+      { "field": "link", "current": "https://www.runi.ac.il/admissions/undergraduate/scholarships/keren-or", "found": "עובד", "verdict": "confirmed", "url": "https://www.runi.ac.il/admissions/undergraduate/scholarships/keren-or", "quote": "הסטודנטים בתוכנית מקבלים מימון כמעט מלא לתואר, תוכנית לימודים מותאמת, וליווי אקדמי ואישי צמוד.", "source": "official", "cycle": "" }
+    ],
+    "blocked_urls": [],
+    "note": "הממצא החשוב: ההרשמה לתשפ\"ח נפתחת בינואר 2027 (בשנה שעברה נסגרה ב-12.3 / 22.3 מאוחר) — כדאי להוסיף opensAt ינואר. שכר הלימוד לכל התואר ~12.5–14.3 אלף ₪ — התיאור \"קרוב למתוקצב\" ממעיט."
+  },
+  {
+    "id": "sicket",
+    "overall": "confirmed",
+    "fields": [
+      { "field": "other", "current": "מסלול קבלה חלופי: פסיכומטרי עד 100 נקודות מתחת לסף", "found": "מאושר; ובנוסף מסלול \"ראויים לקידום\" (ציון 30 ומעלה)", "verdict": "confirmed", "url": "https://www.bgu.ac.il/welcome/scholarship/sicket-program/", "quote": "הגשת בקשה ייחודית למועמדים ומועמדות בני העדה האתיופית שציון הפסיכומטרי שלהם בטווח של 100 נקודות מדרישות הקבלה.", "source": "official", "cycle": "" },
+      { "field": "amount", "current": "קרן דוד — עד 12,000 ₪", "found": "מאושר (להנדסה, מדעים מדויקים ורפואה). בנוסף מוזכרת מלגת \"ממדים ללימודים\" (2/3 משכ\"ל לכל התואר) ומלגת מרום", "verdict": "confirmed", "url": "https://www.bgu.ac.il/welcome/scholarship/sicket-program/", "quote": "מלגת קרן דוד להנדסה, מדעים מדויקים ורפואה שמעניקה עד 12,000₪ לסטודנטים מהעדה האתיופית", "source": "official", "cycle": "" },
+      { "field": "other", "current": "contact: שושי קסאי 08-6461781", "found": "מאושר, + kasay@bgu.ac.il", "verdict": "confirmed", "url": "https://www.bgu.ac.il/welcome/scholarship/sicket-program/", "quote": "שושי קסאי - מענה למועמדים ומועמדותטלפון: 08-6461781, דוא\"ל: kasay@bgu.ac.il", "source": "official", "cycle": "" },
+      { "field": "other", "current": "רכז אישי לאורך התואר", "found": "מאושר", "verdict": "confirmed", "url": "https://www.bgu.ac.il/welcome/scholarship/sicket-program/", "quote": "ליווי מלא ע\"י רכזת סטודנטים יוצאי אתיופיה מתחילת הלימודים ועד סוף התואר.", "source": "official", "cycle": "" },
+      { "field": "link", "current": null, "found": "https://www.bgu.ac.il/welcome/scholarship/sicket-program/ (\"רישום פתוח עד 31.12.2030\" — תאריך כללי של הקטלוג). מפגש זום היכרות: 18.1.2027 18:00 — https://www.bgu.ac.il/events/siket/", "verdict": "changed", "url": "https://www.bgu.ac.il/events/siket/", "quote": "היכרות עם אוניברסיטת בן-גוריון בנגב ותוכנית סיקט לצעירים/ות יוצאי אתיופיה 18 ינואר 2027 יום שני, בשעה 18:00-19:00 זום", "source": "official", "cycle": "תשפ\"ח" }
+    ],
+    "blocked_urls": [],
+    "note": "כל הנתונים אומתו מול דף התוכנית בבן-גוריון. אין לנו קישור — מומלץ להוסיף את דף הקטלוג, ולשקול לציין את מפגש ההיכרות ב-18.1.2027 (בשיתוף הישגים, דלתא, עתידים ועולים ביחד)."
+  },
+  {
+    "id": "taasuka-innovation",
+    "overall": "confirmed",
+    "fields": [
+      { "field": "windowNote", "current": "כל התאריכים שפורסמו כבר עברו. מועדי המחזור הבא לא פורסמו", "found": "מאושר — התאריכים האחרונים בדף: 31.5.2026, 10.06.2026, 28.06.2026; לשני קורסים אין תאריך", "verdict": "confirmed", "url": "https://www.taasuka.gov.il/he/Applicants/innovationtaasukacourses", "quote": "תאריך פתיחת הקורס: 10.06.2026 | תאריך פתיחת הקורס: 28.06.2026 | מיקום: ברמת גן או חיפה בתאריך 31.5.2026", "source": "official", "cycle": "2026" },
+      { "field": "who", "current": "תושב ישראל מגיל 18, שאינו מועסק בתפקיד טכנולוגי", "found": "מאושר (+ לא מועסק ע\"י המוסד הלימודי)", "verdict": "confirmed", "url": "https://www.taasuka.gov.il/he/Applicants/innovationtaasukacourses", "quote": "תושב/ת ישראל או זכאי/ת חוק השבות מלאו לו/לה 18 | אינו מועסק/ת במקצועות טכנולוגיים (כולל בחל\"ת)", "source": "official", "cycle": "" },
+      { "field": "other", "current": "catch: קורס ארוך מ-6 חודשים שולל הבטחת הכנסה; 3 מ-5 דורשים תואר + פסיכומטרי 680–700", "found": "מאושר", "verdict": "confirmed", "url": "https://www.taasuka.gov.il/he/Applicants/innovationtaasukacourses", "quote": "קורסים מעל 6 חודשים אינם מיועדים לתובעי הבטחת הכנסה | פסיכומטרי 700+ | פסיכומטרי 680 ומעלה", "source": "official", "cycle": "" },
+      { "field": "other", "current": "internalNotes: ITQ סייבר 5,800 ₪; DevOps Pro ללא עלות; לאמת נוסח ההתחייבות", "found": "מאושר; נוסח ההתחייבות: עבודה דרך אינפיניטי מיד בתום ההכשרה, לתקופה קצובה ובשכר ידוע מראש", "verdict": "confirmed", "url": "https://www.taasuka.gov.il/he/Applicants/innovationtaasukacourses", "quote": "עלות הקורס : 5,800 ש״ח. | ההכשרה ללא עלות בכפוף להתחייבות לעבוד דרך אינפיניטי מיד בתומה לתקופת זמן קצובה ובשכר ידוע מראש.", "source": "official", "cycle": "2026" },
+      { "field": "link", "current": "https://www.taasuka.gov.il/he/Applicants/innovationtaasukacourses", "found": "עובד", "verdict": "confirmed", "url": "https://www.taasuka.gov.il/he/Applicants/innovationtaasukacourses", "quote": "", "source": "official", "cycle": "" }
+    ],
+    "blocked_urls": [],
+    "note": "הדף לא עודכן מאז מחזורי מאי–יוני 2026; ה-windowNote שלנו נכון. נוסח ההתחייבות התעסוקתית של אינפיניטי נמצא בדף (עבודה דרכם לתקופה קצובה בשכר ידוע מראש)."
+  },
+  {
+    "id": "lohamim-hitech",
+    "overall": "changes",
+    "fields": [
+      { "field": "who", "current": "לוחמים/ות עד 5 שנים מתום השירות הסדיר, או עד 10 שנים מהשחרור למי שבמילואים פעיל", "found": "מאושר", "verdict": "confirmed", "url": "https://atidim.org/program/lohamim/", "quote": "ללוחמים/ות עד 5 שנים מתום השירות הסדיר, או עד 10 שנים מהשחרור, עבור לוחמים/ות בשירות מילואים פעיל", "source": "official", "cycle": "" },
+      { "field": "amount", "current": "עד 80% + דמי רצינות מהפיקדון + מלגת קיום לזכאים", "found": "מאושר", "verdict": "confirmed", "url": "https://atidim.org/program/lohamim/", "quote": "התוכנית מסבסדת עד 80% מעלות ההכשרה. היתרה משולמת על ידכם כדמי רצינות (ברוב ההכשרות ניתן לשלם את היתרה מהפיקדון). בנוסף, קיימת מלגת קיום חודשית לזכאים, בהתאם למדיניות ולצורך.", "source": "official", "cycle": "" },
+      { "field": "other", "current": "catch: השתתפות חד-פעמית", "found": "מאושר", "verdict": "confirmed", "url": "https://atidim.org/program/lohamim/", "quote": "התוכנית נועדה לשמש כמקפצה הראשונה שלכם לאזרחות וההשתתפות בה היא חד-פעמית.", "source": "official", "cycle": "" },
+      { "field": "other", "current": "internalNotes 14.12: Network Security & Cloud (חיפה/עכו) ופרסום ושיווק דיגיטלי (ת\"א) — דצמבר 2026; אין DevOps", "found": "Network Security & Cloud — ינואר 2027; פרסום ושיווק דיגיטלי — ינואר 2027; נוסף \"פיתוח DevOps\" — מרץ 2027, 5 חודשים, רמת גן. שאר המסלולים ללא שינוי", "verdict": "changed", "url": "https://atidim.org/program/lohamim/", "quote": "פיתוח DevOps ... מרץ 20275 חודשיםרמת גן | Network Security & Cloud בשיתוף חברת גב מערכות, לגוף ביטחוני מוביל בצפון ... ינואר 2027חיפה/עכו3.5 חודשים | פרסום ושיווק דיגיטלי ... ינואר 20273 חודשיםתל אביב", "source": "official", "cycle": "מחזורי ינואר–מרץ 2027" },
+      { "field": "link", "current": "https://atidim.org/program/lohamim/?utm_source=partners&...", "found": "עובד", "verdict": "confirmed", "url": "https://atidim.org/program/lohamim/", "quote": "תוכנית מטכ”לית המעניקה ללוחמים וללוחמות משוחררים, את המסלול המהיר והאיכותי ביותר לקריירה טכנולוגית מובילה.", "source": "official", "cycle": "" }
+    ],
+    "blocked_urls": [],
+    "note": "התנאים והסבסוד מאושרים. השתנו המחזורים: שני מסלולי דצמבר נדחו לינואר 2027 ונוסף מסלול DevOps (מרץ 2027, רמת גן) — רלוונטי ל-cycleNote של קורסי lohamim-*. עדיין אין דדליין להגשה."
+  },
+  {
+    "id": "yoel",
+    "overall": "confirmed",
+    "fields": [
+      { "field": "who", "current": "(what) ליוצאי אתיופיה שנכנסים דרך המכינה של בר-אילן", "found": "מאושר", "verdict": "confirmed", "url": "https://mechina-kda.biu.ac.il/Ethiopian_immigrants_in_academy", "quote": "התכנית מיועדת לסטודנטים במכינה, בעלי שאיפות אקדמיות גבוהות ויכולת השקעה אינטנסיבית לאורך כל הלימודים.", "source": "official", "cycle": "" },
+      { "field": "other", "current": "covers: מלגה למעונות, תגבור, ליווי, מנטור, סיוע בתעסוקה; מופעלת ע\"י חיבורים", "found": "מאושר", "verdict": "confirmed", "url": "https://mechina-kda.biu.ac.il/Ethiopian_immigrants_in_academy", "quote": "מלגה לסיוע במימון המעונות | תגבור לימודי יומיומי אחרי שעות הלימודים במכינה | ליווי מנטור במהלך התואר | התכנית הוקמה ומופעלת על ידי עמותת \"חיבורים – חינוך בונה חברה\".", "source": "official", "cycle": "" },
+      { "field": "status", "current": "needs-check", "found": "פתיחת התוכנית מותנית במספר משתתפים; אין מועדי הרשמה ואין סכום. הדף עודכן לאחרונה 08/01/2026", "verdict": "confirmed", "url": "https://mechina-kda.biu.ac.il/Ethiopian_immigrants_in_academy", "quote": "*** פתיחת התוכנית מותנית במס' המשתתפים. | תאריך עדכון אחרון : 08/01/2026", "source": "official", "cycle": "" },
+      { "field": "other", "current": "contact: חסר", "found": "מנהלת התוכנית: רוני מוהר 052-2649021", "verdict": "changed", "url": "https://mechina-kda.biu.ac.il/Ethiopian_immigrants_in_academy", "quote": "ליצירת קשר: מנהלת התוכנית רוני מוהר 052-2649021", "source": "official", "cycle": "" },
+      { "field": "link", "current": "https://mechina-kda.biu.ac.il/Ethiopian_immigrants_in_academy", "found": "עובד", "verdict": "confirmed", "url": "https://mechina-kda.biu.ac.il/Ethiopian_immigrants_in_academy", "quote": "", "source": "official", "cycle": "" }
+    ],
+    "blocked_urls": [],
+    "note": "התיאור תואם את הדף (עודכן 8.1.2026). נוסף טלפון של מנהלת התוכנית (חסר אצלנו). תנאי קבלה, סכום ומועדים — לא מפורסמים."
+  }
+]

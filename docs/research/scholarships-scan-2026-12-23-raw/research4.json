@@ -1,0 +1,536 @@
+[
+  {
+    "id": "mod-hitech",
+    "overall": "changes",
+    "fields": [
+      {
+        "field": "link",
+        "current": "https://www.hachvana.mod.gov.il/MainEducation/HighTech/Pages/default.aspx",
+        "found": "הקישור עובד; העמוד מונה 7 קורסים + תכנית לוחמים להייטק + הכשרות AI",
+        "verdict": "confirmed",
+        "url": "https://www.hachvana.mod.gov.il/MainEducation/HighTech/Pages/default.aspx",
+        "quote": "קורס אבטחת מידע וסייבר - ITQ\nקורס DEVNET מומחה תשתיות CISCO - מכללת ITQ\nקורס מיישם הגנת סייבר - מכללת קרנליוס\nקורס DATA SCIENCE – מומחה לניתוח נתונים ומידע\nקורס הטמעת מערכות AI\nקורס Data & AI Analytics - מכללת נאיה\nקורס DEVNET מומחה תשתיות CISCO - מכללת IITC",
+        "source": "official",
+        "cycle": "מחזורים דצמבר 2026 – מרץ 2027"
+      },
+      {
+        "field": "other",
+        "current": "internalNotes: מפעילים ITQ, קרנליוס, אנליזה, בנתיבי אודי, Mission AI",
+        "found": "המפעילים ברשימה היום: ITQ (×2), קרנליוס (×2), אנליזה (DATA SCIENCE בזום), נאיה (חדש), IITC (חדש). בנתיבי אודי ו-Mission AI אינם ברשימה.",
+        "verdict": "changed",
+        "url": "https://www.hachvana.mod.gov.il/MainEducation/HighTech/Pages/default.aspx",
+        "quote": "קורס Data & AI Analytics - מכללת נאיה\nקורס DEVNET מומחה תשתיות CISCO - מכללת IITC",
+        "source": "official",
+        "cycle": "דצמבר 2026"
+      },
+      {
+        "field": "amount",
+        "current": "השתתפות עצמית 980–2,000 ₪ מהפיקדון",
+        "found": "השתתפות עצמית 500–2,000 ₪ (כלל האוכלוסייה 1,000–2,000; אוכלוסיות ייחודיות/לוחמים/בודדים 500–1,400). ניתן לממן מהפיקדון.",
+        "verdict": "changed",
+        "url": "https://www.hachvana.mod.gov.il/MainEducation/HighTech/Pages/Data-%26-AI-Analytics-Course.aspx",
+        "quote": "•​ השתתפות עצמית בסך 1,000 ₪ לחיילות וחיילים משוחררים מאוכלוסיית כלל צה\"ל.\n•​​ השתתפות עצמית בסך 500 ₪ לחיילות וחיילים משוחררים מאוכלוסייה ייחודית (ניתן לממן את ההשתתפות העצמית מכספי הפיקדון האישי).",
+        "source": "official",
+        "cycle": "מחזור 27.12.2026"
+      },
+      {
+        "field": "amount",
+        "current": "הגבול העליון 2,000 ₪",
+        "found": "2,000 ₪ (DEVNET ב-ITQ), 1,400 לאוכלוסיות מיוחדות",
+        "verdict": "confirmed",
+        "url": "https://www.hachvana.mod.gov.il/MainEducation/HighTech/Pages/DEVNET-course.aspx",
+        "quote": "השתתפות עצמית​, אותה ניתן לממן מכספי הפיקדון האישי, בסך 2000 ₪ בלבד ולאוכלוסיות מיוחדות – 1,400 ₪ בלבד.",
+        "source": "official",
+        "cycle": "מחזור 04.01.2027"
+      },
+      {
+        "field": "amount",
+        "current": "ITQ סייבר / קרנליוס / IITC / אנליזה — דוגמאות נוספות",
+        "found": "ITQ סייבר 1,000 · קרנליוס סייבר 1,000 · IITC 1,000 · AI (קרנליוס) 1,500 (לוחמים/בודדים 1,000) · DATA SCIENCE (אנליזה) 1,000 (לוחמים/בודדים 500)",
+        "verdict": "changed",
+        "url": "https://www.hachvana.mod.gov.il/MainEducation/ProfessionalTraining/Pages/data-SCIENCE-course.aspx",
+        "quote": "השתתפות עצמית, אותה ניתן לממן מכספי הפיקדון האישי, בסך 1,000 ₪ בלבד. ללוחמות ולוחמים ולחיילות וחיילים בודדים משוחררים - 500 ש\"ח בלבד.",
+        "source": "official",
+        "cycle": "מחזור 03.01.2027"
+      },
+      {
+        "field": "other",
+        "current": "catch: מענק התמדה 5,000 ₪ בחלק מהקורסים",
+        "found": "5,000 ₪ ב-ITQ סייבר, ITQ DEVNET, קרנליוס סייבר; 4,000 ₪ בקורס AI ובקורס DATA SCIENCE; בנאיה וב-IITC לא מוזכר מענק התמדה",
+        "verdict": "changed",
+        "url": "https://www.hachvana.mod.gov.il/MainEducation/HighTech/Pages/ai-course.aspx",
+        "quote": "•​​ מענק התמדה על סך 4,000 ₪ יינתן  לאוכלוסיות ייחודיות לאחר סיום ההכשרה ועמידה מלאה בתנאי נוכחות.",
+        "source": "official",
+        "cycle": "מחזור 28.3.2027"
+      },
+      {
+        "field": "other",
+        "current": "מענק התמדה 5,000 ₪",
+        "found": "5,000 ₪ עדיין קיים בקורסי ITQ וקרנליוס סייבר",
+        "verdict": "confirmed",
+        "url": "https://www.hachvana.mod.gov.il/MainEducation/HighTech/Pages/cybersecuritycourse.aspx",
+        "quote": "•​ מענק התמדה על סך 5,000 ₪ יינתן  לאוכלוסיות ייחודיות לאחר סיום ההכשרה ועמידה מלאה בתנאי נוכחות.",
+        "source": "official",
+        "cycle": "מחזור 23.2.2027"
+      },
+      {
+        "field": "who",
+        "current": "משוחררים עד 5 שנים מהשחרור · בודדים ומילואימניקים פעילים עד 10 שנים",
+        "found": "זהה, וכולל במפורש מסיימי שירות לאומי-אזרחי",
+        "verdict": "confirmed",
+        "url": "https://www.hachvana.mod.gov.il/MainEducation/HighTech/Pages/cybersecuritycourse.aspx",
+        "quote": "• חיילות וחיילים משוחררים ומסיימי שירות לאומי-אזרחי, עד 5 שנים מעת סיום שירותם הסדיר.\n• חיילות וחיילים בודדים משוחררים ומשרתי מילואים פעילים, עד 10 שנים מעת סיום שירותם הסדיר.",
+        "source": "official",
+        "cycle": "מחזור 23.2.2027"
+      },
+      {
+        "field": "other",
+        "current": "רוב הקורסים בשעות בוקר",
+        "found": "כל הקורסים בבוקר; DATA SCIENCE של אנליזה מקוון בזום (בוקר)",
+        "verdict": "confirmed",
+        "url": "https://www.hachvana.mod.gov.il/MainEducation/HighTech/Pages/cybersecuritycourse.aspx",
+        "quote": "לימודי בוקר, בין השעות 09:00-16:30",
+        "source": "official",
+        "cycle": "מחזור 23.2.2027"
+      }
+    ],
+    "blocked_urls": [],
+    "note": "התוכנית פעילה, והזכאות לא השתנתה. טווח ההשתתפות העצמית מתחיל היום ב-500 ₪ ולא ב-980. מענק ההתמדה הוא 4,000 או 5,000 ₪, ובשני קורסים אין מענק כזה. הרשימה מונה עדיין 7 קורסים, אבל בנתיבי אודי ו-Mission AI ירדו ממנה ובמקומם נכנסו נאיה ו-IITC. כדאי להצליב עם courses.ts."
+  },
+  {
+    "id": "atidaim",
+    "overall": "changes",
+    "fields": [
+      {
+        "field": "link",
+        "current": "https://www.atidaim.co.il/",
+        "found": "https://atidim.org/program/atidaim/ — הדומיין הישן לא קיים (DNS_PROBE_FINISHED_NXDOMAIN)",
+        "verdict": "changed",
+        "url": "https://atidim.org/program/atidaim/",
+        "quote": "עתידאים\nהמסלול הקצר ביותר בישראל לתואר הנדסאי (17 חודשים בלבד!) עם קריירה מובטחת שמחכה בקצה.",
+        "source": "official",
+        "cycle": "2026"
+      },
+      {
+        "field": "status",
+        "current": "needs-check",
+        "found": "התוכנית פעילה, ויש בה כיתות פתוחות להרשמה. שלוש הכיתות שמוצגות הן מכטרוניקה (רפאל), מכטרוניקה (תעשייה אווירית / מנועי בית שמש, רק לפצועי צה״ל) וחשמל (קמ״ג). אף אחת מהן אינה תוכנה או IT.",
+        "verdict": "changed",
+        "url": "https://atidim.org/program/atidaim/",
+        "quote": "כיתות פתוחות להרשמה\nהנדסאי מכטרוניקה, עם קריירה ברפאל (בצפון)\n...\nהנדסאי מכטרוניקה, עם קריירה בתעשייה אווירית/ מנועי בית שמש\n...\nמסלול ייעודי עבור פצועי צה\"ל המוכרים/ בתהליך הכרה במשרד הביטחון.\n...\nהנדסאי חשמל, עם קריירה בקמ״ג (הכור)",
+        "source": "official",
+        "cycle": "2026"
+      },
+      {
+        "field": "amount",
+        "current": "מימון מלא + מלגה חודשית (סכום לא ידוע)",
+        "found": "מימון 100% שכר לימוד + מלגת קיום חודשית; סך הכל כ-38,000 ₪",
+        "verdict": "changed",
+        "url": "https://atidim.org/program/atidaim/",
+        "quote": "מעטפת כלכלית\n מימון שכר לימוד וסיוע כלכלי בסך כ-38,000₪",
+        "source": "official",
+        "cycle": "2026"
+      },
+      {
+        "field": "who",
+        "current": "צעירים מהפריפריה; בגרות חלקית — מתמטיקה 3, אנגלית 3, עברית 2; מכינת רענון במתמטיקה וראיון אישי",
+        "found": "תנאי הסף 3/3/2 אומתו. הקלות למועמדים בני 30+. עדיפות לפריפריה, לא תנאי. במקום \"מכינת רענון וראיון\" — תהליך מיון בשיתוף המעסיק.",
+        "verdict": "changed",
+        "url": "https://atidim.org/program/atidaim/",
+        "quote": "ניתנת עדיפות לתושבי הפריפריה הגיאוגרפית והחברתית, מתוך מטרה לייצר מוביליות חברתית. מהם תנאי הקבלה? תנאי הסף ללימודים הם בגרות במתמטיקה (לפחות 3 יח\"ל), באנגלית (לפחות 3 יח\"ל) ובעברית (לפחות 2 יח\"ל). ינתנו הקלות למועמדים בני 30+. * תנאי הקבלה עשויים להשתנות, בהתאם להנחיות המכון הממשלתי להכשרה טכנולוגית (מה\"ט). מעבר לכך, נדרש מעבר תהליך המיון לתכנית, בשיתוף המעסיק.",
+        "source": "official",
+        "cycle": "2026"
+      },
+      {
+        "field": "other",
+        "current": "catch: בנויה סביב מעסיק ספציפי",
+        "found": "מתחייבים לעבוד אצל המעסיק לתקופה מוגדרת. התוכנית נמשכת 17 חודשים בלימודי בוקר. התחומים: מכונות, חשמל, אלקטרוניקה ומכטרוניקה.",
+        "verdict": "confirmed",
+        "url": "https://atidim.org/program/atidaim/",
+        "quote": "האם אני חייב להתחייב למעסיק? כן. מאחר והמעסיק משקיע משאבים רבים בהכשרה ובמלגות וכן משריין תקנים עבור הבוגרים המשתתפים בתוכנית מתחייבים לעבודה בחברה לתקופה מוגדרת מסיום הלימודים. אילו תחומים ניתן ללמוד? המסלולים נפתחים בהתאם לדרישות המעסיקים והביקוש בשוק. רוב ההכשרות שלנו הן בתחומי: מכונות, חשמל, אלקטרוניקה, מכטרוניקה ועוד.",
+        "source": "official",
+        "cycle": "2026"
+      }
+    ],
+    "blocked_urls": ["https://www.atidaim.co.il/ (הדומיין לא קיים)"],
+    "note": "הקישור מת, והתוכנית עברה לאתר עתידים. תנאי הבגרות החלקית 3/3/2 אומתו מהמקור הרשמי, ויש הקלות לבני 30+. המעטפת הכספית היא כ-38,000 ₪, והלימודים 17 חודשים בבוקר עם התחייבות למעסיק. כל הכיתות הפתוחות כרגע הן מכטרוניקה וחשמל ולא תוכנה, אז הן רלוונטיות בעיקר לתחום החומרה."
+  },
+  {
+    "id": "hackeru-miluim",
+    "overall": "changes",
+    "fields": [
+      {
+        "field": "link",
+        "current": "https://bit.ly/4q3EJWT",
+        "found": "מפנה ל-https://leads.hackeru.co.il/it-networking-joint/ (עובד)",
+        "verdict": "confirmed",
+        "url": "https://leads.hackeru.co.il/it-networking-joint/",
+        "quote": "בלעדי למשרתי מילואים ב'חרבות ברזל' \nקורס ניהול רשתות ו-IT בענן בשיתוף החברות המגייסות:\nNess ,Malam Team ו-OMC.\nHackerU וארגון הג'וינט מציגים:",
+        "source": "official",
+        "cycle": "מחזור 4.10.2026"
+      },
+      {
+        "field": "who",
+        "current": "משרתי ומשרתות מילואים",
+        "found": "לפחות 30 ימי מילואים בחרבות ברזל, ומגורים ברשות באשכול חברתי-כלכלי 0–6 (הזכאות נבדקת לפי כתובת המגורים). הקורס פתוח גם בלי רקע טכנולוגי, אבל דורש אנגלית טובה.",
+        "verdict": "changed",
+        "url": "https://leads.hackeru.co.il/it-networking-joint/",
+        "quote": "משרתי מילואים ב'חרבות ברזל'\nששירתו לפחות 30 יום במלחמה, ומתגוררים ברשויות באשכול סוציו-אקונומי 0-6.",
+        "source": "official",
+        "cycle": "מחזור 4.10.2026"
+      },
+      {
+        "field": "amount",
+        "current": "500",
+        "found": "500 ₪",
+        "verdict": "confirmed",
+        "url": "https://leads.hackeru.co.il/it-networking-joint/",
+        "quote": "זכאות לסבסוד ענק: קורס מלא ב-500 ₪ בלבד!",
+        "source": "official",
+        "cycle": "מחזור 4.10.2026"
+      },
+      {
+        "field": "opensAt",
+        "current": "(אין) — catch: לימודי בוקר",
+        "found": "המחזור המפורסם נפתח ב-4.10.2026, כלומר כבר התחיל. מחזור הבא לא פורסם. 2.5 חודשים, 200 שעות, ימים א׳ ג׳ ה׳ 09:00–15:00, פרונטלי ברמת גן.",
+        "verdict": "changed",
+        "url": "https://leads.hackeru.co.il/it-networking-joint/",
+        "quote": "משך ההכשרה\n2.5 חודשים | 200 שעות\nלמידה מעשית \nתאריך פתיחה\n04/10/26  \nימים א', ג', ה' | 9:00-15:00\nמסלול פרונטלי\nמתחם הבורסה ברמת גן בסמוך לתחנת רכבת סבידור מרכז",
+        "source": "official",
+        "cycle": "מחזור 4.10.2026 (עבר)"
+      },
+      {
+        "field": "other",
+        "current": "what: הכשרה לניהול רשתות IT; מעסיקים נס, OMC, מלם תים",
+        "found": "ניהול רשתות ו-IT בענן (Linux, Windows Server, M365, Azure AZ-104, AWS). ראיונות עבודה אצל השותפים ניתנים רק למי שמתאים — אין קליטה מובטחת.",
+        "verdict": "confirmed",
+        "url": "https://leads.hackeru.co.il/it-networking-joint/",
+        "quote": "הזדמנות להשתלב בתעשייה דרך הדלת הראשית: ראיונות עבודה אצל השותפות שלנו למתאימים",
+        "source": "official",
+        "cycle": "מחזור 4.10.2026"
+      }
+    ],
+    "blocked_urls": [],
+    "note": "התוכנית קיימת והמחיר 500 ₪ אומת. הזכאות צרה בהרבה ממה שכתוב אצלנו: לפחות 30 ימי מילואים בחרבות ברזל וגם מגורים באשכול 0–6. המחזור שפורסם נפתח ב-4.10.2026, ואין מחזור הבא — כדאי לסמן ״לבדוק מחזור הבא״."
+  },
+  {
+    "id": "leviathan",
+    "overall": "changes",
+    "fields": [
+      {
+        "field": "status",
+        "current": "active",
+        "found": "המלגה ממשיכה לתשפ״ז. ההגשה לתשפ״ז הסתיימה, ועוד לא פורסם מועד לתשפ״ח.",
+        "verdict": "confirmed",
+        "url": "https://leviathanproject.co.il/scholarships/",
+        "quote": "מועד ההגשה לשנת הלימודים האקדמית 26-27 הסתיים.",
+        "source": "official",
+        "cycle": "תשפ\"ז / 2026-27"
+      },
+      {
+        "field": "closesAt",
+        "current": {"d": 10, "m": 9},
+        "found": "תאריך הסגירה לא מופיע בעמוד, כתוב רק ״הסתיים״",
+        "verdict": "not-found",
+        "url": "https://leviathanproject.co.il/scholarships/",
+        "quote": "מועד ההגשה לשנת הלימודים האקדמית 26-27 הסתיים.",
+        "source": "official",
+        "cycle": "תשפ\"ז / 2026-27"
+      },
+      {
+        "field": "amount",
+        "current": "11000 (תואר שני עד 14,000)",
+        "found": "עד 11,000 ₪ לתואר ראשון משנה ב׳ ומעלה, ועד 14,000 ₪ לתארים מתקדמים. הסכום נקבע לפי שכר הלימוד המאושר.",
+        "verdict": "confirmed",
+        "url": "https://leviathanproject.co.il/scholarships/",
+        "quote": "תואר ראשון (שנה שנייה ומעלה): עד 11,000 ש\"ח.\nתארים מתקדמים: עד 14,000 ש\"ח.\nסכום המלגה נקבע בהתאם לשכר הלימוד המאושר במוסד הלימודים.",
+        "source": "official",
+        "cycle": "תשפ\"ז / 2026-27"
+      },
+      {
+        "field": "who",
+        "current": "רק תושבי חדרה, זכרון יעקב, דלית אל-כרמל ויישובי חוף הכרמל, שלוש שנות מגורים לפחות",
+        "found": "רשימת היישובים רחבה יותר: אור עקיבא, בנימינה/גבעת עדה, ג'יסר א-זרקא, דלית אל כרמל, זכרון יעקב, חדרה, יישובי המועצה האזורית חוף הכרמל, טירת הכרמל, עוספייה, פורדיס ופרדס חנה/כרכור. נדרשות לפחות 3 שנות מגורים. המלגה פתוחה גם למוסדות מה״ט.",
+        "verdict": "changed",
+        "url": "https://leviathanproject.co.il/scholarships/",
+        "quote": "המלגות מוצעות לתושבי קבע (לפחות שלוש שנים) ביישובים: אור עקיבא, בנימינה/גבעת עדה, ג'יסר א-זרקא, דלית אל כרמל, זכרון יעקב, חדרה, ישובי המועצה האזורית חוף הכרמל, טירת הכרמל, עוספייה, פורדיס, ופרדס חנה/כרכור.",
+        "source": "official",
+        "cycle": "תשפ\"ז / 2026-27"
+      },
+      {
+        "field": "annualHours",
+        "current": 120,
+        "found": "120 שעות, בשתי פעימות (60 ו-120)",
+        "verdict": "confirmed",
+        "url": "https://leviathanproject.co.il/scholarships/",
+        "quote": "ביצוע 120 שעות התנדבות במהלך השנה בהדרכה ובפעילויות נוספות בבוסתן תם, ולעבור הכשרה לפי דרישות בוסתן תם.\nהמלגות יינתנו בשתי פעימות:\nהראשונה לאחר השלמת לפחות 60 שעות התנדבות בתום הסמסטר הראשון",
+        "source": "official",
+        "cycle": "תשפ\"ז / 2026-27"
+      },
+      {
+        "field": "other",
+        "current": "catch: \"בוסתן טום\"",
+        "found": "השם הנכון: בוסתן תם",
+        "verdict": "changed",
+        "url": "https://leviathanproject.co.il/scholarships/",
+        "quote": "ובוסתן תם – מיזם ׳מלגות לוויתן׳ ע״ש סרן תם פרקש ז״ל.",
+        "source": "official",
+        "cycle": "תשפ\"ז / 2026-27"
+      },
+      {
+        "field": "other",
+        "current": "internalNotes: לפחות 40% לנשים",
+        "found": "אומת",
+        "verdict": "confirmed",
+        "url": "https://leviathanproject.co.il/scholarships/",
+        "quote": "לפחות 40% ממקבלי המלגות יהיו נשים.",
+        "source": "official",
+        "cycle": "תשפ\"ז / 2026-27"
+      }
+    ],
+    "blocked_urls": [],
+    "note": "הסכום, השעות והפעימות אומתו. רשימת היישובים הזכאים רחבה יותר ממה שכתוב אצלנו: גם אור עקיבא, בנימינה, טירת הכרמל, פרדס חנה ועוד. ההגשה לתשפ״ז הסתיימה, ותאריך 10.9 לא מופיע בעמוד, אז אי אפשר לאשר אותו."
+  },
+  {
+    "id": "poalim-success",
+    "overall": "changes",
+    "fields": [
+      {
+        "field": "closesAt",
+        "current": {"d": 30, "m": 8},
+        "found": "30.8.2026 (ההרשמה סגורה כעת)",
+        "verdict": "confirmed",
+        "url": "https://www.e4e.org.il/poalim-for-success/",
+        "quote": "מתי נסגרת ההרשמה? ההרשמה נסגרת ב-30.8.26",
+        "source": "official",
+        "cycle": "תשפ\"ז / 2026"
+      },
+      {
+        "field": "status",
+        "current": "active",
+        "found": "ההרשמה לתשפ״ז סגורה",
+        "verdict": "confirmed",
+        "url": "https://www.e4e.org.il/poalim-for-success/",
+        "quote": "ההרשמה למלגת\nפועלים להצלחה נסגרה",
+        "source": "official",
+        "cycle": "תשפ\"ז / 2026"
+      },
+      {
+        "field": "amount",
+        "current": 10000,
+        "found": "10,000 ₪, ל-120 סטודנטים",
+        "verdict": "confirmed",
+        "url": "https://www.e4e.org.il/poalim-for-success/",
+        "quote": "רק 120 סטודנטים וסטודנטיות יזכו במלגה בסך 10,000 ₪.",
+        "source": "official",
+        "cycle": "תשפ\"ז / 2026"
+      },
+      {
+        "field": "annualHours",
+        "current": 140,
+        "found": "140 שעות: כ-100 הדרכה ב-55 מרכזים, וכ-40 פיתוח קריירה",
+        "verdict": "confirmed",
+        "url": "https://www.e4e.org.il/poalim-for-success/",
+        "quote": "הפעילות כוללת כ־3 שעות התנדבות שבועיות בממוצע לאורך שנת הלימודים, בנוסף להשתתפות במפגשי ההכשרה. סה\"כ 140 שעות בשנה",
+        "source": "official",
+        "cycle": "תשפ\"ז / 2026"
+      },
+      {
+        "field": "who",
+        "current": "משנה ב׳ או ג׳ בלבד; פתוחה למכללות הנדסאים; עדיפות למילואים ולפריפריה",
+        "found": "בגוף העמוד כתוב שנה ב׳ או ג׳ לתואר ראשון וגם מכללות הנדסאים של מה״ט. בשאלות הנפוצות כתוב שגם שנה א׳, תואר שני והנדסאים יכולים להגיש, ״בהתאם לתנאי התוכנית״. העדיפות למילואים ולפריפריה אומתה.",
+        "verdict": "changed",
+        "url": "https://www.e4e.org.il/poalim-for-success/",
+        "quote": "האם ניתן להגיש מועמדות גם בשנה א'? כן, אך בהתאם לתנאי התוכנית.",
+        "source": "official",
+        "cycle": "תשפ\"ז / 2026"
+      },
+      {
+        "field": "who",
+        "current": "עדיפות למשרתי מילואים ולפריפריה",
+        "found": "אומת",
+        "verdict": "confirmed",
+        "url": "https://www.e4e.org.il/poalim-for-success/",
+        "quote": "השנה ינתן דגש מיוחד למשרתי ומשרתות המילואים ותינתן עדיפות לסטודנטים ולסטודנטיות מהפריפריה החברתית או הגיאוגרפית.",
+        "source": "official",
+        "cycle": "תשפ\"ז / 2026"
+      },
+      {
+        "field": "other",
+        "current": "what: בשיתוף בנק הפועלים וחינוך למצוינות",
+        "found": "שם העמותה: חינוך לפסגות (לא ״חינוך למצוינות״)",
+        "verdict": "changed",
+        "url": "https://www.e4e.org.il/poalim-for-success/",
+        "quote": "התנסות מעשית בהדרכת ילדים ובני נוער במרכזי המצוינות של עמותת חינוך לפסגות.",
+        "source": "official",
+        "cycle": "תשפ\"ז / 2026"
+      }
+    ],
+    "blocked_urls": [],
+    "note": "כל הנתונים המרכזיים אומתו: 10,000 ₪, 120 מלגות, 140 שעות ותאריך סגירה 30.8.26. ההרשמה לתשפ״ז סגורה. שני תיקונים נדרשים: שם השותפה הוא ״חינוך לפסגות״, וה-FAQ מרכך את ״שנה ב׳–ג׳ בלבד״."
+  },
+  {
+    "id": "derech-ami",
+    "overall": "changes",
+    "fields": [
+      {
+        "field": "amount",
+        "current": "עד 10,000 ₪; בחלק מהמרכזים 5,000",
+        "found": "עד 10,000/5,000 ₪ לפי מיקום המרכז; 10,000 במרכזים עם מימון מפעל הפיס",
+        "verdict": "confirmed",
+        "url": "https://amiway.org.il/registration/",
+        "quote": "מלגות לסטודנטים/יות\nעד 10,000/5,000 ₪\n\n(משתנה בהתאם למיקום המרכז, פרטים בהמשך)",
+        "source": "official",
+        "cycle": "לא צוינה שנה בעמוד"
+      },
+      {
+        "field": "who",
+        "current": "גילאי 20–35, בוגרי החינוך הממלכתי, ראיון",
+        "found": "אומת",
+        "verdict": "confirmed",
+        "url": "https://amiway.org.il/registration/",
+        "quote": "המלגה מיועדת לבוגרי החינוך הממלכתי\nהתכנית מיועדת לגילאי 20-35\nערב בשבוע",
+        "source": "official",
+        "cycle": "לא צוינה שנה בעמוד"
+      },
+      {
+        "field": "other",
+        "current": "הקבלה כוללת ראיון",
+        "found": "אומת",
+        "verdict": "confirmed",
+        "url": "https://amiway.org.il/registration/",
+        "quote": "*הקבלה לתכנית מותנית בראיון.",
+        "source": "official",
+        "cycle": "לא צוינה שנה בעמוד"
+      },
+      {
+        "field": "other",
+        "current": "what: 23 מרכזים",
+        "found": "21 מרכזים (דף הבית); בטופס ההרשמה 20 אפשרויות סניף",
+        "verdict": "changed",
+        "url": "https://amiway.org.il/",
+        "quote": "21\nמרכזים\n5\nאזורים\n₪10,000\nמלגה שנתית",
+        "source": "official",
+        "cycle": "2026"
+      },
+      {
+        "field": "opensAt",
+        "current": {"d": 18, "m": 8},
+        "found": "הטופס פתוח כעת, ואין בעמוד מועד פתיחה או סגירה",
+        "verdict": "not-found",
+        "url": "https://amiway.org.il/registration/",
+        "quote": "",
+        "source": "official",
+        "cycle": ""
+      },
+      {
+        "field": "annualHours",
+        "current": 120,
+        "found": "השעות לא פורסמו כמספר, כתוב רק ״ערב בשבוע״",
+        "verdict": "not-found",
+        "url": "https://amiway.org.il/registration/",
+        "quote": "ערב בשבוע",
+        "source": "official",
+        "cycle": ""
+      }
+    ],
+    "blocked_urls": [],
+    "note": "הסכום, גילאי 20–35, החינוך הממלכתי והראיון אומתו, וטופס ההרשמה פתוח. מספר המרכזים הוא 21 ולא 23. מועד הפתיחה 18.8 ומספר השעות לא מופיעים באתר."
+  },
+  {
+    "id": "nefesh-yehudi",
+    "overall": "changes",
+    "fields": [
+      {
+        "field": "link",
+        "current": "https://www.study.co.il/P45542/ (משני)",
+        "found": "האתר הרשמי הוא https://nefeshyehudi.co.il/, וההרשמה ב-https://rishum.nefesh-yehudi.org/registration/step1 (״הרשמה לשנה ה'תשפ״ז״)",
+        "verdict": "changed",
+        "url": "https://nefeshyehudi.co.il/",
+        "quote": "הרשמה לשנה ה'תשפ״ז",
+        "source": "official",
+        "cycle": "תשפ\"ז"
+      },
+      {
+        "field": "annualHours",
+        "current": 138,
+        "found": "138 שעות בשנה",
+        "verdict": "confirmed",
+        "url": "https://nefeshyehudi.co.il/%d7%90%d7%95%d7%93%d7%95%d7%aa/",
+        "quote": "כל סטודנט הנרשם לתכנית משתתף בפעילות בהיקף של 138 שעות שנתיות.",
+        "source": "official",
+        "cycle": "לא צוינה שנה (עמוד אודות; האתר נבנה 2018)"
+      },
+      {
+        "field": "amount",
+        "current": "10000 (5,000–10,000 לפי מרכז)",
+        "found": "5,000 ₪ לשנה. האתר הרשמי לא מזכיר 10,000.",
+        "verdict": "changed",
+        "url": "https://nefeshyehudi.co.il/%d7%90%d7%95%d7%93%d7%95%d7%aa/",
+        "quote": "תכנית הלימודים נושאת מלגת תמיכה כלכלית לסטודנט של 5000₪ בשנה.",
+        "source": "official",
+        "cycle": "לא צוינה שנה (עמוד אודות; ייתכן שאינו מעודכן)"
+      },
+      {
+        "field": "other",
+        "current": "what: מפגשים שבועיים",
+        "found": "מפגשים שבועיים ב-30 סניפים, וגם סופי שבוע וסיורי מורשת",
+        "verdict": "confirmed",
+        "url": "https://nefeshyehudi.co.il/%d7%90%d7%95%d7%93%d7%95%d7%aa/",
+        "quote": "בכל אחד מ 30 הסניפים נערכים מפגשים שבועיים הכוללים הרצאות, קבוצות דיון בחברותא, סדנאות, ופעילויות חווייתיות.",
+        "source": "official",
+        "cycle": "לא צוינה שנה"
+      }
+    ],
+    "blocked_urls": [],
+    "note": "התוכנית פעילה, וההרשמה לתשפ״ז פתוחה באתר הרשמי. 138 השעות אומתו. הסכום באתר הרשמי הוא 5,000 ₪ לשנה ולא עד 10,000, אבל עמוד האודות עשוי להיות ישן, אז כדאי לבדוק בטלפון לפני שמעדכנים."
+  },
+  {
+    "id": "chabad-campus",
+    "overall": "could-not-verify",
+    "fields": [
+      {
+        "field": "link",
+        "current": "https://chabadbacampus.co.il/",
+        "found": "הקישור עובד, טופס ההרשמה פעיל, והמלגה קיימת כקורס ״מבט אל החיים״",
+        "verdict": "confirmed",
+        "url": "https://chabadbacampus.co.il/",
+        "quote": "רישום למלגה כאן!\nהמלגה שנותנת לכם משהו מעבר לתואר",
+        "source": "official",
+        "cycle": "2026"
+      },
+      {
+        "field": "amount",
+        "current": 1500,
+        "found": "האתר לא מפרסם סכום",
+        "verdict": "not-found",
+        "url": "https://chabadbacampus.co.il/",
+        "quote": "",
+        "source": "official",
+        "cycle": ""
+      },
+      {
+        "field": "annualHours",
+        "current": 22,
+        "found": "האתר לא מפרסם את מספר המפגשים או את משכם",
+        "verdict": "not-found",
+        "url": "https://chabadbacampus.co.il/",
+        "quote": "",
+        "source": "official",
+        "cycle": ""
+      },
+      {
+        "field": "who",
+        "current": "(ללא) — קיימת כמעט בכל מוסד",
+        "found": "כל סטודנט/ית שעבר/ה ראיון התאמה. רק לסטודנטים, ופעם אחת בכל מסלול. ההרשמה לפי מקום פנוי. בטופס מופיעים כ-50 מוסדות.",
+        "verdict": "confirmed",
+        "url": "https://chabadbacampus.co.il/",
+        "quote": "האם כל סטודנט יכול להשתתף? כל סטודנט שעבר ראיון התאמה ... ניתן להצטרף לכל מסלול פעם אחת. ... עד מתי אפשר להצטרף? ההרשמה על בסיס מקום פנוי והמקומות מתמלאים די מהר.",
+        "source": "official",
+        "cycle": "2026"
+      }
+    ],
+    "blocked_urls": [],
+    "note": "האתר פעיל ואפשר להירשם בו לפי מקום פנוי, אחרי ראיון התאמה. הסכום (1,500 ₪) ומספר השעות (22) לא מפורסמים באתר הרשמי, ולכן לא אומתו."
+  }
+]

@@ -1,0 +1,423 @@
+[
+  {
+    "claim_id": "bgu-social:link:0",
+    "verdict": "upheld",
+    "quote_found": true,
+    "page_current": true,
+    "official": true,
+    "evidence_quote": "המחלקה למעורבות חברתית ... תל\"ם - תוכנית לפיתוח מנהיגות | קרן גרוס | תוכנית קליין",
+    "evidence_url": "https://www.bgu.ac.il/community-engagement/social-outreach/",
+    "reason": "אומת: הקישור הישן מחזיר 302 לדף הבית www.bgu.ac.il/, והדף החדש של המחלקה קיים ומקשר לתל\"ם, קרן גרוס וקליין (דף הנחיתה עצמו כללי, בלי פרטי מלגה)."
+  },
+  {
+    "claim_id": "bgu-social:amount:1",
+    "verdict": "upheld",
+    "quote_found": true,
+    "page_current": true,
+    "official": true,
+    "evidence_quote": "גובה המלגה: 11,000 ש\"ח לשנת פעילות. | גובה המלגה: 9,000 ₪ לסטודנטים שיפעלו בבאר שבע. 11,000 ₪ לסטודנטים שיפעלו מחוץ לבאר שבע באיזור הנגב. | גובה המלגה: 10,000 ש\"ח לשנת פעילות.",
+    "evidence_url": "https://www.bgu.ac.il/community-engagement/social-outreach/pages/telam-leadership/",
+    "reason": "שלושת הסכומים מופיעים מילה במילה בדפי תל\"ם, קליין וקרן גרוס; הערה: תל\"ם מציין מלגה מוגדלת לנשואים/הורים, ותחת המחלקה יש עוד תוכניות (למשל מנועים קדימה) בלי סכום מפורסם."
+  },
+  {
+    "claim_id": "bgu-social:annualHours:2",
+    "verdict": "upheld",
+    "quote_found": true,
+    "page_current": true,
+    "official": true,
+    "evidence_quote": "פעילות מעשית: 3-4 שעות שבועיות לטובת פעילות בקהילה (סך כולל של 100 שעות בשנה). פעילות עיונית: 4 סמינרים ... (סך כולל של כ-50 שעות בשנה). | היקף שנתי 100 שעות פעילות. ... כ – 15 שעות הכשרה שנתית | פעילות מעשית: 3 שעות שבועיות לטובת הקהילה (סך כולל של 80 שעות בשנה).",
+    "evidence_url": "https://www.bgu.ac.il/community-engagement/social-outreach/pages/keren-gross/",
+    "reason": "כל המספרים מופיעים בדפים; בקרן גרוס יש גם כ-50 שעות סמינרים, כפי שנטען; בקליין ה-FAQ מוסיף 'כ-4 שעות בשבוע'."
+  },
+  {
+    "claim_id": "bgu-social:who:3",
+    "verdict": "upheld",
+    "quote_found": true,
+    "page_current": true,
+    "official": true,
+    "evidence_quote": "האם אני חייב/ת ללמוד באוניברסיטת בן גוריון? כן. רק סטודנטים/יות מבן גוריון יכולים/ות להגיש מועמדות | יכולים להתקבל לתוכנית מהפקולטות הנדסה, טבע ומחשב באוניברסיטה. | סטודנטים או סטודנטיות שהם חיילים משוחררים (עד 5 שנים מיום השחרור משירות החובה), אשר ניצלו מעל 8,000 ש\"ח מהפיקדון האישי.",
+    "evidence_url": "https://www.bgu.ac.il/community-engagement/social-outreach/pages/klein/",
+    "reason": "תשובות ה-FAQ המוסתרות בדף קליין אומתו (נקראו מה-DOM), וכך גם תנאי תל\"ם (נחיצות כלכלית) וקרן גרוס (משוחררים עד 5 שנים, מעל 8,000 ₪ מהפיקדון)."
+  },
+  {
+    "claim_id": "bgu-social:windowNote:4",
+    "verdict": "upheld",
+    "quote_found": true,
+    "page_current": true,
+    "official": true,
+    "evidence_quote": "מתי ההרשמה נפתחת?  01.09.2026 – 25.11.2026 (בכפוף למילוי המכסה הנדרשת). | מתי ההרשמה נפתחת? 15.09.2026-20.05.2026 (בכפוף למילוי המכסה הנדרשת). | מתי מתחילה הפעילות? בחודש 12/2026",
+    "evidence_url": "https://www.bgu.ac.il/community-engagement/social-outreach/pages/keren-gross/",
+    "reason": "שלושת הנתונים מופיעים; גרוס אכן נסגרה ב-25.11.2026. הערה: בתל\"ם הטווח ההפוך הוא כנראה היפוך RTL של 20.05.2026–15.09.2026 (כמו בדף קרן אור), ולפי קריאה זו גם תל\"ם כבר נסגרה — אבל ההסתייגות 'לא להסיק' סבירה."
+  },
+  {
+    "claim_id": "techleaders:status:5",
+    "verdict": "upheld",
+    "quote_found": true,
+    "page_current": true,
+    "official": true,
+    "evidence_quote": "רוצה להירשם לתוכנית? נשמח לעדכן אותך ברגע שייפתח סבב ההרשמה הבא! כאן משאירים פרטים",
+    "evidence_url": "https://www.techleaders.org.il/get-notified/",
+    "reason": "המשפט מופיע בדף הבית ובדף get-notified, ואין בדף שום תאריך 2024/2025; הסתייגות: ה-FAQ עדיין מזכיר 'לוחות הזמנים הצפופים בסבב ההרשמה הנוכחי' ופורטל המועמדות מאפשר 'יצירת חשבון חדש' — כנראה טקסט קבוע, אבל לא בדקתי הגשה בפועל."
+  },
+  {
+    "claim_id": "techleaders:who:6",
+    "verdict": "upheld",
+    "quote_found": true,
+    "page_current": true,
+    "official": true,
+    "evidence_quote": "הרקע האישי והכלכלי שלך תואם את דרישות התוכנית. המדדים הנבחנים, בין היתר: הכנסה נוכחית, אזור מגורים בגיל 18 ובית הספר או המסגרת החינוכית האחרונה שבה למדת. | יש להירשם או ללמוד בקדם מכינה/מכינה, באחד מארבעת המוסדות האקדמיים הבאים",
+    "evidence_url": "https://www.techleaders.org.il/",
+    "reason": "הציטוט נמצא; בדף אין סף גיל — '18' מופיע רק כגיל שלפיו נבדק אזור המגורים, ו'יכולת אקדמית גבוהה' אינה תנאי (הדף אומר שהתוכנית מיועדת דווקא למי שאינו עומד כרגע בתנאי STEM)."
+  },
+  {
+    "claim_id": "techleaders:other:7",
+    "verdict": "upheld",
+    "quote_found": true,
+    "page_current": true,
+    "official": true,
+    "evidence_quote": "ההרשמה פתוחה אך ורק לשלבי קדם מכינה או מכינה. | מדעים (למעט ביולוגיה), טכנולוגיה, הנדסה, מתמטיקה או חקלאות.",
+    "evidence_url": "https://www.techleaders.org.il/",
+    "reason": "שני הציטוטים מופיעים; הערה: ה-FAQ מונה גם ביוטכנולוגיה כתחום נתמך ומזכיר גם 'בוגרות ובוגרי מכינה'."
+  },
+  {
+    "claim_id": "techleaders:other:8",
+    "verdict": "upheld",
+    "quote_found": true,
+    "page_current": true,
+    "official": true,
+    "evidence_quote": "מימון שכר הלימוד, מלגת קיום אישית לכל אורך התואר ומחשב נייד שיתמוך בשגרת הלימודים שלך.",
+    "evidence_url": "https://www.techleaders.org.il/",
+    "reason": "מופיע מילה במילה; אין סכום בדף."
+  },
+  {
+    "claim_id": "techleaders:link:9",
+    "verdict": "upheld",
+    "quote_found": true,
+    "page_current": true,
+    "official": true,
+    "evidence_quote": "תוכנית המלגות המובילה למקצועות ה-STEM",
+    "evidence_url": "https://www.techleaders.org.il/",
+    "reason": "הדף נטען והכותרת קיימת (© 2026)."
+  },
+  {
+    "claim_id": "atudim:closesAt:10",
+    "verdict": "upheld",
+    "quote_found": true,
+    "page_current": true,
+    "official": true,
+    "evidence_quote": "* במקרה של תוכנית עתידים לתעשייה ולהייטק, הרישום הוא תקופתי - בד\"כ מאי-ספטמבר",
+    "evidence_url": "https://atidim.org/program/taasya/",
+    "reason": "הציטוט מופיע, ואין בדף תאריך סגירה מפורש — 31.8 של האפליקציה אינו נתמך כתאריך קבוע. הדף עדיין מדבר על מתחילים באוקטובר 2026."
+  },
+  {
+    "claim_id": "atudim:amount:11",
+    "verdict": "upheld",
+    "quote_found": true,
+    "page_current": true,
+    "official": true,
+    "evidence_quote": "מה כוללת המעטפת הכלכלית? מעטפת בשווי של למעלה מ-75,000 ₪ הכוללת: מענק הצטיידות חד פעמי, סיוע מדורג בשכר הלימוד ומלגת קיום חודשית להוצאות מחייה.",
+    "evidence_url": "https://atidim.org/program/taasya/",
+    "reason": "הנוסח 'למעלה מ-75,000 ₪' מופיע שלוש פעמים בדף; 77,000 לא מופיע. זה שווי המעטפת לכל התואר (3–4 שנים), לא סכום שנתי."
+  },
+  {
+    "claim_id": "atudim:annualHours:12",
+    "verdict": "upheld",
+    "quote_found": true,
+    "page_current": true,
+    "official": true,
+    "evidence_quote": "נדרש לשמור על ממוצע ציונים אקדמי תקין (75 ומעלה), להשתתף בפעילויות התוכנית, כולל 60 שעות התנדבות בקהילה בשנה ומפגשי נטוורקינג.",
+    "evidence_url": "https://atidim.org/program/taasya/",
+    "reason": "מופיע ב-FAQ, ותואם את '60 שעות — השקעה בקהילה בשנה' ברצועת המספרים."
+  },
+  {
+    "claim_id": "atudim:who:13",
+    "verdict": "upheld",
+    "quote_found": true,
+    "page_current": true,
+    "official": true,
+    "evidence_quote": "לנרשמים/ות לתואר ראשון בהנדסה, בפיזיקה או במדעי המחשב | למתחילים ללמוד שנה א' באוקטובר 2026 / סמסטר אביב בציון 75 ומעלה | מוסדות אקדמיה: טכניון | בן גוריון | תל אביב | העברית | בר אילן | בראודה | HIT | אריאל",
+    "evidence_url": "https://atidim.org/program/taasya/",
+    "reason": "הציטוט מופיע. הבדלים קלים: ה-FAQ כותב 'הנדסה, מדעי המחשב והמדעים המדויקים' (רחב מפיזיקה) ו'חיילים בודדים ומשוחררים'; רשימת העדיפויות כוללת גם חרדים, יוצאי אתיופיה, דרוזים ובוגרי צעירי עתידים."
+  },
+  {
+    "claim_id": "atudim:link:14",
+    "verdict": "upheld",
+    "quote_found": true,
+    "page_current": true,
+    "official": true,
+    "evidence_quote": "דף הבית > תוכניות > עתידים לתעשייה ולהייטק",
+    "evidence_url": "https://atidim.org/program/taasya/",
+    "reason": "הדף נטען, זה האתר של עמותת עתידים, והשם הרשמי הוא 'עתידים לתעשייה ולהייטק'."
+  },
+  {
+    "claim_id": "tau-admas:who:15",
+    "verdict": "upheld",
+    "quote_found": true,
+    "page_current": "unknown",
+    "official": true,
+    "evidence_quote": "תכנית 'אדמאס' הינה תכנית מקיפה עבור סטודנטיות וסטודנטים מקהילת יוצאי אתיופיה",
+    "evidence_url": "https://deanstudents.tau.ac.il/advancement/ethiopian-students",
+    "reason": "מופיע מילה במילה; אין בדף תאריך או שנה, ולכן העדכניות לא ידועה."
+  },
+  {
+    "claim_id": "tau-admas:other:16",
+    "verdict": "upheld",
+    "quote_found": true,
+    "page_current": "unknown",
+    "official": true,
+    "evidence_quote": "מלגות שכר לימוד ומחייה ... בנוסף, באוניברסיטת תל אביב קיים ערוץ קבלה מותאם למי שאינו עומד בספי הקבלה ללימודים.",
+    "evidence_url": "https://deanstudents.tau.ac.il/advancement/ethiopian-students",
+    "reason": "מופיע; אכן אין סכומים ואין מועדים בדף."
+  },
+  {
+    "claim_id": "tau-admas:link:17",
+    "verdict": "upheld",
+    "quote_found": true,
+    "page_current": "unknown",
+    "official": true,
+    "evidence_quote": "ערוצי קבלה ומעטפת תמיכה לקהילת יוצאי אתיופיה - אדמאס ... וואטסאפ: 050-2054171 ... ליטל ניב כהן, רכזת 03-6409677, litalinc@tauex.tau.ac.il",
+    "evidence_url": "https://deanstudents.tau.ac.il/advancement/ethiopian-students",
+    "reason": "הדף נטען, והכותרת ופרטי הקשר תואמים בדיוק."
+  },
+  {
+    "claim_id": "runi-keren-or:opensAt:18",
+    "verdict": "upheld",
+    "quote_found": true,
+    "page_current": true,
+    "official": true,
+    "evidence_quote": "ההרשמה למיוני התכנית לשנה\"ל תשפ\"ח יפתחו בינואר 2027 | מועדי רישום רישום רגיל – 12.3.26 – 1.1.26 רישום מאוחר – 22.3.26 – 13.3.26",
+    "evidence_url": "https://www.runi.ac.il/admissions/undergraduate/scholarships/keren-or",
+    "reason": "מופיע; הטווחים בדף מוצגים הפוכים (היפוך RTL), והקריאה 1.1.26–12.3.26 ו-13.3.26–22.3.26 נכונה. אלה תאריכי הסבב הקודם; לתשפ\"ח פורסם רק 'ינואר 2027'."
+  },
+  {
+    "claim_id": "runi-keren-or:amount:19",
+    "verdict": "upheld",
+    "quote_found": true,
+    "page_current": true,
+    "official": true,
+    "evidence_quote": "שכר הלימוד לשנת תשפ\"ז הינו: סה\"כ שנה ג' שנה ב' שנה א' שנת קליטה 12,552 ש\"ח 2552 ש\"ח 3000 ש\"ח 3000 ש\"ח 4000 ש\"ח מדמ\"ח 12,552 ש\"ח 4052 ש\"ח 4250 ש\"ח 4250 ש\"ח כלכלה יזמות* 14,336 ש\"ח 5836 ש\"ח 4250 ש\"ח 4250 ש\"ח מנע\"ס חשבונאות",
+    "evidence_url": "https://www.runi.ac.il/admissions/undergraduate/scholarships/keren-or",
+    "reason": "הסכומים מופיעים בלשונית 'שכר הלימוד' והחשבון מסתדר. הסתייגות: אלה מחירי תשפ\"ז (וכלכלה-יזמות מסומנת בכוכבית); לתשפ\"ח עוד לא פורסם מחיר. דמי רישום מופחתים: 70 ₪."
+  },
+  {
+    "claim_id": "runi-keren-or:who:20",
+    "verdict": "upheld",
+    "quote_found": true,
+    "page_current": true,
+    "official": true,
+    "evidence_quote": "1. זכאות לתעודת בגרות מלאה (אין צורך בציונים גבוהים וללא צורך בפסיכומטרי)2. מועמדים שאינם עומדים בציוני הסף לקבלה למסלול הרגיל3. מועמדים שאינם בוגרי לימודים על-תיכוניים או תואר ראשון ... 5. מעבר בחינת אמירנט ... 1. לבעלי נזקקות כלכלית מוכחת ... 3. מי שסיימו שירות צבאי/לאומי מלא. ... מועמדים אשר התמיינו בעבר לתכנית והשתתפו בסדנת המיון – לא יוכלו להתמיין בשנית לתכנית.",
+    "evidence_url": "https://www.runi.ac.il/admissions/undergraduate/scholarships/keren-or",
+    "reason": "כל הרכיבים מופיעים בלשונית קריטריוני הקבלה. תוספת: מי שפטור משירות יכול להגיש אם שירת שירות אזרחי/התנדבותי, והאיסור הוא על מי שכבר השתתף בסדנת מיון."
+  },
+  {
+    "claim_id": "runi-keren-or:link:21",
+    "verdict": "upheld",
+    "quote_found": true,
+    "page_current": true,
+    "official": true,
+    "evidence_quote": "הסטודנטים בתוכנית מקבלים מימון כמעט מלא לתואר, תוכנית לימודים מותאמת, וליווי אקדמי ואישי צמוד.",
+    "evidence_url": "https://www.runi.ac.il/admissions/undergraduate/scholarships/keren-or",
+    "reason": "הדף נטען והציטוט מופיע."
+  },
+  {
+    "claim_id": "sicket:other:22",
+    "verdict": "upheld",
+    "quote_found": true,
+    "page_current": true,
+    "official": true,
+    "evidence_quote": "הגשת בקשה ייחודית למועמדים ומועמדות בני העדה האתיופית שציון הפסיכומטרי שלהם בטווח של 100 נקודות מדרישות הקבלה. הגשת בקשה דרך מסלול \"ראויים לקידום\" למועמדים ומועמדות שקיבלו ציון של 30 ומעלה.",
+    "evidence_url": "https://www.bgu.ac.il/welcome/scholarship/sicket-program/",
+    "reason": "שני המסלולים מופיעים; הדף מוסיף שההחלטה הסופית היא של המחלקות האקדמיות."
+  },
+  {
+    "claim_id": "sicket:amount:23",
+    "verdict": "upheld",
+    "quote_found": true,
+    "page_current": true,
+    "official": true,
+    "evidence_quote": "כולל מלגת מלגת קרן דוד להנדסה, מדעים מדויקים ורפואה שמעניקה עד 12,000₪ לסטודנטים מהעדה האתיופית ומלגת \"ממדים ללימודים\" שמממנת 2/3 משכר הלימוד לכל משך התואר",
+    "evidence_url": "https://www.bgu.ac.il/welcome/scholarship/sicket-program/",
+    "reason": "קרן דוד עד 12,000 ₪ ו'ממדים ללימודים' 2/3 משכ\"ל מופיעים. מלגת מרום לא מופיעה בדף הזה (רק בדף האירוע מוזכרות תוכניות שותפות אחרות) — פרט שולי שלא אומת."
+  },
+  {
+    "claim_id": "sicket:other:24",
+    "verdict": "upheld",
+    "quote_found": true,
+    "page_current": true,
+    "official": true,
+    "evidence_quote": "שושי קסאי - מענה למועמדים ומועמדות טלפון: 08-6461781, דוא\"ל: kasay@bgu.ac.il",
+    "evidence_url": "https://www.bgu.ac.il/welcome/scholarship/sicket-program/",
+    "reason": "תואם בדיוק."
+  },
+  {
+    "claim_id": "sicket:other:25",
+    "verdict": "upheld",
+    "quote_found": true,
+    "page_current": true,
+    "official": true,
+    "evidence_quote": "ליווי מלא ע\"י רכזת סטודנטים יוצאי אתיופיה מתחילת הלימודים ועד סוף התואר.",
+    "evidence_url": "https://www.bgu.ac.il/welcome/scholarship/sicket-program/",
+    "reason": "מופיע מילה במילה."
+  },
+  {
+    "claim_id": "sicket:link:26",
+    "verdict": "upheld",
+    "quote_found": true,
+    "page_current": true,
+    "official": true,
+    "evidence_quote": "היכרות עם אוניברסיטת בן-גוריון בנגב ותוכנית סיקט לצעירים/ות יוצאי אתיופיה 18 ינואר 2027 יום שני, בשעה 18:00-19:00 זום",
+    "evidence_url": "https://www.bgu.ac.il/events/siket/",
+    "reason": "שני הדפים נטענים; 'רישום פתוח עד 31.12.2030' מופיע בדף התוכנית, ומפגש הזום ב-18.1.2027 מופיע בדף האירוע (בשיתוף הישגים, דלתא, עתידים לתעשייה ועולים ביחד)."
+  },
+  {
+    "claim_id": "taasuka-innovation:windowNote:27",
+    "verdict": "upheld",
+    "quote_found": true,
+    "page_current": false,
+    "official": true,
+    "evidence_quote": "תאריך פתיחת הקורס: 10.06.2026 | תאריך פתיחת הקורס: 28.06.2026 | מיקום: ברמת גן או חיפה בתאריך 31.5.2026",
+    "evidence_url": "https://www.taasuka.gov.il/he/Applicants/innovationtaasukacourses",
+    "reason": "שלושת התאריכים מופיעים וכולם עברו, ולשני הקורסים האחרים (AI Software Engineer, Cyber Research Experts) אין תאריך — כלומר הדף לא עודכן למחזור חדש."
+  },
+  {
+    "claim_id": "taasuka-innovation:who:28",
+    "verdict": "upheld",
+    "quote_found": true,
+    "page_current": false,
+    "official": true,
+    "evidence_quote": "תושב/ת ישראל או זכאי/ת חוק השבות מלאו לו/לה 18 לא מועסק/ת על ידי המוסד הלימודי אינו מועסק/ת במקצועות טכנולוגיים (כולל בחל\"ת)",
+    "evidence_url": "https://www.taasuka.gov.il/he/Applicants/innovationtaasukacourses",
+    "reason": "כל שלושת התנאים מופיעים; כדאי להוסיף 'זכאי/ת חוק השבות' ו'כולל בחל\"ת'."
+  },
+  {
+    "claim_id": "taasuka-innovation:other:29",
+    "verdict": "partly",
+    "quote_found": true,
+    "page_current": false,
+    "official": true,
+    "correct_value": "שלושה מחמישה דורשים תואר: AI Researcher — תואר STEM בממוצע 80 + פסיכומטרי 700+; AI Software Engineer — תואר + פסיכומטרי 680 ומעלה; Cyber Research Experts — תואר בממוצע גבוה + 'ציון פסיכומטרי גבוה' בלי מספר. הנוסח על הבטחת הכנסה: 'אינם מיועדים לתובעי הבטחת הכנסה'.",
+    "evidence_quote": "פסיכומטרי 700+ | בוגרי תואר בהנדסה או מדעים מדוייקים / תואר אחר בממוצע גבוה + פסיכומטרי 680 ומעלה | פרופיל מועמדים: בוגרי תואר עם ממוצע ציונים גבוה וציון פסיכומטרי גבוה. | קורסים מעל 6 חודשים אינם מיועדים לתובעי הבטחת הכנסה",
+    "evidence_url": "https://www.taasuka.gov.il/he/Applicants/innovationtaasukacourses",
+    "reason": "נכון ברובו, אבל הטווח '680–700' נכון רק לשניים מהשלושה — בסייבר מחקר לא נקוב מספר פסיכומטרי, ו'שולל' מחמיר מעט את 'אינם מיועדים'."
+  },
+  {
+    "claim_id": "taasuka-innovation:other:30",
+    "verdict": "upheld",
+    "quote_found": true,
+    "page_current": false,
+    "official": true,
+    "evidence_quote": "עלות הקורס : 5,800 ש״ח. | ההכשרה ללא עלות בכפוף להתחייבות לעבוד דרך אינפיניטי מיד בתומה לתקופת זמן קצובה ובשכר ידוע מראש.",
+    "evidence_url": "https://www.taasuka.gov.il/he/Applicants/innovationtaasukacourses",
+    "reason": "שני הציטוטים מופיעים; נוסח ההתחייבות זהה גם ב-AI Software Engineer. המחירים שייכים למחזור שכבר עבר."
+  },
+  {
+    "claim_id": "taasuka-innovation:link:31",
+    "verdict": "upheld",
+    "quote_found": true,
+    "page_current": false,
+    "official": true,
+    "evidence_quote": "שיתוף פעולה רשות החדשנות ושירות התעסוקה",
+    "evidence_url": "https://www.taasuka.gov.il/he/Applicants/innovationtaasukacourses",
+    "reason": "הקישור נטען באותה כתובת (בלי הפניה); התוכן עצמו מיושן (תאריכים מ-2026 שעברו)."
+  },
+  {
+    "claim_id": "lohamim-hitech:who:32",
+    "verdict": "upheld",
+    "quote_found": true,
+    "page_current": true,
+    "official": true,
+    "evidence_quote": "ללוחמים/ות עד 5 שנים מתום השירות הסדיר, או עד 10 שנים מהשחרור, עבור לוחמים/ות בשירות מילואים פעיל",
+    "evidence_url": "https://atidim.org/program/lohamim/",
+    "reason": "מופיע מילה במילה, וגם בטופס ההרשמה בדף."
+  },
+  {
+    "claim_id": "lohamim-hitech:amount:33",
+    "verdict": "upheld",
+    "quote_found": true,
+    "page_current": true,
+    "official": true,
+    "evidence_quote": "כמה עולה ההשתתפות בתוכנית? ... התוכנית מסבסדת עד 80% מעלות ההכשרה. היתרה משולמת על ידכם כדמי רצינות (ברוב ההכשרות ניתן לשלם את היתרה מהפיקדון). בנוסף, קיימת מלגת קיום חודשית לזכאים, בהתאם למדיניות ולצורך.",
+    "evidence_url": "https://atidim.org/program/lohamim/",
+    "reason": "מופיע ב-FAQ (נקרא מה-DOM); הסתייגות: 'ברוב ההכשרות' ולא בכולן ניתן לשלם מהפיקדון."
+  },
+  {
+    "claim_id": "lohamim-hitech:other:34",
+    "verdict": "upheld",
+    "quote_found": true,
+    "page_current": true,
+    "official": true,
+    "evidence_quote": "האם ניתן להירשם להכשרה נוספת? לא. התוכנית נועדה לשמש כמקפצה הראשונה שלכם לאזרחות וההשתתפות בה היא חד-פעמית.",
+    "evidence_url": "https://atidim.org/program/lohamim/",
+    "reason": "מופיע מילה במילה ב-FAQ."
+  },
+  {
+    "claim_id": "lohamim-hitech:other:35",
+    "verdict": "upheld",
+    "quote_found": true,
+    "page_current": true,
+    "official": true,
+    "evidence_quote": "פיתוח DevOps ... מרץ 2027 5 חודשים רמת גן | Network Security & Cloud בשיתוף חברת גב מערכות, לגוף ביטחוני מוביל בצפון ... ינואר 2027 חיפה/עכו 3.5 חודשים | פרסום ושיווק דיגיטלי ... ינואר 2027 3 חודשים תל אביב",
+    "evidence_url": "https://atidim.org/program/lohamim/",
+    "reason": "שלושת המועדים מופיעים תחת 'הכשרות פתוחות'. בדף יש עוד ארבעה מסלולים: ניהול מוצר לפצועי צה\"ל (פברואר 2027), FDE (ינואר 2027), מיישם הגנת סייבר CCNA (פברואר 2027) וכטב\"ם (פברואר 2027)."
+  },
+  {
+    "claim_id": "lohamim-hitech:link:36",
+    "verdict": "upheld",
+    "quote_found": true,
+    "page_current": true,
+    "official": true,
+    "evidence_quote": "תוכנית מטכ”לית המעניקה ללוחמים וללוחמות משוחררים, את המסלול המהיר והאיכותי ביותר לקריירה טכנולוגית מובילה.",
+    "evidence_url": "https://atidim.org/program/lohamim/",
+    "reason": "הדף נטען (בלי פרמטרי UTM; הקישור עם UTM לא נבדק בנפרד)."
+  },
+  {
+    "claim_id": "yoel:who:37",
+    "verdict": "upheld",
+    "quote_found": true,
+    "page_current": true,
+    "official": true,
+    "evidence_quote": "התכנית מיועדת לסטודנטים במכינה, בעלי שאיפות אקדמיות גבוהות ויכולת השקעה אינטנסיבית לאורך כל הלימודים.",
+    "evidence_url": "https://mechina-kda.biu.ac.il/Ethiopian_immigrants_in_academy",
+    "reason": "מופיע, באתר המכינה של בר-אילן, תחת הכותרת 'תוכנית יואל- יוצאי אתיופיה לאקדמיה איכותית'."
+  },
+  {
+    "claim_id": "yoel:other:38",
+    "verdict": "upheld",
+    "quote_found": true,
+    "page_current": true,
+    "official": true,
+    "evidence_quote": "מלגה לסיוע במימון המעונות | תגבור לימודי יומיומי אחרי שעות הלימודים במכינה | ליווי מנטור במהלך התואר | התכנית הוקמה ומופעלת על ידי עמותת \"חיבורים – חינוך בונה חברה\".",
+    "evidence_url": "https://mechina-kda.biu.ac.il/Ethiopian_immigrants_in_academy",
+    "reason": "כל הרכיבים מופיעים, כולל 'ייעוץ והכוונה לקראת השתלבות ... בשוק העבודה'."
+  },
+  {
+    "claim_id": "yoel:status:39",
+    "verdict": "upheld",
+    "quote_found": true,
+    "page_current": true,
+    "official": true,
+    "evidence_quote": "*** פתיחת התוכנית מותנית במס' המשתתפים. | תאריך עדכון אחרון : 08/01/2026",
+    "evidence_url": "https://mechina-kda.biu.ac.il/Ethiopian_immigrants_in_academy",
+    "reason": "שני הציטוטים מופיעים, ואין בדף סכום או מועד הרשמה."
+  },
+  {
+    "claim_id": "yoel:other:40",
+    "verdict": "upheld",
+    "quote_found": true,
+    "page_current": true,
+    "official": true,
+    "evidence_quote": "ליצירת קשר: מנהלת התוכנית רוני מוהר 052-2649021",
+    "evidence_url": "https://mechina-kda.biu.ac.il/Ethiopian_immigrants_in_academy",
+    "reason": "מופיע פעמיים בדף."
+  },
+  {
+    "claim_id": "yoel:link:41",
+    "verdict": "upheld",
+    "quote_found": true,
+    "page_current": true,
+    "official": true,
+    "evidence_quote": "תוכנית יואל- יוצאי אתיופיה לאקדמיה איכותית",
+    "evidence_url": "https://mechina-kda.biu.ac.il/Ethiopian_immigrants_in_academy",
+    "reason": "הדף נטען עם התוכן המלא של התוכנית (העדכון האחרון בו 08/01/2026)."
+  }
+]

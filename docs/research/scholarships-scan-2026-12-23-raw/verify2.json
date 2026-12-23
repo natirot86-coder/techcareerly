@@ -1,0 +1,576 @@
+[
+  {
+    "claim_id": "gross:who:4",
+    "verdict": "upheld",
+    "quote_found": true,
+    "page_current": true,
+    "official": true,
+    "evidence_quote": "אוכלוסיית היעד של הקרן בתשפ\"ז הינם: תושבי פריפריה גאוגרפית חיילים בודדים יוצאי העדה האתיופית חרדים בני מיעוטים ... חיילים משוחררים אשר טרם מלאו חמש שנים מיום סיום שירות חובה ביום הגשת בקשת הסיוע לקרן. ... חיילים משוחררים הלומדים במוסד לימודים (כולל מוסדות להכשרה מקצועית) בארץ לפחות 12 שעות שבועיות.",
+    "evidence_url": "https://www.gruss.org.il/blank",
+    "reason": "הציטוט מופיע בדף הרשמי ומסומן לתשפ\"ז; הסייג \"לא ממומנים ע\"י מלגת מרום/מנהל הסטודנטים\" ליוצאי אתיופיה מופיע בדף \"מי זכאי\" (blank-8) באותו אתר. נוסף בדף: מי ששירת שנה בשירות לאומי זכאי משנה ב׳ אם מימש 6,000 ₪ מהפיקדון."
+  },
+  {
+    "claim_id": "gross:other:5",
+    "verdict": "upheld",
+    "quote_found": true,
+    "page_current": true,
+    "official": true,
+    "evidence_quote": "חיילים משוחררים אשר לומדים במכינה קדם אקדמית, לימודי קדם הנדסאים והנדסאים שנה א' + ב' אינם זכאים לסיוע.",
+    "evidence_url": "https://www.gruss.org.il/blank",
+    "reason": "מופיע מילה במילה בדף הרשמי, בבלוק שמתייחס לשנה\"ל תשפ\"ז."
+  },
+  {
+    "claim_id": "gross:amount:6",
+    "verdict": "partly",
+    "quote_found": true,
+    "page_current": "unknown",
+    "official": true,
+    "correct_value": "עד 10,000 ₪ — כך לפי הדף לשנה\"ל תשפ\"ו בלבד (\"לשנה\"ל תשפ\"ו יעמוד על 10,000 ₪\"); תקרת תשפ\"ז לא נאמרה במפורש.",
+    "evidence_quote": "גובה הסיוע המרבי לשנה\"ל תשפ\"ו יעמוד על 10,000 ₪ ומותנה באורך ובהיקף השרות ובתכנית בה הוא מסתייע.",
+    "evidence_url": "https://www.gruss.org.il/blank",
+    "reason": "הציטוט נכון, אבל הסכום מסומן במפורש לתשפ\"ו ולא לתשפ\"ז — הוא כנראה שורה שלא עודכנה; להציג אותו כתקרת תשפ\"ז זו הסקה ולא עובדה מהדף."
+  },
+  {
+    "claim_id": "gross:link:7",
+    "verdict": "upheld",
+    "quote_found": true,
+    "page_current": true,
+    "official": true,
+    "evidence_quote": "מלגות הקרן ניתנות לאוכלוסיות יעד שנקבעו ע\"י מועצת הנאמנים. הזכאות הינה לחיילים משוחררים ע\"פ הגדרת החוק בלבד.",
+    "evidence_url": "https://www.gruss.org.il/blank",
+    "reason": "הקישור עובד, הוא האתר הרשמי של קרן גרוס, והדף מתייחס לתשפ\"ז."
+  },
+  {
+    "claim_id": "gross:other:8",
+    "verdict": "upheld",
+    "quote_found": true,
+    "page_current": true,
+    "official": true,
+    "evidence_quote": "סטודנט שיימצא זכאי למלגה, יקבל תשובה באמצעות הדואר האלקטרוני אשר מצוין בטופס הבקשה לא יאוחר מתאריך 1.4.27. ... לא ניתן לפנות ליותר מתכנית סיוע אחת של הקרן.",
+    "evidence_url": "https://www.gruss.org.il/blank",
+    "reason": "שני חלקי הטענה (תשובה עד 1.4.27, ותוכנית אחת בלבד) מופיעים בדף הרשמי."
+  },
+  {
+    "claim_id": "haznek:opensAt:10",
+    "verdict": "upheld",
+    "quote_found": true,
+    "page_current": true,
+    "official": true,
+    "evidence_quote": "פתיחת הרשמה להגשת מלגות באתר 1.6.2026 סיום בחינת הבקשות 31.12.2026",
+    "evidence_url": "https://heznek.org/%D7%9E%D7%9C%D7%92%D7%95%D7%AA-%D7%9C%D7%A1%D7%98%D7%95%D7%93%D7%A0%D7%98%D7%99%D7%9D/",
+    "reason": "התאריך 1.6.2026 מופיע בדף הרשמי של הזנק לעתיד, והוא מחזור תשפ\"ז (מאושר גם בדף של מכללת גליל: \"ההרשמה לשנת תשפ\"ז נפתחה ב־1.6.2026\")."
+  },
+  {
+    "claim_id": "haznek:who:11",
+    "verdict": "partly",
+    "quote_found": true,
+    "page_current": true,
+    "official": true,
+    "correct_value": "שנים א׳–ב׳ בלבד (חוץ מרפואה), מוסדות מוכרי מל\"ג, לא לחינוך וטיפול. המסלולים הייחודיים: \"רפואה, משפטים, הנדסה, מדעי המחשב ופיננסים\" — וקבוצת המנהיגות \"מקרב הסטודנטים ממגוון תחומי לימוד\". הדף לא אומר שמסלול אחר נפסל.",
+    "evidence_quote": "ההרשמה פתוחה לשנים א' ו-ב' בלבד (למעט הפקולטה לרפואה). ובמוסדות המוכרים למל\"ג בלבד. ... *התכנית אינה מיועדת למקצועות בתחומי החינוך והטיפול.",
+    "evidence_url": "https://heznek.org/%D7%9E%D7%9C%D7%92%D7%95%D7%AA-%D7%9C%D7%A1%D7%98%D7%95%D7%93%D7%A0%D7%98%D7%99%D7%9D/",
+    "reason": "שנים א׳–ב׳, מל\"ג, קהל היעד והחרגת חינוך/טיפול — נכונים; אבל \"רק ארבעה מסלולים\" מוגזם: הדף מונה גם משפטים במסלולים הייחודיים ומדבר על \"סטודנטים ממגוון תחומי לימוד\", ורק החרגה אחת מפורשת (חינוך וטיפול)."
+  },
+  {
+    "claim_id": "haznek:link:13",
+    "verdict": "upheld",
+    "quote_found": true,
+    "page_current": true,
+    "official": true,
+    "evidence_quote": "מועמדים.ות שימצאו מתאימים יזומנו לראיון אישי",
+    "evidence_url": "https://heznek.org/%D7%9E%D7%9C%D7%92%D7%95%D7%AA-%D7%9C%D7%A1%D7%98%D7%95%D7%93%D7%A0%D7%98%D7%99%D7%9D/",
+    "reason": "הקישור עובד, אתר העמותה עצמה, והדף מציג את מחזור 2026."
+  },
+  {
+    "claim_id": "haznek:other:14",
+    "verdict": "upheld",
+    "quote_found": true,
+    "page_current": true,
+    "official": false,
+    "evidence_quote": "ההרשמה לשנת תשפ\"ז נפתחה ב־1.6.2026 . מועד סיום בחינת הבקשות הוא31.12.2026 . הקבלה לתוכנית מתבצעת בשני סבבים – במהלך סמסטר א' וסמסטר ב.'",
+    "evidence_url": "https://wgalil.ac.il/wp-content/uploads/2026/08/august_hot_scholarships.pdf",
+    "reason": "הציטוט קיים ב-PDF של דיקנט מכללת גליל (אוגוסט 2026), אבל זה מקור משני — בדף הרשמי של הזנק אין אזכור לשני סבבים, וה-PDF עצמו מסתייג ומפנה לאתר הרשמי."
+  },
+  {
+    "claim_id": "milgo:other:21",
+    "verdict": "upheld",
+    "quote_found": true,
+    "page_current": true,
+    "official": true,
+    "evidence_quote": "שימו לב, אופן דיווח ההכנסות השתנה. אנא התעדכנו בסעיף 2.11 ואילך בקריטריונים וטפסים ... מדריך למסמכי דיווח ההכנסות מתשפ\"ז ... המלגות לזכאים ישולמו בכפוף למגבלות התקציב של מה\"ט",
+    "evidence_url": "https://www.cua.org.il/",
+    "reason": "שני חלקי הטענה מופיעים באתר מיל-go (נטען ב-JS ונקרא בדפדפן) תחת \"פתיחת ההרשמה- תשפ\"ז\"."
+  },
+  {
+    "claim_id": "peripheria45:closesAt:23",
+    "verdict": "upheld",
+    "quote_found": true,
+    "page_current": true,
+    "official": true,
+    "evidence_quote": "• מועד אחרון להרשמה: 31/10/2026. ההרשמה למלגה לשנת תשפ\"ו (אוקטובר 2025 - יוני 2026 - סמסטר קיץ) נסגרה",
+    "evidence_url": "https://www.hachvana.mod.gov.il/MainEducation/HachvanaScholarship/Pages/Perypheria45.aspx",
+    "reason": "נכון — 31.10.2026 הוא סוף ההרשמה, והחלון 3.8–31.10.2026 הוא למי ששנתו הראשונה הייתה תשפ\"ו (ההרשמה אחרי שנה א׳); הנחה שהחלון חוזר באותם תאריכים בשנה הבאה אינה כתובה בדף."
+  },
+  {
+    "claim_id": "peripheria45:status:24",
+    "verdict": "upheld",
+    "quote_found": true,
+    "page_current": true,
+    "official": true,
+    "evidence_quote": "יש להעלות אישור לימודים וגיליון תשלומים (גיליון/כרטסת/דף חשבון) עבור שנת הלימודים תשפ\"ו באזור האישי – בגין השנה הראשונה של התואר הראשון בלבד עד לתאריך 31.1.2027.",
+    "evidence_url": "https://www.hachvana.mod.gov.il/MainEducation/HachvanaScholarship/Pages/Perypheria45.aspx",
+    "reason": "הדף אומר במפורש \"ההרשמה ... נסגרה\" ושהעלאת המסמכים לנרשמים היא עד 31.1.2027."
+  },
+  {
+    "claim_id": "peripheria45:amount:25",
+    "verdict": "upheld",
+    "quote_found": true,
+    "page_current": true,
+    "official": true,
+    "evidence_quote": "• גובה המלגה - סכום המלגה לא יעלה על 12,017 ₪ (נכון לשנת תשפ\"ו - 2026), בהתאם לגובה שכר הלימוד שנקבע ע\"י המועצה להשכלה גבוהה, או על הסכום ששולם בפועל למוסד הלימודים, הנמוך מבין השניים.",
+    "evidence_url": "https://www.hachvana.mod.gov.il/MainEducation/HachvanaScholarship/Pages/Perypheria45.aspx",
+    "reason": "בדף רק 12,017 ₪ לתשפ\"ו; המספר 12,203 לא מופיע בו (נבדק בחיפוש) — הוא הסקה שלנו מגובה שכ\"ל תשפ\"ז."
+  },
+  {
+    "claim_id": "peripheria45:other:29",
+    "verdict": "upheld",
+    "quote_found": true,
+    "page_current": true,
+    "official": true,
+    "evidence_quote": "• מלגות ממשלתיות: לא ניתן לקבל כפל מלגות ממקור ממשלתי אחר.",
+    "evidence_url": "https://www.hachvana.mod.gov.il/MainEducation/HachvanaScholarship/Pages/Perypheria45.aspx",
+    "reason": "מופיע מילה במילה בדף הרשמי של האגף."
+  },
+  {
+    "claim_id": "mashpiim:windowNote:31",
+    "verdict": "upheld",
+    "quote_found": true,
+    "page_current": true,
+    "official": true,
+    "evidence_quote": "מהם מועדי ההרשמה למלגה? 03.11.2026 – 15.01.2027",
+    "evidence_url": "https://www.hachvana.mod.gov.il/MainEducation/HachvanaScholarship/Pages/mashpim.aspx",
+    "reason": "מופיע בדף הרשמי, שמתייחס ללימודים \"בשנת הלימודים תשפ\"ז (אוקטובר 2026 - אוגוסט 2027)\" — ההרשמה לתשפ\"ז פתוחה היום (23.12.2026)."
+  },
+  {
+    "claim_id": "mashpiim:opensAt:32",
+    "verdict": "upheld",
+    "quote_found": true,
+    "page_current": true,
+    "official": true,
+    "evidence_quote": "03.11.2026 – 15.01.2027",
+    "evidence_url": "https://www.hachvana.mod.gov.il/MainEducation/HachvanaScholarship/Pages/mashpim.aspx",
+    "reason": "תאריך הפתיחה 3.11.2026 מופיע בדף הרשמי למחזור תשפ\"ז."
+  },
+  {
+    "claim_id": "mashpiim:closesAt:33",
+    "verdict": "upheld",
+    "quote_found": true,
+    "page_current": true,
+    "official": true,
+    "evidence_quote": "03.11.2026 – 15.01.2027",
+    "evidence_url": "https://www.hachvana.mod.gov.il/MainEducation/HachvanaScholarship/Pages/mashpim.aspx",
+    "reason": "תאריך הסגירה 15.1.2027 מופיע בדף הרשמי למחזור תשפ\"ז."
+  },
+  {
+    "claim_id": "mashpiim:other:35",
+    "verdict": "upheld",
+    "quote_found": true,
+    "page_current": true,
+    "official": true,
+    "evidence_quote": "המבצעים 60 ימי מילואים ומעלה בשנת 2027 ביחידות בייעוד קדמי, יהיו זכאים לקבלת מענק בסך 6,000 ₪ נוספים, בתנאי שהשלימו את ביצוע כל 90 שעות הפעילות החברתית. ... המענק יועבר ישירות לחשבון הבנק שלהם, בינואר 2028",
+    "evidence_url": "https://www.hachvana.mod.gov.il/MainEducation/HachvanaScholarship/Pages/mashpim.aspx",
+    "reason": "כל רכיבי הטענה (2027, ייעוד קדמי, כל 90 השעות, תשלום בינואר 2028) מופיעים בדף; האפליקציה (\"2026\", בלי ייעוד קדמי) שגויה."
+  },
+  {
+    "claim_id": "mashpiim:who:36",
+    "verdict": "upheld",
+    "quote_found": true,
+    "page_current": true,
+    "official": true,
+    "evidence_quote": "• קיבלו תעודת שחרור בכבוד – זהב או זהב + כוכב, כסף או כסף + כוכב - זכאים עד 5 שנים מיום סיום שירותם הסדיר. • מבצעי שירות מילואים פעיל או משוחררים שהוגדרו כשייכים ל-\"אוכלוסיות ייחודיות\" (בודדים, מקבלי תשמ\"ש הורים, בני מיעוטים, יוצאי העדה האתיופית, עולים וחרדים) - זכאים עד 10 שנים מיום סיום שירותם הסדיר.",
+    "evidence_url": "https://www.hachvana.mod.gov.il/MainEducation/HachvanaScholarship/Pages/mashpim.aspx",
+    "reason": "מופיע מילה במילה בדף הרשמי, כולל לימודים בתשפ\"ז במוסדות מאושרים (אקדמי, טכנולוגי או אומנות)."
+  },
+  {
+    "claim_id": "mashpiim:annualHours:38",
+    "verdict": "upheld",
+    "quote_found": true,
+    "page_current": true,
+    "official": true,
+    "evidence_quote": "• 12,000 ₪ ישולמו בעבור ביצוע 90 שעות עשייה חברתית ו- 10 שעות הכשרה והעשרה",
+    "evidence_url": "https://www.hachvana.mod.gov.il/MainEducation/HachvanaScholarship/Pages/mashpim.aspx",
+    "reason": "90 שעות עשייה + 10 שעות הכשרה = 100 שעות, כתוב בדף (במקום אחר בדף מוזכרות רק \"90 שעות פעילות חברתית\", אבל רשימת התנאים מפרטת את ה-10)."
+  },
+  {
+    "claim_id": "mahat-90:other:43",
+    "verdict": "upheld",
+    "quote_found": true,
+    "page_current": "unknown",
+    "official": true,
+    "evidence_quote": "סטודנטים שנמצאו זכאים למלגה, והפסיקו את לימודיהם במהלך השנה, חייבים להודיע בכתב למכללה ולחתום על טופס נשירה. ... האגף יעביר תשלום למכללה רק עבור החודשים שלמדו בפועל.",
+    "evidence_url": "https://www.hachvana.mod.gov.il/MainEducation/PracticalEngineer/Pages/PracticalEngScholarship.aspx",
+    "reason": "הציטוט קיים, ובדף אין את המילה \"החזר\" או \"יחויב\" (נבדק בחיפוש) — \"עלול להידרש להחזר\" באפליקציה אינו נתמך בדף."
+  },
+  {
+    "claim_id": "mahat-90:other:44",
+    "verdict": "upheld",
+    "quote_found": true,
+    "page_current": "unknown",
+    "official": true,
+    "evidence_quote": "שימו לב: אין מימון עבור לימודי שנה ג'. ... המימון ניתן באופן חד פעמי לכל שנת לימוד. אם חזרתם על אותה שנה או על חלק מהקורסים, לא יינתן מימון נוסף.",
+    "evidence_url": "https://www.hachvana.mod.gov.il/MainEducation/PracticalEngineer/Pages/PracticalEngScholarship.aspx",
+    "reason": "שני הסייגים מופיעים מילה במילה בדף הרשמי."
+  },
+  {
+    "claim_id": "rothschild-ambassadors:what:47",
+    "verdict": "upheld",
+    "quote_found": true,
+    "page_current": "unknown",
+    "official": true,
+    "evidence_quote": "התכנית היא תלת שנתית ופועלת בשניים עשר מוסדות אקדמיים.",
+    "evidence_url": "https://rothschildcp.com/br-ambassadors/",
+    "reason": "הדף העברי של רוטשילד אומר 12 מוסדות, והדף האנגלי אומר עשרה (\"currently offered at ten\") — האפליקציה (שבעה) שגויה בכל מקרה; אין תאריך בדף."
+  },
+  {
+    "claim_id": "rothschild-ambassadors:who:48",
+    "verdict": "upheld",
+    "quote_found": true,
+    "page_current": "unknown",
+    "official": true,
+    "evidence_quote": "ויש לפניך שלוש שנים שלמות לתואר (או שנתיים בהתאם ליחידה). ... הקבלה לתכנית כוללת ארבעה שלבים- השלמת טופס הרשמה מקוון, מרכז הערכה, ראיון אישי ויום אוריינטציה. ההרשמה לתכנית מחייבת עמידה ברף סוציואקונומי הנבחן דרך טופס ההרשמה המקוון.",
+    "evidence_url": "https://rothschildcp.com/br-ambassadors/",
+    "reason": "כל רכיבי הטענה (שלוש שנים או שתיים לפי יחידה, רף סוציו-אקונומי, ארבעה שלבים) מופיעים בדף הרשמי."
+  },
+  {
+    "claim_id": "rothschild-ambassadors:link:50",
+    "verdict": "upheld",
+    "quote_found": true,
+    "page_current": false,
+    "official": true,
+    "evidence_quote": "The three-year project is currently offered at ten academic institutions. ... In 2023, we are partnering with KKL-JNF",
+    "evidence_url": "https://rothschildcp.com/en/rothschild-ambassadors/",
+    "reason": "הדף האנגלי עובד אבל מיושן (עשרה מוסדות, \"In 2023\"), והעברי מלא ועדכני יותר (12 מוסדות)."
+  },
+  {
+    "claim_id": "isef:windowNote:53",
+    "verdict": "upheld",
+    "quote_found": true,
+    "page_current": "unknown",
+    "official": true,
+    "evidence_quote": "מילוי טפסי המועמדות למלגת אייסף באמצעות מערכת הרישום הזמינה החל מתחילת יוני של שנת הלימודים הקרובה. ... מועד הגשת הטפסים הינו עד סוף יולי טרם תחילת שנת הלימודים.",
+    "evidence_url": "https://www.isef.org.il/מלגות-לתואר-ראשון/",
+    "reason": "הדף לא נוקב בשנה, אבל דף התואר הראשון של אייסף אומר במפורש שההרשמה ביוני–יולי היא לשנת הלימודים הקרובה — כלומר יוני–יולי 2026 = תשפ\"ז, ויוני 2027 = תשפ\"ח; התווית \"תשפ\"ו\" באפליקציה שגויה."
+  },
+  {
+    "claim_id": "isef:who:55",
+    "verdict": "partly",
+    "quote_found": true,
+    "page_current": "unknown",
+    "official": true,
+    "correct_value": "דור ראשון/קשיים כלכליים/משוחררים/עולי אתיופיה וחבר העמים כקהל יעד; עדיפות לשירות מלא; לימודים מלאים במוסד שותף; וגם: \"הסטודנט/ית אינו לומד/ת בימי שישי\" ו\"שנת לימודים ראשונה או שנייה ... עם יתרת לימודים של שלוש שנים לפחות\" (דף מלגות לתואר ראשון).",
+    "evidence_quote": "תנאי קבלה הכרחיים : עדיפות לשירות מלא בצבא או באזרחות (שירות לאומי). כמו כן, הסטודנטים צריכים ללמוד בהיקף לימודים מלא ... | (דף התואר הראשון:) הסטודנט/ית אינו לומד/ת בימי שישי. בשנה\"ל הקרובה יחל הסטודנט/ית שנת לימודים ראשונה או שנייה לתואר ראשון עם יתרת לימודים של שלוש שנים לפחות.",
+    "evidence_url": "https://www.isef.org.il/מלגות-לסטודנטים/",
+    "reason": "מה שנטען נכון, אבל חסר: דף התואר הראשון הרשמי מוסיף תנאים מהותיים — לא לומדים בימי שישי, ומתחילים שנה א׳ או ב׳ עם יתרה של שלוש שנים לפחות; קהל היעד (\"למי ניתנות\") הוא רשימת קבוצות ולא תנאים מצטברים."
+  },
+  {
+    "claim_id": "gross:opensAt:0",
+    "verdict": "upheld",
+    "quote_found": true,
+    "page_current": true,
+    "official": true,
+    "evidence_quote": "ההרשמה למלגות לשנה\"ל תשפ\"ז תפתח בתאריך 15.9.26 ותסתיים בתאריך 15.12.26.",
+    "evidence_url": "https://www.gruss.org.il/blank",
+    "reason": "מופיע בדף הרשמי ומסומן לתשפ\"ז."
+  },
+  {
+    "claim_id": "gross:closesAt:1",
+    "verdict": "upheld",
+    "quote_found": true,
+    "page_current": true,
+    "official": true,
+    "evidence_quote": "ותסתיים בתאריך 15.12.26. יש להגיש את הטפסים לפי הוראות המפורטות עבור כל תכנית ורק מי שנרשם, לא יאוחר מהתאריך 31.12.26.",
+    "evidence_url": "https://www.gruss.org.il/blank",
+    "reason": "ההרשמה עד 15.12.26 והגשת טפסים לנרשמים עד 31.12.26 — כתוב בדף הרשמי."
+  },
+  {
+    "claim_id": "gross:status:2",
+    "verdict": "upheld",
+    "quote_found": true,
+    "page_current": true,
+    "official": true,
+    "evidence_quote": "האתר סגור ניתן רק להשלים מסמכים",
+    "evidence_url": "https://www.gruss.org.il/blank-8",
+    "reason": "הטקסט מופיע בדף \"מי זכאי\" ותואם את סגירת ההרשמה ב-15.12.26; שימו לב שהאפליקציה אומרת \"active\" — אז מה שאושר הוא שההרשמה סגורה, לא ערך האפליקציה."
+  },
+  {
+    "claim_id": "gross:other:3",
+    "verdict": "upheld",
+    "quote_found": true,
+    "page_current": true,
+    "official": true,
+    "evidence_quote": "מועמדים אשר לימודיהם אינם ממומנים ע\"י גורם ממשלתי, פרטי, מקום עבודת הורים, קיבוצים או קרנות כגון: אייסף, אימפקט, מפעל הפיס, ... אלא אם כן היקף הסיוע הוא עד 4,999 ש\"ח.",
+    "evidence_url": "https://www.gruss.org.il/blank",
+    "reason": "מופיע מילה במילה בדף הרשמי (תשפ\"ז)."
+  },
+  {
+    "claim_id": "haznek:closesAt:9",
+    "verdict": "upheld",
+    "quote_found": true,
+    "page_current": true,
+    "official": true,
+    "evidence_quote": "סיום בחינת הבקשות 31.12.2026",
+    "evidence_url": "https://heznek.org/%D7%9E%D7%9C%D7%92%D7%95%D7%AA-%D7%9C%D7%A1%D7%98%D7%95%D7%93%D7%A0%D7%98%D7%99%D7%9D/",
+    "reason": "התאריך קיים בדף הרשמי, ובצדק מסויג: זה \"סיום בחינת הבקשות\" ולא מועד הגשה מוצהר."
+  },
+  {
+    "claim_id": "haznek:blocks:12",
+    "verdict": "upheld",
+    "quote_found": true,
+    "page_current": true,
+    "official": true,
+    "evidence_quote": "ניתן לקבל מלגה מהזנק לעתיד במקביל למלגות ממקורות נוספים",
+    "evidence_url": "https://heznek.org/%D7%9E%D7%9C%D7%92%D7%95%D7%AA-%D7%9C%D7%A1%D7%98%D7%95%D7%93%D7%A0%D7%98%D7%99%D7%9D/",
+    "reason": "מופיע מילה במילה בדף הרשמי."
+  },
+  {
+    "claim_id": "milgo:opensAt:15",
+    "verdict": "upheld",
+    "quote_found": true,
+    "page_current": true,
+    "official": true,
+    "evidence_quote": "הרשמה למלגה- 16/12/26, משעה 10:00",
+    "evidence_url": "https://www.cua.org.il/",
+    "reason": "מופיע באתר מיל-go (נקרא בדפדפן) תחת \"פתיחת ההרשמה- תשפ\"ז\"."
+  },
+  {
+    "claim_id": "milgo:closesAt:16",
+    "verdict": "upheld",
+    "quote_found": true,
+    "page_current": true,
+    "official": true,
+    "evidence_quote": "סיום ההרשמה- 14/01/27 בחצות סיום הגשת הבקשות למי שנרשם- 28/01/27 בחצות",
+    "evidence_url": "https://www.cua.org.il/",
+    "reason": "שני המועדים מופיעים באתר הרשמי למחזור תשפ\"ז."
+  },
+  {
+    "claim_id": "milgo:amount:17",
+    "verdict": "upheld",
+    "quote_found": true,
+    "page_current": true,
+    "official": true,
+    "evidence_quote": "5,000 ₪, 7,500 ₪, 10,000 ₪ ו־12,480 ₪ ... 3,000 ₪, 4,500 ₪, 6,000 ₪ ו־8,600 ₪ (גובה מלגה נקבע ע\"י מה\"ט)",
+    "evidence_url": "https://www.cua.org.il/",
+    "reason": "הסכומים זהים לאתר; לסכומי מה\"ט נוסף סייג \"בכפוף למגבלות התקציב של מה\"ט\"."
+  },
+  {
+    "claim_id": "milgo:annualHours:18",
+    "verdict": "upheld",
+    "quote_found": true,
+    "page_current": true,
+    "official": true,
+    "evidence_quote": "צריך להתנדב? לא, אין צורך להתנדב",
+    "evidence_url": "https://www.cua.org.il/",
+    "reason": "כתוב במפורש באתר הרשמי."
+  },
+  {
+    "claim_id": "milgo:other:19",
+    "verdict": "upheld",
+    "quote_found": true,
+    "page_current": true,
+    "official": true,
+    "evidence_quote": "פרסום תשובות- מאי-יוני 2027",
+    "evidence_url": "https://www.cua.org.il/",
+    "reason": "מופיע באתר הרשמי."
+  },
+  {
+    "claim_id": "milgo:link:20",
+    "verdict": "upheld",
+    "quote_found": true,
+    "page_current": true,
+    "official": true,
+    "evidence_quote": "הרשמה למלגה לתשפ\"ז פתוחה!",
+    "evidence_url": "https://www.cua.org.il/",
+    "reason": "האתר עובד (נטען ב-JS) ומציג את מחזור תשפ\"ז."
+  },
+  {
+    "claim_id": "peripheria45:opensAt:22",
+    "verdict": "upheld",
+    "quote_found": true,
+    "page_current": true,
+    "official": true,
+    "evidence_quote": "• מועד פתיחת ההרשמה: 03/08/2026.",
+    "evidence_url": "https://www.hachvana.mod.gov.il/MainEducation/HachvanaScholarship/Pages/Perypheria45.aspx",
+    "reason": "נכון, עם הסייג שהטענה עצמה מציינת: החלון היה למי ששנתו הראשונה הייתה תשפ\"ו."
+  },
+  {
+    "claim_id": "peripheria45:amountNote:26",
+    "verdict": "upheld",
+    "quote_found": true,
+    "page_current": true,
+    "official": true,
+    "evidence_quote": "המלגה תועבר לחשבון הפיקדון האישי של הזכאים עד לתאריך 31/03/2027 , וזאת אך ורק לאחר שתישלח אליכם הודעה באזור האישי על אישור זכאות.",
+    "evidence_url": "https://www.hachvana.mod.gov.il/MainEducation/HachvanaScholarship/Pages/Perypheria45.aspx",
+    "reason": "מופיע מילה במילה בדף הרשמי."
+  },
+  {
+    "claim_id": "peripheria45:who:27",
+    "verdict": "upheld",
+    "quote_found": true,
+    "page_current": true,
+    "official": true,
+    "evidence_quote": "• חיילים משוחררים: החל מ-3 חודשים לפני השחרור ועד 5 שנים מסיום השירות הסדיר. • חיילים בודדים ומשרתי מילואים פעילים: החל מ-3 חודשים לפני השחרור ועד 10 שנים מיום סיום השירות הסדיר.",
+    "evidence_url": "https://www.hachvana.mod.gov.il/MainEducation/HachvanaScholarship/Pages/Perypheria45.aspx",
+    "reason": "מופיע בדף הרשמי (וגם מסיימי שירות לאומי-אזרחי עד 5 שנים)."
+  },
+  {
+    "claim_id": "peripheria45:blocks:28",
+    "verdict": "upheld",
+    "quote_found": true,
+    "page_current": true,
+    "official": true,
+    "evidence_quote": "• שילוב עם מלגות 'פריפריה' אחרות (44, 46): אין כפל מלגות. ... • מלגת מילואים: משרתי מילואים לוחמים הזכאים ל-100% מימון ממלגת מילואים לא יהיו זכאים למלגת 'גרים בפריפריה 45'.",
+    "evidence_url": "https://www.hachvana.mod.gov.il/MainEducation/HachvanaScholarship/Pages/Perypheria45.aspx",
+    "reason": "מופיע בדף הרשמי; בנוסף שם: תומכי לחימה עם 30% מהמילואים — האגף משלים ל-100%."
+  },
+  {
+    "claim_id": "peripheria45:link:30",
+    "verdict": "upheld",
+    "quote_found": true,
+    "page_current": true,
+    "official": true,
+    "evidence_quote": "מלגת גרים בפריפריה 45",
+    "evidence_url": "https://www.hachvana.mod.gov.il/MainEducation/HachvanaScholarship/Pages/Perypheria45.aspx",
+    "reason": "הקישור עובד ומוביל לדף הרשמי של האגף."
+  },
+  {
+    "claim_id": "mashpiim:amount:34",
+    "verdict": "upheld",
+    "quote_found": true,
+    "page_current": true,
+    "official": true,
+    "evidence_quote": "• 12,000 ₪ ישולמו בעבור ביצוע 90 שעות עשייה חברתית ו- 10 שעות הכשרה והעשרה, באמצעות 'שותפויות אדמונד דה רוטשילד'.",
+    "evidence_url": "https://www.hachvana.mod.gov.il/MainEducation/HachvanaScholarship/Pages/mashpim.aspx",
+    "reason": "מופיע בדף הרשמי למחזור תשפ\"ז."
+  },
+  {
+    "claim_id": "mashpiim:amountNote:37",
+    "verdict": "upheld",
+    "quote_found": true,
+    "page_current": true,
+    "official": true,
+    "evidence_quote": "המלגה תועבר ישירות לחשבון הבנק שלכם, באמצעות האגודה למען החייל, ב-2 תשלומים ... ובכל מקרה לא לפני מרץ 2027",
+    "evidence_url": "https://www.hachvana.mod.gov.il/MainEducation/HachvanaScholarship/Pages/mashpim.aspx",
+    "reason": "מופיע בדף הרשמי, כולל 2×6,000 אחרי 45 שעות כל אחד."
+  },
+  {
+    "claim_id": "mashpiim:link:39",
+    "verdict": "upheld",
+    "quote_found": true,
+    "page_current": true,
+    "official": true,
+    "evidence_quote": "מלגת דמי קיום - משפיעים בלימודים",
+    "evidence_url": "https://www.hachvana.mod.gov.il/MainEducation/HachvanaScholarship/Pages/mashpim.aspx",
+    "reason": "הקישור עובד ומוביל לדף הרשמי של האגף."
+  },
+  {
+    "claim_id": "mahat-90:amountNote:40",
+    "verdict": "upheld",
+    "quote_found": true,
+    "page_current": "unknown",
+    "official": true,
+    "evidence_quote": "מימון של 90% משכר הלימוד שנקבע ע\"י מה\"ט (גובה המימון מתעדכן מידי שנה). המלגה תועבר ישירות למכללה, לאחר סיום בדיקת הזכאות.",
+    "evidence_url": "https://www.hachvana.mod.gov.il/MainEducation/PracticalEngineer/Pages/PracticalEngScholarship.aspx",
+    "reason": "מופיע מילה במילה בדף הרשמי."
+  },
+  {
+    "claim_id": "mahat-90:who:41",
+    "verdict": "upheld",
+    "quote_found": true,
+    "page_current": "unknown",
+    "official": true,
+    "evidence_quote": "• חיילות וחיילים בודדים משוחררים ומשרתי ומשרתות מילואים פעילים, עד 10 שנים מיום סיום שירותם הסדיר. • סטודנטים שיירשמו ללימודים לפני סיום תקופת הזכאות שלהם. המועד הקובע לקבלת המלגה הוא מועד הרישום ללימודים.",
+    "evidence_url": "https://www.hachvana.mod.gov.il/MainEducation/PracticalEngineer/Pages/PracticalEngScholarship.aspx",
+    "reason": "מופיע בדף הרשמי, כולל שירות לאומי-אזרחי ומילואים פעיל."
+  },
+  {
+    "claim_id": "mahat-90:other:42",
+    "verdict": "upheld",
+    "quote_found": true,
+    "page_current": "unknown",
+    "official": true,
+    "evidence_quote": "• אין צורך להירשם למלגה מראש. ההרשמה למלגה מתבצעת דרך המכללה.",
+    "evidence_url": "https://www.hachvana.mod.gov.il/MainEducation/PracticalEngineer/Pages/PracticalEngScholarship.aspx",
+    "reason": "מופיע מילה במילה בדף הרשמי."
+  },
+  {
+    "claim_id": "mahat-90:what:45",
+    "verdict": "upheld",
+    "quote_found": true,
+    "page_current": "unknown",
+    "official": true,
+    "evidence_quote": "• מכינות קדם הנדסאים – אשר מעניקות הכשרה למועמדים שלא עומדים בתנאי הקבלה לבית הספר להנדסאים.",
+    "evidence_url": "https://www.hachvana.mod.gov.il/MainEducation/PracticalEngineer/Pages/PracticalEngScholarship.aspx",
+    "reason": "מופיע בדף הרשמי תחת \"המלגה ניתנת ללומדים ב\"."
+  },
+  {
+    "claim_id": "mahat-90:link:46",
+    "verdict": "upheld",
+    "quote_found": true,
+    "page_current": "unknown",
+    "official": true,
+    "evidence_quote": "מלגת לימודי טכנאים והנדסאים במכללות הטכנולוגיות",
+    "evidence_url": "https://www.hachvana.mod.gov.il/MainEducation/PracticalEngineer/Pages/PracticalEngScholarship.aspx",
+    "reason": "הקישור עובד ומוביל לדף הרשמי של האגף."
+  },
+  {
+    "claim_id": "rothschild-ambassadors:closesAt:49",
+    "verdict": "upheld",
+    "quote_found": true,
+    "page_current": "unknown",
+    "official": true,
+    "evidence_quote": "ההרשמה לתכנית מתקיימת בין החודשים מאי-אוגוסט בכל שנת פעילות.",
+    "evidence_url": "https://rothschildcp.com/br-ambassadors/",
+    "reason": "כתוב בדף; אין יום מדויק, כך ש-31.8 באפליקציה הוא קירוב ולא תאריך מהמקור."
+  },
+  {
+    "claim_id": "isef:opensAt:51",
+    "verdict": "upheld",
+    "quote_found": true,
+    "page_current": "unknown",
+    "official": true,
+    "evidence_quote": "ההרשמה תיפתח ב 1 ליוני לקראת פתיחת שנת הלימודים.",
+    "evidence_url": "https://www.isef.org.il/מלגות-לסטודנטים/",
+    "reason": "מופיע בדף הרשמי (ובדף התואר הראשון: \"החל מתחילת יוני\")."
+  },
+  {
+    "claim_id": "isef:closesAt:52",
+    "verdict": "upheld",
+    "quote_found": true,
+    "page_current": "unknown",
+    "official": true,
+    "evidence_quote": "ההרשמה פתוחה בדרך כלל עד סוף יולי",
+    "evidence_url": "https://www.isef.org.il/מלגות-לסטודנטים/",
+    "reason": "מופיע בדף הרשמי, עם \"בדרך כלל\" — לא תאריך קשיח."
+  },
+  {
+    "claim_id": "isef:annualHours:54",
+    "verdict": "refuted",
+    "quote_found": true,
+    "page_current": "unknown",
+    "official": true,
+    "correct_value": "90 שעות עשייה חברתית בשנה + כ-15 מפגשי מנהיגות בימי שישי + 2–4 מפגשי הכשרה (\"בהיקף של 90 שעות בשנה\"). באותו דף גם: מלגה של 23,000–28,000 ₪ בשנה.",
+    "evidence_quote": "עשייה חברתית בקהילה באחד מהפרויקטים החברתיים בתוכנית, בהיקף של 90 שעות בשנה ... נוכחות חובה בתכנית למנהיגות חברתית הכוללת כ-15 מפגשים במהלך השנה בימי שישי. • מפגשי הכשרה בהיקף של 2-4 מפגשים לאורך השנה.",
+    "evidence_url": "https://www.isef.org.il/מלגות-לתואר-ראשון/",
+    "reason": "הדף הכללי אומר \"שעתיים בכל שבוע\" בלבד, אבל דף התואר הראשון הרשמי של אייסף נוקב ב-90 שעות בשנה, ועוד כ-15 מפגשי מנהיגות ו-2–4 מפגשי הכשרה — 80 באפליקציה נמוך מדי."
+  },
+  {
+    "claim_id": "isef:link:56",
+    "verdict": "upheld",
+    "quote_found": true,
+    "page_current": "unknown",
+    "official": true,
+    "evidence_quote": "קרן אייסף מקדמת את הנגישות להשכלה גבוהה ופיתוח ערכי מנהיגות ומחויבות חברתית באמצעות הענקת מלגות לימודים לסטודנטים מהפריפריה החברתית",
+    "evidence_url": "https://www.isef.org.il/מלגות-לסטודנטים/",
+    "reason": "הקישור עובד ומוביל לאתר הרשמי של אייסף."
+  }
+]
