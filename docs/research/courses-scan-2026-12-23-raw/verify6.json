@@ -1,0 +1,304 @@
+[
+ {
+  "claim_id": "inst:bgu:open-day:1",
+  "verdict": "upheld",
+  "quote_found": true,
+  "page_current": true,
+  "official": true,
+  "evidence_quote": "יום פתוח לכל תוכניות הלימוד לתואר ראשון באוניברסיטת בן-גוריון בנגב. 11 פברואר 2027 יום חמישי, בשעה 09:00-16:00 קמפוס מרקוס",
+  "evidence_url": "https://www.bgu.ac.il/events/open-day/",
+  "reason": "Date, weekday, 09:00-16:00 and Marcus campus confirmed on the official event page; welcome page links cloud.start.bgu.ac.il/OpenDay_BA_11.2.27."
+ },
+ {
+  "claim_id": "inst:bgu:open-day:2",
+  "verdict": "upheld",
+  "quote_found": true,
+  "page_current": true,
+  "official": true,
+  "evidence_quote": "07 ינואר 2027 יום חמישי, בשעה 17:00-19:00 זום ... 18:00 – חלוקה לחדרים מקוונים לפי תחומי לימוד (הנדסות ומדעי המחשב והמידע, ...)",
+  "evidence_url": "https://www.bgu.ac.il/events/online-open-day-ba/",
+  "reason": "Official event page matches date, time, Zoom, agenda (17:00/17:30/18:00) and the psychometric-change explanation; registration link ConsultDay_BA_7.1.27 present."
+ },
+ {
+  "claim_id": "inst:bgu:open-day:3",
+  "verdict": "upheld",
+  "quote_found": true,
+  "page_current": true,
+  "official": true,
+  "evidence_quote": "הקלטת המפגש המקוון להכרת התוכנית שהתקיים בפברואר 2026 ... שושי קסאי - מענה למועמדים ומועמדות טלפון: 08-6461781, דוא\"ל: kasay@bgu.ac.il",
+  "evidence_url": "https://www.bgu.ac.il/welcome/scholarship/sicket-program/",
+  "reason": "Program page only references the Feb 2026 recorded session; no Sicket-specific event in the BGU welcome event list for the window. Contact details match."
+ },
+ {
+  "claim_id": "inst:tau:open-day:1",
+  "verdict": "upheld",
+  "quote_found": true,
+  "page_current": true,
+  "official": true,
+  "evidence_quote": "יום פתוח לתואר ראשון ושני חמישי 4.2 12:00–18:00 באוניברסיטת תל אביב ... הרצאות וסיורים בפקולטות",
+  "evidence_url": "https://go.tau.org.il/campaigns/2027/02/openday/",
+  "reason": "Homepage and the 2027/02 campaign page confirm Thu 4.2.2027 12:00-18:00 on campus (tours, faculty lectures). Homepage shows '18:00-12:00' only as RTL rendering."
+ },
+ {
+  "claim_id": "inst:tau:open-day:2",
+  "verdict": "upheld",
+  "quote_found": true,
+  "page_current": true,
+  "official": true,
+  "evidence_quote": "ליצירת קשר ומענה לשאלות בנושא קבלה מיוחדת למועמדים ומועמדות יוצאי אתיופיה - וואטסאפ: 050-2054171 -- ... ליטל ניב כהן, רכזת 03-6409677",
+  "evidence_url": "https://deanstudents.tau.ac.il/advancement/ethiopian-students",
+  "reason": "No Adamas/Ethiopian-candidate event appears on the page; contacts match."
+ },
+ {
+  "claim_id": "inst:technion:open-day:1",
+  "verdict": "partly",
+  "quote_found": true,
+  "page_current": true,
+  "official": true,
+  "correct_value": "יום ג' 29.12.2026, 16:00–20:00 (לפי דף ההרשמה הרשמי של הטכניון), עזריאלי שרונה, דרך מנחם בגין 121 קומה 29, ת\"א. מדעים בלבד (ביולוגיה, כימיה, מתמטיקה, פיזיקה).",
+  "evidence_quote": "יום שלישי | עזריאלי שרונה ת\"א דרך מנחם בגין 121, קומה 29 29.12.26 | 16:00-20:00 ... ביולוגיה | כימיה | מתמטיקה | פיזיקה",
+  "evidence_url": "https://lp.technion.ac.il/scientific_open_day_tel_aviv_12_2026/",
+  "reason": "Date, venue, sciences-only scope correct. The admissions post really says 06:00-20:00, but the official registration page gives 16:00-20:00 — use that, not the '06:00' typo."
+ },
+ {
+  "claim_id": "inst:technion:open-day:2",
+  "verdict": "upheld",
+  "quote_found": true,
+  "page_current": true,
+  "official": true,
+  "evidence_quote": "29/12/2026 יום פתוח של הפקולטות המדעיות בת\"א ... 20/02/2026 ההרשמה לטכניון לסמסטר אביב (מרץ 2027) בעיצומה!",
+  "evidence_url": "https://admissions.technion.ac.il/",
+  "reason": "Admissions news lists only the 29.12 sciences day; the post itself says 'ימים פתוחים נוספים מתוכננים להמשך' with no date. Search found no 2027 engineering/CS open day."
+ },
+ {
+  "claim_id": "inst:huji:open-day:1",
+  "verdict": "upheld",
+  "quote_found": true,
+  "page_current": true,
+  "official": true,
+  "evidence_quote": "ימים פתוחים לשנה\"ל תשפ\"ח- יום פתוח כללי בקמפוס ספרא, ירושלים בתאריך 05.03.2027 ובפקולטה לחקלאות ברחובות בתאריך 02.04.2027.",
+  "evidence_url": "https://info.huji.ac.il/",
+  "reason": "Official notice (06.12.2026) for תשפ\"ח; 5.3.2027 is a Friday; no time/registration on the page, as claimed."
+ },
+ {
+  "claim_id": "inst:haifa:open-day:1",
+  "verdict": "upheld",
+  "quote_found": true,
+  "page_current": true,
+  "official": true,
+  "evidence_quote": "מודעה: מתחילים ללמוד עוד השנה! זה הזמן להירשם לסמסטר אביב. תואר ראשון | תואר שני | מלגות ייחודיות.",
+  "evidence_url": "https://admissions.haifa.ac.il/",
+  "reason": "No 'יום פתוח' on the admissions site; search found only the June 2026 open day (4.6). Not published for the window."
+ },
+ {
+  "claim_id": "inst:runi:open-day:1",
+  "verdict": "upheld",
+  "quote_found": true,
+  "page_current": true,
+  "official": true,
+  "evidence_quote": "08/01/2027 09:00:00 08/01/2027 13:00:00 ינואר 2027 09:00 יום פתוח לתואר ראשון ינואר מחלקת אירועים פתוח לקהל הרחב",
+  "evidence_url": "https://www.runi.ac.il/events/701vk00000whbiaia2",
+  "reason": "Event page confirms 8.1.2027 09:00-13:00, open to public; LP lps.runi.ac.il/?link=651 says 'יום פתוח: שישי | 8.1 | 9:00'. Location not stated on either page."
+ },
+ {
+  "claim_id": "inst:sapir:open-day:1",
+  "verdict": "upheld",
+  "quote_found": true,
+  "page_current": true,
+  "official": true,
+  "evidence_quote": "יום ד' 23.12 ... יום פתוח מקוון עבור תוכניות תואר שני סמסטר אביב תשפ\"ז",
+  "evidence_url": "https://www.sapir.ac.il/",
+  "reason": "Homepage (opened in browser) lists only the master's online open day; study.co.il shows Sapir only for תואר שני 23.12.26. No BA open day found."
+ },
+ {
+  "claim_id": "inst:achva:open-day:1",
+  "verdict": "upheld",
+  "quote_found": true,
+  "page_current": true,
+  "official": true,
+  "evidence_quote": "ייעוץ והרשמה מתעניינים/ות בלימודים? כל המידע אודות ייעוץ והרשמה",
+  "evidence_url": "https://www.achva.ac.il/ייעוץ-והרשמה/",
+  "reason": "Neither the homepage nor the registration page mentions an open day; search found nothing for 2027."
+ },
+ {
+  "claim_id": "inst:ono:open-day:1",
+  "verdict": "upheld",
+  "quote_found": true,
+  "page_current": true,
+  "official": true,
+  "evidence_quote": "יום שלישי | 2.2.27 | פתיחת דלתות 15:00 יום פתוח לתואר ראשון הקריה האקדמית אונו, קמפוס קריית אונו ... סיורים בקמפוס 15:00 עד 18:45",
+  "evidence_url": "https://www.ono.ac.il/event/%d7%99%d7%95%d7%9d-%d7%a4%d7%aa%d7%95%d7%97-%d7%a4%d7%91%d7%a8%d7%95%d7%90%d7%a8-2027/",
+  "reason": "All details match; the per-track schedule covers business, law, education/behavioral, health — information systems/CS not listed."
+ },
+ {
+  "claim_id": "inst:colman:open-day:1",
+  "verdict": "upheld",
+  "quote_found": true,
+  "page_current": true,
+  "official": true,
+  "evidence_quote": "יום פתוח לתואר ראשון בעיצוב פנים ולמסלול תקשורת חזותית 25.12.26 | 09:30 | קמפוס המכללה מפגש היכרות לתוכנית אקדמיה לנוער ולפני צבא לתואר ראשון במדעי המחשב 03.01.27 | 18:00 | ZOOM",
+  "evidence_url": "https://www.colman.ac.il/registration-and-information/open-days/",
+  "reason": "Open-days page lists only these plus a 25.01.27 MA psychology day; no general BA CS open day."
+ },
+ {
+  "claim_id": "inst:afeka:open-day:1",
+  "verdict": "upheld",
+  "quote_found": true,
+  "page_current": true,
+  "official": true,
+  "evidence_quote": "15.1.27 יום פתוח באפקה ... להיפגש עם ראשי בתי הספר והתוכניות ... לסייר במעבדות המתקדמות ... ייעוץ אישי ומידע על תנאי הקבלה, מלגות",
+  "evidence_url": "https://www.afeka.ac.il/about-afeka/about-afeka-college/events/%D7%99%D7%95%D7%9D-%D7%A4%D7%AA%D7%95%D7%97-%D7%9C%D7%9C%D7%99%D7%9E%D7%95%D7%93%D7%99-%D7%AA%D7%95%D7%90%D7%A8-%D7%A8%D7%90%D7%A9%D7%95%D7%9F-%D7%95%D7%A9%D7%A0%D7%99/",
+  "reason": "Date (Friday 15.1.2027), in-person content and form tracks confirmed; no time anywhere on the page."
+ },
+ {
+  "claim_id": "inst:ashkelon:open-day:1",
+  "verdict": "upheld",
+  "quote_found": true,
+  "page_current": true,
+  "official": true,
+  "evidence_quote": "בתאריך 5.2.27 יתקיים יום פתוח בין השעות 09:00 ועד 12:00 בקמפוס המכללה הנכם מוזמנים לשמוע על מסלולי הלימוד לתואר ראשון ושני, בית הספר להנדסאים ולימודי מכינה",
+  "evidence_url": "https://www.aac.ac.il/registration/",
+  "reason": "Exact quote found; 5.2.2027 is a Friday. General open day (BA, MA, technician school, prep)."
+ },
+ {
+  "claim_id": "inst:openu:open-day:1",
+  "verdict": "upheld",
+  "quote_found": true,
+  "page_current": true,
+  "official": true,
+  "evidence_quote": "27 דצמ 2026 מפגש חשיפה מפגש מידע על תואר שני בממשל ומדיניות ציבורית Zoom | 18:00 ... 3 ינו 2027 ... 6 ינו 2027 ... 10 ינו 2027 מפגש חשיפה מפגש מידע לתואר שני במנהל עסקים",
+  "evidence_url": "https://www.openu.ac.il/events",
+  "reason": "Full events page lists only master's info sessions in the window; no BA session."
+ },
+ {
+  "claim_id": "inst:ariel:open-day:1",
+  "verdict": "could-not-verify",
+  "quote_found": false,
+  "page_current": false,
+  "official": true,
+  "evidence_quote": "(HTTP 247 bot-protection page via curl; blank page in a headed browser)",
+  "evidence_url": "https://www.ariel.ac.il/wp/openday/",
+  "reason": "Site blocks automated access, confirmed independently. Search found only the 5.6.2026 open day; nothing for 2027."
+ },
+ {
+  "claim_id": "inst:hit:open-day:1",
+  "verdict": "upheld",
+  "quote_found": true,
+  "page_current": true,
+  "official": true,
+  "evidence_quote": "יום פתוח לתואר ראשון הפקולטה לעיצוב 19 בינואר 2027 10:00 HIT מכון טכנולוגי חולון, בניין 6 ... 24 נובמבר 2026 החל מ-9:30 יום פתוח לתואר ראשון ושני",
+  "evidence_url": "https://www.hit.ac.il/events/261221969/",
+  "reason": "Design-only event confirmed; the general open day was 24.11.2026. Last year a general one was held 24.2.2026, but none is published yet for 2027."
+ },
+ {
+  "claim_id": "inst:sce-beersheva:open-day:1",
+  "verdict": "upheld",
+  "quote_found": true,
+  "page_current": true,
+  "official": true,
+  "evidence_quote": "ביום הפתוח הווירטואלי ללימודי תואר ראשון ושני בהנדסה, ותואר ראשון במדעי המחשב, באדריכלות ובדימות רפואי בשנה\"ל תשפ\"ז, שיתקיים ביום ו', 8 בינואר 2027, בין השעות 9:00-12:00. בין הפעילויות ביום הפתוח בשני הקמפוסים, אשדוד ובאר שבע",
+  "evidence_url": "https://www.sce.ac.il/news/open-day-dec-2026",
+  "reason": "Verbatim match (opened in a headed browser). Landing page shows '8.1.2027 | 9:00-12:00' with a campus picker; the format really is ambiguous, as claimed."
+ },
+ {
+  "claim_id": "inst:sce-ashdod:open-day:1",
+  "verdict": "upheld",
+  "quote_found": true,
+  "page_current": true,
+  "official": true,
+  "evidence_quote": "ביום הפתוח הווירטואלי ... שיתקיים ביום ו', 8 בינואר 2027, בין השעות 9:00-12:00. בין הפעילויות ביום הפתוח בשני הקמפוסים, אשדוד ובאר שבע ... 85% הנחה בדמי הרישום",
+  "evidence_url": "https://www.sce.ac.il/news/open-day-dec-2026",
+  "reason": "Same official page as Beersheva; all details match."
+ },
+ {
+  "claim_id": "inst:hadassah:open-day:1",
+  "verdict": "could-not-verify",
+  "quote_found": false,
+  "page_current": false,
+  "official": true,
+  "evidence_quote": "Request unsuccessful. Incapsula incident ID: ...",
+  "evidence_url": "https://www.jmc.ac.il/",
+  "reason": "Incapsula blocks curl and the browser, confirmed. Search found only the 17.3.2025 open day (college newsletter)."
+ },
+ {
+  "claim_id": "inst:azrieli-eng:open-day:1",
+  "verdict": "upheld",
+  "quote_found": true,
+  "page_current": true,
+  "official": true,
+  "evidence_quote": "בואו ליום פתוח יום שישי 15.1 להרשמה ליום פתוח > תואר ראשון בהנדסה",
+  "evidence_url": "https://www.jce.ac.il/",
+  "reason": "Homepage plus registration page join.jce.ac.il/openday15_01_27 ('יום פתוח ללימודי הנדסה בירושלים'). No time on official pages; 09:00 comes only from study.co.il."
+ },
+ {
+  "claim_id": "inst:peres:open-day:1",
+  "verdict": "upheld",
+  "quote_found": true,
+  "page_current": true,
+  "official": true,
+  "evidence_quote": "מתי יש יום פתוח במרכז האקדמי פרס? אצלנו כל יום הוא יום פתוח. במקום מועד קבוע, קובעים פגישת ייעות לימודים אישית ... 08-3006064",
+  "evidence_url": "https://www.pac.ac.il/degree/open-days/",
+  "reason": "Confirmed: no fixed-date open day. The 23.2.2027 orientation detail was not checked (secondary)."
+ },
+ {
+  "claim_id": "inst:mta:open-day:1",
+  "verdict": "upheld",
+  "quote_found": true,
+  "page_current": true,
+  "official": true,
+  "evidence_quote": "היום הפתוח הבא: יום פתוח לתואר שני בפסיכולוגיה בקמפוס: יום ד' 13.1.2027 | 17:30-21:30 | בניין ווסטון",
+  "evidence_url": "https://www.mta.ac.il/open_day",
+  "reason": "Next open day is master's psychology; search found no BA open day for the window."
+ },
+ {
+  "claim_id": "inst:bar-ilan:open-day:1",
+  "verdict": "partly",
+  "quote_found": true,
+  "page_current": true,
+  "official": true,
+  "correct_value": "יום ו' 12.2.2027, בקמפוס בר-אילן, כל המחלקות — מאומת. השעה 09:00–13:00 לא אומתה (דף הבית חסום לבוטים, ובדף היום הפתוח אין שעה) — להציג 'שעה תפורסם' או לאמת ידנית.",
+  "evidence_quote": "יום פתוח באוניברסיטת בר-אילן ב-12.2.27 ... ביום הפתוח שיתקיים בקמפוס ב-12.2 תוכלו להכיר את המחלקות ... סיורים מודרכים בשאטל החשמלי",
+  "evidence_url": "https://openday.biu.ac.il/",
+  "reason": "Date (Fri 12.2.2027), on-campus format and all-department scope are confirmed. The 09:00-13:00 time is only in the claim; biu.ac.il blocks bots, and the open-day page has no hours."
+ },
+ {
+  "claim_id": "inst:ruppin:open-day:1",
+  "verdict": "could-not-verify",
+  "quote_found": false,
+  "page_current": false,
+  "official": true,
+  "evidence_quote": "(HTTP 247 bot-protection page via curl; blank page in a headed browser)",
+  "evidence_url": "https://www.ruppin.ac.il/",
+  "reason": "Site blocks automated access, confirmed. Search returned only 2011-2016 listings."
+ },
+ {
+  "claim_id": "inst:ort-braude:open-day:1",
+  "verdict": "upheld",
+  "quote_found": true,
+  "page_current": true,
+  "official": true,
+  "evidence_quote": "28.7 יום פתוח לתואר ראשון – תואר שני – לימודי הוראה האירוע מתקיים בתאריך: 28/07/26 ... (future events: 18/01/27 seminar, 20/01/27 mentoring, 04/02/27 hackathon, 22/06/27 robots)",
+  "evidence_url": "https://w3.braude.ac.il/events/",
+  "reason": "Full events list has no open day between 23.12.2026 and 31.3.2027 (last one 28.7.2026); 'יום הזרקור' 15.12.2026 confirmed on homepage."
+ },
+ {
+  "claim_id": "inst:tel-hai:open-day:1",
+  "verdict": "upheld",
+  "quote_found": true,
+  "page_current": true,
+  "official": true,
+  "evidence_quote": "יום פתוח קרוב: 18.2.2027 20.5.2027 29.7.2027 16.9.2027",
+  "evidence_url": "https://www.telhai.ac.il/%D7%99%D7%9E%D7%99%D7%9D_%D7%A4%D7%AA%D7%95%D7%97%D7%99%D7%9D_%D7%95%D7%9E%D7%A4%D7%92%D7%A9%D7%99_%D7%97%D7%A9%D7%99%D7%A4%D7%94",
+  "reason": "Dates confirmed (18.2.2027 is a Thursday); no time or format. Note: the site menu on the same page lists 'B.Sc במדעי המחשב כללי' under 'אשכול להנדסה ותקשוב מתקדם', so CS is offered."
+ },
+ {
+  "claim_id": "inst:iac-ramat-gan:open-day:1",
+  "verdict": "upheld",
+  "quote_found": true,
+  "page_current": true,
+  "official": true,
+  "evidence_quote": "תחילת לימודים בסמסטר אביב 2027 ופתיחת ההרשמה",
+  "evidence_url": "https://iac.ac.il/",
+  "reason": "Homepage has no open day; search found nothing for 2027."
+ }
+]

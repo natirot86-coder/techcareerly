@@ -1,0 +1,229 @@
+[
+ {
+  "claim_id": "new:mod-iitc-devnet-ai:new-course:1",
+  "verdict": "upheld",
+  "quote_found": true, "page_current": true, "official": true,
+  "evidence_quote": "קורס DEVNET מומחה תשתיות CISCO - מכללת IITC · החילזון 3, רמת גן · 11/02/2027 · ניתן להירשם עד יום הפתיחה (על בסיס מקום פנוי) · פתיחת הקורס מותנית במספר מינימום של נרשמים · השתתפות עצמית 1,000 ש\"ח · 12 שנות לימוד, לפחות 3 יח' אנגלית ומתמטיקה, לוגיפס וראיון",
+  "evidence_url": "https://www.hachvana.mod.gov.il/MainEducation/HighTech/Pages/CISCO.aspx",
+  "reason": "כל הפרטים תואמים את דף האגף: תאריך, מיקום, בוקר 09:00–16:30 חמישה ימים, 6–6.5 חודשים, 1,000 ₪, זכאות 5/10 שנים, תנאי קבלה. הקורס מופיע ברשימת קורסי ההייטק של האגף. זה לא כפיל של DEVNET של ITQ (מכללה אחרת, בני ברק, 4.1.27) ולא של DEVNET של טק-קריירה (14.12.26)."
+ },
+ {
+  "claim_id": "new:mod-iitc-devnet-ai:new-course:2",
+  "verdict": "upheld",
+  "quote_found": true, "page_current": true, "official": true,
+  "evidence_quote": "קורס הנדסת תקשורת DevNet&AI - חיילים משוחררים ... 11/02/2027 ... 710 ש\"א ... ימים א' עד ה' בין השעות 9:00-16:30 ... השתתפות עצמית בסך 1,000 ש\"ח בלבד",
+  "evidence_url": "https://iitc.co.il/soldiers/devnet-ai2/",
+  "reason": "דף הספק מאשר את הכל. הערה: ב-IITC יש גם עמוד נפרד 'DevNet&AI – לוחמים להייטק'. זה מסלול אחר, לא אותו מחזור. בדף ה-IITC תנאי הקבלה מנוסחים 'בגרות במתמטיקה ואנגלית', ובאגף '12 שנות לימוד + 3 יח׳'."
+ },
+ {
+  "claim_id": "new:mod-tafnit-webdesign:new-course:1",
+  "verdict": "upheld",
+  "quote_found": true, "page_current": true, "official": true,
+  "evidence_quote": "קורס עיצוב אתרים ואפליקציות - מכללת תפנית · הכישור 30, חולון · 23.02.2027 · כ-8 חודשים, פעמיים בשבוע, שני פרונטלי ורביעי בזום, 8:30-14:30 · 1,200 ₪ (לוחמים ובודדים 600 ₪) · מענק התמדה 3,000 ₪ לאוכלוסיות ייחודיות",
+  "evidence_url": "https://www.hachvana.mod.gov.il/MainEducation/ProfessionalTraining/Pages/Graphic-Designer-Course.aspx",
+  "reason": "כל הפרטים תואמים, כולל הזכאות, תנאי הקבלה (12 שנות לימוד, רקע בהפעלת מחשב, בלי ידע קודם בעיצוב) והקישור ל-tafnit1.co.il. הקורס מופיע בקטגוריית 'ניהול, שיווק ועיצוב'. מענק ההתמדה ניתן רק אחרי סיום ההכשרה ועמידה בתנאי הנוכחות."
+ },
+ {
+  "claim_id": "new:lohamim-iitc-devops:new-course:1",
+  "verdict": "upheld",
+  "quote_found": true, "page_current": true, "official": true,
+  "evidence_quote": "מועד פתיחה מרץ 27 · 1,000 ₪ לאחר סבסוד (ניתן לשלם מהפיקדון) · 5 חודשים · 5 ימי למידה בשבוע, באופן פרונטלי · מכללת IITC, רמת גן · תעודת בגרות מלאה, עם לפחות 3 יח\"ל מתמטיקה ו-3 יח\"ל אנגלית · מבחן התאמה ולאחריו ראיון",
+  "evidence_url": "https://atidim.org/program/lohamim/devops/",
+  "reason": "תואם את דף עתידים ואת דף IITC (15/03/27, א׳–ה׳ 9:00–16:30). DevOps מופיע גם ברשימת המסלולים של לוחמים להייטק. הערה קטנה: בטופס ההרשמה של עתידים יש אפשרויות 'אילת/צפון', שנראות כחלק מתבנית קבועה."
+ },
+ {
+  "claim_id": "new:lohamim-iitc-devops:new-course:2",
+  "verdict": "upheld",
+  "quote_found": true, "page_current": true, "official": true,
+  "evidence_quote": "קורס מפתחי DevOps - ללוחמות ולוחמים משוחררים · הקורס יתחיל ב- 15/03/27 · ימים א' עד ה' בין השעות 9:00-16:30 · 688 ש\"א · השתתפות עצמית בסך 1,000 ש\"ח",
+  "evidence_url": "https://iitc.co.il/soldiers/devops/",
+  "reason": "דף הספק מאשר את המחזור. זה אותו מחזור כמו בטענה הקודמת (לוחמים להייטק), ולכן צריך פריט אחד ולא שניים."
+ },
+ {
+  "claim_id": "new:iitc-cyber-info-sec:new-course:1",
+  "verdict": "upheld",
+  "quote_found": true, "page_current": true, "official": true,
+  "evidence_quote": "קורס רשתות תקשורת והגנת סייבר - לחיילים משוחררים ... 15/06/2027 ... 515 שעות לימוד אקדמיות ... ימים א'-ה' בין השעות 9:00-16:30 ... החילזון 3, רמת גן ... 1,000 ש\"ח בלבד",
+  "evidence_url": "https://iitc.co.il/soldiers/cyber-info-sec/",
+  "reason": "כל הפרטים תואמים. אימתתי שהקורס עוד לא מופיע ברשימת ההייטק של האגף (23.12). ב-IITC יש גם עמוד נפרד 'רשתות תקשורת והגנת סייבר – לוחמים להייטק', כך שזה לא כפיל של iitc-cyber-networks."
+ },
+ {
+  "claim_id": "new:iitc-lohamim-fullstack:new-course:1",
+  "verdict": "upheld",
+  "quote_found": true, "page_current": true, "official": true,
+  "evidence_quote": "ההרשמה לקורס עדיין לא נפתחה ... כרגע אין תאריך פתיחה לקורס",
+  "evidence_url": "https://iitc.co.il/soldiers/fullstack/",
+  "reason": "אין תאריך ואין הרשמה פתוחה. בכותרת הדף עדיין מופיע 'ינואר 2026' (שארית ישנה), אבל ה-FAQ אומר במפורש שאין תאריך. 1,000 ₪, כ-7 חודשים כולל 2–3 חודשי התמחות, א׳–ה׳ 9:00–16:30. נכון לא להכניס אותו כקורס פעיל."
+ },
+ {
+  "claim_id": "new:iitc-lohamim-qa:new-course:1",
+  "verdict": "upheld",
+  "quote_found": true, "page_current": true, "official": true,
+  "evidence_quote": "ההרשמה לקורס עדיין לא נפתחה! ... השתתפות עצמית 1,000 ש\"ח בלבד ... כ-5 חודשי לימוד אינטנסיביים, 616 ש\"א ... ראשון עד חמישי 9:00-16:30",
+  "evidence_url": "https://iitc.co.il/soldiers/qa/",
+  "reason": "אין תאריך וההרשמה לא נפתחה. 1,000 ₪, 5 חודשים, א׳–ה׳ 9:00–16:30."
+ },
+ {
+  "claim_id": "new:iitc-ccna-evening:new-course:1",
+  "verdict": "upheld",
+  "quote_found": true, "page_current": true, "official": true,
+  "evidence_quote": "ייפתח בתאריך 08/03/27 ... ויתקיים בימים שני ורביעי בין השעות 17:30-21:00 ... באופן מקוון או פרונטלי ... משך הקורס כ- 3 חודשים, 160 ש\"א ... עלות הקורס היא 42 CLC",
+  "evidence_url": "https://iitc.co.il/cisco/ccna-enterprise/",
+  "reason": "כל הפרטים תואמים. בדף לא מוזכר פיקדון ולא מוזכרים שוברים. תנאי הקבלה: אנגלית בסיסית וניסיון בסיסי במחשב. הדף מציין שהמחיר ב-CLC עשוי להשתנות לפי מחירון סיסקו."
+ },
+ {
+  "claim_id": "new:techcareer-cobol-women:new-course:1",
+  "verdict": "partly",
+  "quote_found": true, "page_current": true, "official": true,
+  "correct_value": "בדף יש מועד: כותרת הדף ושדה המשנה (text1) אומרים 'ימי ראשון ורביעי, 17:00–21:00 | מכינה (לחסרות רקע): ינואר 2027 | הקורס: פברואר 2027'. רק שדה 'תאריך פתיחת הקורס' ריק. משך: בכרטיס ברשימה '4.5 חודשים' ובדף הקורס '6 חודשים', ושני השדות נראים כתבנית חוזרת. 'עלות: 2,000 ₪' מופיעה מיד אחרי שורת המכינה, ולא ברור אם היא עלות המכינה או הקורס.",
+  "evidence_quote": "ימי ראשון ורביעי, 17:00–21:00 | מכינה (לחסרות רקע): ינואר 2027 | הקורס: פברואר 2027 ... היברידי – בעיקר בזום ולפחות 10 מפגשים פרונטליים בקמפוס לוד ... מסלול לחסרות רקע: מכינה של כחודש, פעמיים בשבוע בערבים בזום. עלות: 2,000 ₪.",
+  "evidence_url": "https://www.tech-career.org/items/%D7%A4%D7%99%D7%AA%D7%95%D7%97-cobol-%D7%9C%D7%A0%D7%A9%D7%99%D7%9D-%D7%91%D7%A9%D7%99%D7%AA%D7%95%D7%A3-%D7%91%D7%9C%D7%95%D7%98%D7%A7-%D7%95%D7%9E%D7%99%D7%96%D7%9D-%D7%9E%D7%A9%D7%A8%D7%93-%D7%94%D7%A2%D7%91%D7%95%D7%93%D7%94",
+  "reason": "פרופיל המועמדת, המסלולים, ההיברידיות ו-10 המפגשים בלוד תואמים. אבל הטענה 'תאריך פתיחה: ריק באתר' שגויה: בדף מפורסם חודש הפתיחה (המכינה בינואר 2027, הקורס בפברואר 2027), ימי ראשון ורביעי בערב. הפריט נוצר ב-23.11.2026."
+ },
+ {
+  "claim_id": "techcareer-qa:startsAt:1",
+  "verdict": "refuted",
+  "quote_found": true, "page_current": true, "official": true,
+  "correct_value": "27.12.2026 הוא מפגש הפתיחה. תחילת הלימודים היא 30.12.2026, ולכן הערך באפליקציה (2026-12-30) נכון ואין לשנותו. מבנה הקורס: 180 ש״א, 34 מפגשים, ימי ראשון ורביעי 17:00–21:00, היברידי (זום + כ-7 מפגשים פרונטליים במכללת אנליזה ת״א/לוד), מתאים לחסרי רקע, 3 יח׳ מתמטיקה.",
+  "evidence_quote": "מועדים: מפגש פתיחה ב-27 בדצמבר 2026, תחילת לימודים ב-30 בדצמבר 2026.",
+  "evidence_url": "https://www.tech-career.org/items/qa-automation-bootcamp-lod",
+  "reason": "השדה 'תאריך פתיחת הקורס' אכן מציג 27.12.2026, אבל בגוף אותו דף כתוב במפורש שזה מפגש הפתיחה ושהלימודים מתחילים ב-30.12. גם הטענה שימים ומשך הם תבנית חלקית בלבד: בסעיף 'מבנה הקורס' יש נתונים ספציפיים לקורס."
+ },
+ {
+  "claim_id": "inst:tech-career:other:1",
+  "verdict": "upheld",
+  "quote_found": true, "page_current": true, "official": true,
+  "evidence_quote": "DEVNET 14 בדצמבר 2026 · Salesforce 16 בדצמבר 2026 · בדיקות תוכנה QA בשילוב AI 27 בדצמבר 2026 · Cloud-Network Engineer 30 באוגוסט 2026 · פיתוח COBOL לנשים (שדה ריק)",
+  "evidence_url": "https://www.tech-career.org/items",
+  "reason": "ברשימה חמישה קורסים, והתאריכים כפי שנטען. את המצב ב-9.12 לא יכולתי לבדוק. הערה: ל-QA, 27.12 הוא מפגש הפתיחה והלימודים מתחילים ב-30.12. ל-COBOL יש בכרטיס 'מכינה ינואר 2027 | הקורס פברואר 2027'."
+ },
+ {
+  "claim_id": "new:biu-bi-ai:new-course:1",
+  "verdict": "upheld",
+  "quote_found": true, "page_current": true, "official": true,
+  "evidence_quote": "תאריך פתיחה: 14/2/2027 - ההרשמה בעיצומה · משך הקורס: 200 שעות אקדמיות | כ-6 חודשים · א' 17:30-21:30 בקמפוס ובזום · ד' 21:30-17:30 בזום · למי מיועד: ... חסרי ידע בעלי אוריינטציה חזקה לניתוח נתונים",
+  "evidence_url": "https://hitech-school.biu.ac.il/course/bi-course",
+  "reason": "כל הפרטים תואמים. בדף אין מחיר ואין אזכור של פיקדון או שוברים. קהל היעד כולל גם בוגרי מנהל עסקים, כלכלה וחשבונאות."
+ },
+ {
+  "claim_id": "new:technion-data-analyst-ai:new-course:1",
+  "verdict": "upheld",
+  "quote_found": true, "page_current": true, "official": true,
+  "evidence_quote": "קמפוס תל אביב (שרונה): 19.01.27, היברידי, ימי שלישי 17:30–21:30 · חיפה: 25.11.26, ימי רביעי 17:15–21:15 · 200 שעות אקדמיות · ראיון קבלה ע\"י יועץ אקדמי · קריאה והבנה ברמה טובה של אנגלית טכנית · מועמדים בעלי רקע ריאלי ואוריינטציה טכנולוגית",
+  "evidence_url": "https://cont-edu.technion.ac.il/programs/%d7%9e%d7%97%d7%a9%d7%91%d7%99%d7%9d-%d7%95%d7%94%d7%99%d7%99%d7%98%d7%a7/%d7%94%d7%9e%d7%a1%d7%9c%d7%95%d7%9c-%d7%94%d7%a9%d7%9c%d7%9d-%d7%9c%d7%94%d7%9b%d7%a9%d7%a8%d7%aa-%d7%97%d7%95%d7%a7%d7%a8%d7%99-%d7%a0%d7%aa%d7%95%d7%a0%d7%99%d7%9d-big-data-analyst/",
+  "reason": "כל הפרטים תואמים. המחיר לא פורסם: הדף מפנה לרכזת הרישום. מבנה: 13 מפגשים פרונטליים ו-12 דיגיטליים."
+ },
+ {
+  "claim_id": "new:technion-ai-developers:new-course:1",
+  "verdict": "upheld",
+  "quote_found": true, "page_current": true, "official": true,
+  "evidence_quote": "15.01.27 | לימודים היברידיים · ימי שלישי 17:00-21:00 בזום · ימי שישי 09:00-13:00 פרונטלי בקמפוס הטכניון בחיפה · היקף הקורס: 300 ש\"א · תואר הנדסי או מדעי במוסד מוכר להשכלה גבוהה · יכולת תכנות בסיסית",
+  "evidence_url": "https://cont-edu.technion.ac.il/programs/%d7%94%d7%9b%d7%a9%d7%a8%d7%95%d7%aa-%d7%9c%d7%aa%d7%97%d7%95%d7%9e%d7%99-ai/%d7%9e%d7%a4%d7%aa%d7%97%d7%99-ai/",
+  "reason": "כל הפרטים תואמים, ונדרש תואר. נכון לא להציג אותו לקהל."
+ },
+ {
+  "claim_id": "new:haifa-ppc:new-course:1",
+  "verdict": "upheld",
+  "quote_found": true, "page_current": true, "official": true,
+  "evidence_quote": "צפי פתיחה: 18.02.2027 · מועד סיום משוער: 02.09.2027 · הקורס יתקיים באופן מקוון (בזום) ימי חמישי | 16:30-20:30 · 120 ש\"א, 24 מפגשים · מוכר לצורכי פיקדון לחיילים משוחררים · בפיקוח משרד העבודה · פתיחה מותנית במינימום משתתפים",
+  "evidence_url": "https://hutz.haifa.ac.il/%d7%aa%d7%95%d7%9b%d7%a0%d7%99%d7%95%d7%aa-%d7%9c%d7%99%d7%9e%d7%95%d7%93/%d7%a0%d7%99%d7%94%d7%95%d7%9c-%d7%a7%d7%9e%d7%a4%d7%99%d7%99%d7%a0%d7%99%d7%9d-%d7%93%d7%99%d7%92%d7%99%d7%98%d7%9c%d7%99%d7%99%d7%9d/",
+  "reason": "כל הפרטים תואמים, כולל השוברים למי שמוכר בלשכת התעסוקה ותנאי הקדם (תפעול מחשב, אינטרנט, אנגלית ברמת הבנה). המחיר לא פורסם."
+ },
+ {
+  "claim_id": "new:lohamim-cyberpro-fde:new-course:1",
+  "verdict": "upheld",
+  "quote_found": true, "page_current": true, "official": true,
+  "evidence_quote": "מועד פתיחה ינואר 2027 · 5,000 ₪ לאחר סבסוד (ניתן לשלם מהפיקדון) · 3 חודשים · 5 ימי למידה בשבוע, באופן פרונטלי · מכללת סייברפרו, רמת גן · אוריינטציה טכנולוגית גבוהה... בעלי תואר - יתרון",
+  "evidence_url": "https://atidim.org/program/lohamim/forward-deployed-engineer/",
+  "reason": "כל הפרטים תואמים. המיון כולל גם ראיון באלעד מערכות, שקולטת את המשתתפים לעבודה בסיום. זכאות: לוחמים עד 5 שנים, מילואים פעיל עד 10."
+ },
+ {
+  "claim_id": "lohamim-habetzefer-marketing:link:1",
+  "verdict": "upheld",
+  "quote_found": true, "page_current": true, "official": true,
+  "evidence_quote": "מועד פתיחה ינואר 2027 · 1,500 ₪ לאחר סבסוד (ניתן לשלם מהפיקדון) · 3 חודשים · 4 ימי למידה בשבוע, באופן פרונטלי · מכללת \"הבצפר\", נמל תל אביב · אנגלית ומתמטיקה ברמה בסיסית, שליטה בסיסית ב-Excel",
+  "evidence_url": "https://atidim.org/program/lohamim/digital_marketing/",
+  "reason": "יש דף ייעודי, והפתיחה בינואר 2027. גם כרטיס הרשימה הראשי מציג ינואר 2027, תל אביב, 3 חודשים."
+ },
+ {
+  "claim_id": "lohamim-cyberpro-netsec-cloud:cycleNote:1",
+  "verdict": "upheld",
+  "quote_found": true, "page_current": true, "official": true,
+  "evidence_quote": "Network Security & Cloud בשיתוף חברת גב מערכות, לגוף ביטחוני מוביל בצפון · ינואר 2027 · חיפה/עכו · 3.5 חודשים",
+  "evidence_url": "https://atidim.org/program/lohamim/",
+  "reason": "כרטיס המסלול בעמוד לוחמים להייטק מציג ינואר 2027 ולא דצמבר 2026."
+ },
+ {
+  "claim_id": "inst:atidim-lohamim:other:1",
+  "verdict": "upheld",
+  "quote_found": true, "page_current": true, "official": true,
+  "evidence_quote": "פיתוח DevOps · מיישם הגנת סייבר עם הסמכה ל-CCNA · טכנולוגיות כטב״ם · Forward Deployed Engineer עם קריירה באלעד מערכות · ניהול מוצר לפצועי צה״ל בלבד · Network Security & Cloud ... · פרסום ושיווק דיגיטלי",
+  "evidence_url": "https://atidim.org/program/lohamim/",
+  "reason": "שבעה מסלולים, כפי שנטען. מסלול IITC רשתות וסייבר לא ברשימה (באתר IITC יש לו עמוד, אבל בעתידים לא). פתיחות: ניהול מוצר 2.2027 ת״א · FDE 1.2027 · CCNA 2.2027 ראשל״צ · DevOps 3.2027 · NetSec 1.2027 · שיווק 1.2027 · כטב״ם 2.2027 כוכב יאיר. את המצב ב-14.12 לא יכולתי לבדוק ישירות."
+ },
+ {
+  "claim_id": "mod-mission-ai:status:1",
+  "verdict": "upheld",
+  "quote_found": true, "page_current": true, "official": true,
+  "evidence_quote": "הכשרות AI וניסיון מעשי לתפקיד ראשון בתעשיית ההייטק · תכנית לוחמים להייטק · קורס אבטחת מידע וסייבר - ITQ · קורס DEVNET מומחה תשתיות CISCO - מכללת ITQ · קורס מיישם הגנת סייבר - מכללת קרנליוס · קורס DATA SCIENCE · קורס הטמעת מערכות AI · קורס Data & AI Analytics - מכללת נאיה · קורס DEVNET ... - מכללת IITC",
+  "evidence_url": "https://www.hachvana.mod.gov.il/MainEducation/HighTech/Pages/default.aspx",
+  "reason": "הרשימה (שמוצגת ב-JS, נקראה בדפדפן) זהה לנטען. Mission AI לא מופיע בה, וגם לא בעמוד הכשרות ה-AI."
+ },
+ {
+  "claim_id": "mod-netivei-devops:status:1",
+  "verdict": "upheld",
+  "quote_found": true, "page_current": true, "official": true,
+  "evidence_quote": "(אותה רשימה; אין 'נתיבי אודי' ואין DevOps של בנתיבי אודי)",
+  "evidence_url": "https://www.hachvana.mod.gov.il/MainEducation/HighTech/Pages/default.aspx",
+  "reason": "בנתיבי אודי DevOps לא מופיע ברשימת קורסי ההייטק של האגף ב-23.12."
+ },
+ {
+  "claim_id": "mod-netivei-cyber:status:1",
+  "verdict": "upheld",
+  "quote_found": true, "page_current": true, "official": true,
+  "evidence_quote": "(אותה רשימה; אין 'נתיבי אודי')",
+  "evidence_url": "https://www.hachvana.mod.gov.il/MainEducation/HighTech/Pages/default.aspx",
+  "reason": "בנתיבי אודי סייבר לא מופיע ברשימה ב-23.12."
+ },
+ {
+  "claim_id": "mod-itq-devnet:other:1",
+  "verdict": "upheld",
+  "quote_found": true, "page_current": true, "official": true,
+  "evidence_quote": "AI-ITQ: מועד פתיחת התוכנית: 04.01.27 · 2,000 ש״ח · 5 ימים מלאים בשבוע במשך 4.5 חודשים · https://itqco.com/idf/apply/ | DEVNET-ITQ: מועד פתיחת הקורס הקרוב: 04.01.2027 · כ-4.5 חודשים, 5 ימים · 2,000 ₪ (לאוכלוסיות מיוחדות 1,400 ₪) · https://itqco.com/idf/apply/",
+  "evidence_url": "https://www.hachvana.mod.gov.il/MainEducation/ProfessionalTraining/Pages/AI-ITQ-program.aspx",
+  "reason": "באותו תאריך, באותו מחיר, באותו משך ובאותו קישור הרשמה. כנראה זה אותו מחזור, ונכון לא להוסיף פריט נפרד. הערה: דף ה-DEVNET מציין גם 1,400 ₪ לאוכלוסיות מיוחדות, ושהלימודים בבני ברק."
+ },
+ {
+  "claim_id": "inst:mod-ai-portal:other:1",
+  "verdict": "partly",
+  "quote_found": true, "page_current": true, "official": true,
+  "correct_value": "ל-18x Agentics יש שלושה מחזורים: 13.07.26, 15.10.26 ו-30.11.26, וכולם עברו. העלות 4,800 ₪. Place-IL נמצא במסלול 'הזנק להייטק' (לחיילים משוחררים שטרם צברו ניסיון), אבל ההרשמה אליו הסתיימה (27.7.2026) והוא מיועד לסטודנטים משנה ב׳ ומעלה ולבוגרי STEM. Jump In Impact מיועד למפתחים שכירים בלבד, עם שנת ניסיון לפחות. בעמוד גם תוכנית ITQ, שהיא כפיל של DEVNET ITQ. המסקנה שאין קורס חדש לקהל נשארת נכונה.",
+  "evidence_quote": "18x Agentics: מחזור ראשון 13.07.26 · מחזור שני 15.10.26 · מחזור שלישי 30.11.26 | Place-IL: ההרשמה הסתיימה | Jump In Impact: דצמבר 2026, 1,920 ₪ ... למפתחי תוכנה שכירים בלבד",
+  "evidence_url": "https://www.hachvana.mod.gov.il/MainEducation/ProfessionalTraining/Pages/18x-agentics-program.aspx",
+  "reason": "המסקנה נכונה: GeoAI, AIcademy, Commando AI ו-Place-IL מציגים 'ההרשמה הסתיימה', ו-Jump In Impact ו-18x מיועדים לבעלי ניסיון. אבל לא נכון ש'מסלולים אלו מיועדים למשרתי מילואים ולעובדי מו״פ' חל על כל העמוד: זה נכון רק לחלק הראשון. בנוסף, הושמט המחזור השלישי של 18x."
+ },
+ {
+  "claim_id": "inst:mod-design-category:other:1",
+  "verdict": "upheld",
+  "quote_found": true, "page_current": true, "official": true,
+  "evidence_quote": "קורס ניהול קמפיינים ממומנים PPC · קורס קריאייטיב UX/UI - מכללת HackerU · קורס ניהול ושיווק מדיה חברתית - היחידה ללימודי חוץ · קורס עיצוב אתרים ואפליקציות - מכללת תפנית",
+  "evidence_url": "https://www.hachvana.mod.gov.il/MainEducation/ProfessionalTraining/Pages/Design.aspx",
+  "reason": "ארבעת הקורסים בדיוק, כפי שנטען (הרשימה מוצגת ב-JS, נקראה בדפדפן). את הקטגוריות האחרות לא בדקתי."
+ },
+ {
+  "claim_id": "inst:taasuka-innovation:other:1",
+  "verdict": "upheld",
+  "quote_found": true, "page_current": true, "official": true,
+  "evidence_quote": "קורס סייבר מורחב - חברת ITQ: תאריך פתיחת הקורס 10.06.2026 · הכשרת AI Researcher - Infinity Labs: 28.06.2026 · DevOps Pro (31.5.2026 בשורת המיקום) · AI Software Engineer · Cyber Research Experts",
+  "evidence_url": "https://www.taasuka.gov.il/he/Applicants/innovationtaasukacourses",
+  "reason": "הדף עדיין מציג את חמש התוכניות הישנות, ואין בו 'IMPACT' או 'טק 7'. הודעת הרשות על שבע תוכניות חדשות (10.11.2026, כולל 'אימפקט מעבדות חדשנות') קיימת לפי תוצאות החיפוש. את השם 'טק 7' לא הצלחתי לאמת."
+ },
+ {
+  "claim_id": "inst:bar-ilan:other:1",
+  "verdict": "upheld",
+  "quote_found": true, "page_current": true, "official": true,
+  "evidence_quote": "ai-course: 1/2/2027, 40 ש\"א, לא נדרש ידע קודם · cyber-security-fundamentals: 7/2/2027, 20 ש\"א | 4 מפגשים · aws-practitioner: 11/12/2026, לאנשי IT · product-manager: 24/2/2027, לאנשי IT/מפתחים",
+  "evidence_url": "https://hitech-school.biu.ac.il/",
+  "reason": "בדף הבית יש 22 קישורי קורס, והתאריכים וקהלי היעד תואמים. קורסים שמתאימים לחסרי רקע: cyber-course (29.12.26, 365 ש״א, כולל חיילים משוחררים), certified-qa-course (27.1.27), digital-marketing-course (20.1.27). אלה כנראה הקיימים בקטלוג, אבל את הקטלוג לא ראיתי. לקורס claude-code אין תאריך."
+ }
+]

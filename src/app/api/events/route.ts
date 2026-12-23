@@ -27,7 +27,11 @@ export async function GET(req: NextRequest) {
   const wantAll = req.nextUrl.searchParams.get("all") === "1" && (await verifyCoordinator(req)).ok;
 
   let q = client.from("events").select("*").eq("active", true).order("starts_at");
-  if (!wantAll) q = q.gte("starts_at", new Date().toISOString());
+  /*
+    14 שעות אחורה ולא "עכשיו" (23.12): אירוע בלי שעה נשמר ב-00:00 (ראה timeUnknown),
+    ועם "עכשיו" הוא היה נעלם בחצות של היום שלו — בדיוק ביום שבו הוא הכי רלוונטי.
+  */
+  if (!wantAll) q = q.gte("starts_at", new Date(Date.now() - 14 * 3600_000).toISOString());
 
   const { data, error } = await q;
   if (error) return NextResponse.json({ events: [], error: error.message });

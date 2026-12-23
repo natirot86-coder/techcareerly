@@ -1,0 +1,602 @@
+[
+ {
+  "claim_id": "mod-ai-implementation:startsAt:1",
+  "verdict": "upheld",
+  "quote_found": true,
+  "page_current": true,
+  "official": true,
+  "evidence_quote": "מועד פתיחת הקורס הקרוב: 28.3.2027 פתיחת הקורס מותנית במספר מינימום של נרשמים.",
+  "evidence_url": "https://www.hachvana.mod.gov.il/MainEducation/HighTech/Pages/ai-course.aspx",
+  "reason": "התאריך העתידי והתנאי לפתיחה מופיעים בדף הרשמי של האגף (נקרא 23.12.2026 בדפדפן)."
+ },
+ {
+  "claim_id": "mod-ai-implementation:cost:1",
+  "verdict": "upheld",
+  "quote_found": true,
+  "page_current": true,
+  "official": true,
+  "evidence_quote": "השתתפות עצמית בסך 1,500 ₪, אותה ניתן לממן מכספי הפיקדון האישי. ללוחמות ולוחמים ולחיילות וחיילים בודדים משוחררים- 1,000 ₪ בלבד. • מענק התמדה על סך 4,000 ₪ יינתן לאוכלוסיות ייחודיות",
+  "evidence_url": "https://www.hachvana.mod.gov.il/MainEducation/HighTech/Pages/ai-course.aspx",
+  "reason": "כל שלושת הסכומים זהים לדף."
+ },
+ {
+  "claim_id": "mod-ai-implementation:who:1",
+  "verdict": "upheld",
+  "quote_found": true,
+  "page_current": true,
+  "official": true,
+  "evidence_quote": "תנאי קבלה: • בגרות של לפחות 4 יחידות לימוד באנגלית ו- 3 יחידות לימוד במתמטיקה. • מבחן התאמה. • ועדת קבלה.",
+  "evidence_url": "https://www.hachvana.mod.gov.il/MainEducation/HighTech/Pages/ai-course.aspx",
+  "reason": "הזכאות (5/10 שנים) תואמת, ותנאי הקבלה מופיעים בדף כפי שנטען."
+ },
+ {
+  "claim_id": "mod-ai-implementation:format:1",
+  "verdict": "upheld",
+  "quote_found": true,
+  "page_current": true,
+  "official": true,
+  "evidence_quote": "כשלושה וחצי חודשים, ארבעה ימים בשבוע, בין השעות 09:00-16:00.",
+  "evidence_url": "https://www.hachvana.mod.gov.il/MainEducation/HighTech/Pages/ai-course.aspx",
+  "reason": "תואם מילה במילה; 'קשה לשלב עם עבודה' הוא פרשנות סבירה, לא ציטוט."
+ },
+ {
+  "claim_id": "mod-ai-implementation:city:1",
+  "verdict": "upheld",
+  "quote_found": true,
+  "page_current": true,
+  "official": true,
+  "evidence_quote": "מכללת קרנליוס, רחוב יוסף לישנסקי 27, ראשל\"צ",
+  "evidence_url": "https://www.hachvana.mod.gov.il/MainEducation/HighTech/Pages/ai-course.aspx",
+  "reason": "תואם."
+ },
+ {
+  "claim_id": "mod-ai-implementation:status:1",
+  "verdict": "upheld",
+  "quote_found": true,
+  "page_current": true,
+  "official": true,
+  "evidence_quote": "קורס הטמעת מערכות AI (ברשימה) · \"ניתן להירשם עד יום הפתיחה (על בסיס מקום פנוי ועמידה בתנאי הקבלה)\"",
+  "evidence_url": "https://www.hachvana.mod.gov.il/MainEducation/HighTech/Pages/default.aspx",
+  "reason": "הקורס ברשימת 'טכנולוגיה והייטק'; תנאי ההרשמה מדף הקורס. בדף הקורס נוסף 'ועמידה בתנאי הקבלה'."
+ },
+ {
+  "claim_id": "mod-itq-devnet:startsAt:1",
+  "verdict": "upheld",
+  "quote_found": true,
+  "page_current": true,
+  "official": true,
+  "evidence_quote": "מועד פתיחת הקורס הקרוב: 04.01.2027 ... ניתן להירשם עד ליום תחילת הלימודים, על בסיס מקום פנוי.",
+  "evidence_url": "https://www.hachvana.mod.gov.il/MainEducation/HighTech/Pages/DEVNET-course.aspx",
+  "reason": "תואם."
+ },
+ {
+  "claim_id": "mod-itq-devnet:cost:1",
+  "verdict": "upheld",
+  "quote_found": true,
+  "page_current": true,
+  "official": true,
+  "evidence_quote": "השתתפות עצמית, אותה ניתן לממן מכספי הפיקדון האישי, בסך 2000 ₪ בלבד ולאוכלוסיות מיוחדות – 1,400 ₪ בלבד.",
+  "evidence_url": "https://www.hachvana.mod.gov.il/MainEducation/HighTech/Pages/DEVNET-course.aspx",
+  "reason": "תואם, כולל מענק ההתמדה 5,000 ₪ וסיוע בהשמה."
+ },
+ {
+  "claim_id": "mod-itq-devnet:cost:2",
+  "verdict": "upheld",
+  "quote_found": true,
+  "page_current": true,
+  "official": true,
+  "evidence_quote": "• סיוע במציאת עבודה בסיום ההכשרה. • מענק התמדה על סך 5,000 ₪ יינתן לאוכלוסיות ייחודיות לאחר סיום ההכשרה ועמידה מלאה בתנאי נוכחות.",
+  "evidence_url": "https://www.hachvana.mod.gov.il/MainEducation/HighTech/Pages/DEVNET-course.aspx",
+  "reason": "מופיע בדף."
+ },
+ {
+  "claim_id": "mod-itq-devnet:who:1",
+  "verdict": "upheld",
+  "quote_found": true,
+  "page_current": true,
+  "official": true,
+  "evidence_quote": "תנאי קבלה: • 12 שנות לימוד. • לפחות 3 יחידות לימוד באנגלית ומתמטיקה. • מעבר מבחן התאמה. • ראיון אישי. • ועדת קבלה.",
+  "evidence_url": "https://www.hachvana.mod.gov.il/MainEducation/HighTech/Pages/DEVNET-course.aspx",
+  "reason": "תואם."
+ },
+ {
+  "claim_id": "mod-itq-devnet:format:1",
+  "verdict": "upheld",
+  "quote_found": true,
+  "page_current": true,
+  "official": true,
+  "evidence_quote": "כ-4.5 חודשים 5 ימים בשבוע, בשעות הבוקר באופן פרונטלי.",
+  "evidence_url": "https://www.hachvana.mod.gov.il/MainEducation/HighTech/Pages/DEVNET-course.aspx",
+  "reason": "תואם."
+ },
+ {
+  "claim_id": "mod-itq-devnet:city:1",
+  "verdict": "upheld",
+  "quote_found": true,
+  "page_current": true,
+  "official": true,
+  "evidence_quote": "מכללת ITQ בבני ברק.",
+  "evidence_url": "https://www.hachvana.mod.gov.il/MainEducation/HighTech/Pages/DEVNET-course.aspx",
+  "reason": "תואם."
+ },
+ {
+  "claim_id": "mod-itq-devnet:catch:1",
+  "verdict": "upheld",
+  "quote_found": true,
+  "page_current": true,
+  "official": true,
+  "evidence_quote": "הכנה ומימון 3 הסמכות בינלאומיות של חברת CISCO ... -CCNA + CCNP Core + DevNet.",
+  "evidence_url": "https://www.hachvana.mod.gov.il/MainEducation/HighTech/Pages/DEVNET-course.aspx",
+  "reason": "תואם."
+ },
+ {
+  "claim_id": "mod-itq-devnet:status:1",
+  "verdict": "upheld",
+  "quote_found": true,
+  "page_current": true,
+  "official": true,
+  "evidence_quote": "קורס DEVNET מומחה תשתיות CISCO - מכללת ITQ · קורס DEVNET מומחה תשתיות CISCO - מכללת IITC",
+  "evidence_url": "https://www.hachvana.mod.gov.il/MainEducation/HighTech/Pages/default.aspx",
+  "reason": "שניהם ברשימת האגף."
+ },
+ {
+  "claim_id": "biu-qa-ai:startsAt:1",
+  "verdict": "upheld",
+  "quote_found": true,
+  "page_current": true,
+  "official": true,
+  "evidence_quote": "תאריך פתיחה: 27/1/2027 - ההרשמה בעיצומה",
+  "evidence_url": "https://hitech-school.biu.ac.il/course/certified-qa-course",
+  "reason": "תואם; 'תאריך עדכון קורס: 15.12.26' בדף."
+ },
+ {
+  "claim_id": "biu-qa-ai:format:1",
+  "verdict": "upheld",
+  "quote_found": true,
+  "page_current": true,
+  "official": true,
+  "evidence_quote": "משך הקורס: 120 שעות אקדמיות | כ- 3 חודשים · א' 21:30-17:30 זום · ד' 21:30-17:30 היברידי",
+  "evidence_url": "https://hitech-school.biu.ac.il/course/certified-qa-course",
+  "reason": "הדף מראה 120 שעות ו-3 חודשים, לא 200/6 כמו באפליקציה."
+ },
+ {
+  "claim_id": "biu-qa-ai:format:2",
+  "verdict": "upheld",
+  "quote_found": true,
+  "page_current": true,
+  "official": true,
+  "evidence_quote": "א' 21:30-17:30 זום ד' 21:30-17:30 היברידי",
+  "evidence_url": "https://hitech-school.biu.ac.il/course/certified-qa-course",
+  "reason": "תואם."
+ },
+ {
+  "claim_id": "biu-qa-ai:cost:1",
+  "verdict": "upheld",
+  "quote_found": true,
+  "page_current": true,
+  "official": true,
+  "evidence_quote": "\"cost\":\"8,500 ₪\" · \"registrationFees\":\"480 ₪\" (בקוד המקור בלבד) · 077-8040865 בכותרת הגלויה",
+  "evidence_url": "https://hitech-school.biu.ac.il/course/certified-qa-course",
+  "reason": "המחיר אינו גלוי למבקר: הוא מופיע רק בשדה JSON בקוד המקור של הדף (נתוני Wix CMS), לא בטקסט המוצג. בטקסט הגלוי יש רק טבלאות שכר. הטלפון גלוי בכותרת."
+ },
+ {
+  "claim_id": "biu-qa-ai:who:1",
+  "verdict": "upheld",
+  "quote_found": true,
+  "page_current": true,
+  "official": true,
+  "evidence_quote": "למי מיועד הקורס? חסרי רקע המעוניינים בהכשרה מקצועית בתחום ההייטק",
+  "evidence_url": "https://hitech-school.biu.ac.il/course/certified-qa-course",
+  "reason": "תואם; לא מצאתי תנאי קבלה בטקסט הגלוי."
+ },
+ {
+  "claim_id": "biu-qa-ai:city:1",
+  "verdict": "upheld",
+  "quote_found": true,
+  "page_current": true,
+  "official": true,
+  "evidence_quote": "הלימודים נערכים בקמפוס ביה\"ס להייטק וסייבר של אוניברסיטת בר-אילן במרכז הארץ, רמת גן, בסמוך לכביש 4",
+  "evidence_url": "https://hitech-school.biu.ac.il/course/certified-qa-course",
+  "reason": "בכותרת התחתונה של הדף; לימודים מרחוק 'אפשרי' ויום א' בזום."
+ },
+ {
+  "claim_id": "biu-qa-ai:other:1",
+  "verdict": "upheld",
+  "quote_found": true,
+  "page_current": true,
+  "official": true,
+  "evidence_quote": "כולל אפשרות למימון באמצעות הפיקדון (בכפוף לאישור משרד העבודה, יש לברר לגבי כל קורס בנפרד)",
+  "evidence_url": "https://hitech-school.biu.ac.il/soldiers",
+  "reason": "קורס ה-QA ברשימת קורסי החיילים המשוחררים בדף; בר-אילן לא מופיעה ברשימת קורסי ההייטק של האגף."
+ },
+ {
+  "claim_id": "biu-cyber-cloud:startsAt:1",
+  "verdict": "upheld",
+  "quote_found": true,
+  "page_current": true,
+  "official": true,
+  "evidence_quote": "תאריך פתיחה: 29/12/2026 - ההרשמה בעיצומה",
+  "evidence_url": "https://hitech-school.biu.ac.il/course/cyber-course",
+  "reason": "תואם; 'תאריך עדכון קורס: 16.11.26'."
+ },
+ {
+  "claim_id": "biu-cyber-cloud:format:1",
+  "verdict": "upheld",
+  "quote_found": true,
+  "page_current": true,
+  "official": true,
+  "evidence_quote": "365 שעות אקדמיות · כ-10 חודשים · ג' 21:30-17:30 בקמפוס ובזום · ו' 13:00-9:00 באמצעות הזום",
+  "evidence_url": "https://hitech-school.biu.ac.il/course/cyber-course",
+  "reason": "365 ולא 400 כמו באפליקציה."
+ },
+ {
+  "claim_id": "biu-cyber-cloud:format:2",
+  "verdict": "upheld",
+  "quote_found": true,
+  "page_current": true,
+  "official": true,
+  "evidence_quote": "ג' 21:30-17:30 בקמפוס ובזום ו' 13:00-9:00 באמצעות הזום",
+  "evidence_url": "https://hitech-school.biu.ac.il/course/cyber-course",
+  "reason": "תואם."
+ },
+ {
+  "claim_id": "biu-cyber-cloud:who:1",
+  "verdict": "upheld",
+  "quote_found": true,
+  "page_current": true,
+  "official": true,
+  "evidence_quote": "למי מיועד הקורס? נדרשת שליטה בשפה האנגלית · חסרי ידע קודם, המעוניינים להיכנס לעולם הסייבר (CND), הענן ואבטחת המידע · חיילים משוחררים",
+  "evidence_url": "https://hitech-school.biu.ac.il/course/cyber-course",
+  "reason": "תואם."
+ },
+ {
+  "claim_id": "biu-cyber-cloud:cost:1",
+  "verdict": "upheld",
+  "quote_found": true,
+  "page_current": true,
+  "official": true,
+  "evidence_quote": "כולל אפשרות למימון באמצעות הפיקדון (בכפוף לאישור משרד העבודה, יש לברר לגבי כל קורס בנפרד)",
+  "evidence_url": "https://hitech-school.biu.ac.il/soldiers",
+  "reason": "הסייג מופיע בדף החיילים. המחיר אינו גלוי למבקר: הוא מופיע רק בשדה JSON בקוד המקור של הדף (נתוני Wix CMS), לא בטקסט המוצג. בטקסט הגלוי יש רק טבלאות שכר."
+ },
+ {
+  "claim_id": "biu-cyber-cloud:cost:2",
+  "verdict": "upheld",
+  "quote_found": true,
+  "page_current": true,
+  "official": true,
+  "evidence_quote": "\"cost\":\"17,500 ₪\" · \"registrationFees\":\"480 ₪\" (בקוד המקור בלבד)",
+  "evidence_url": "https://hitech-school.biu.ac.il/course/cyber-course",
+  "reason": "המחיר אינו גלוי למבקר: הוא מופיע רק בשדה JSON בקוד המקור של הדף (נתוני Wix CMS), לא בטקסט המוצג. בטקסט הגלוי יש רק טבלאות שכר. (16,000 שמופיע בטקסט הגלוי הוא שכר אחרי 3 שנים, לא מחיר)."
+ },
+ {
+  "claim_id": "biu-ccna:startsAt:1",
+  "verdict": "upheld",
+  "quote_found": true,
+  "page_current": true,
+  "official": true,
+  "evidence_quote": "תאריך פתיחה: 24/2/2027 - ההרשמה בעיצומה",
+  "evidence_url": "https://hitech-school.biu.ac.il/course/ccna-course",
+  "reason": "תואם; 'תאריך עדכון קורס: 22.12.26'."
+ },
+ {
+  "claim_id": "biu-ccna:format:1",
+  "verdict": "upheld",
+  "quote_found": true,
+  "page_current": true,
+  "official": true,
+  "evidence_quote": "משך הקורס: 85 שעות אקדמיות | כ- 4 חודשים · 21:30-17:30 | ד' היברידי · א' באמצעות הזום",
+  "evidence_url": "https://hitech-school.biu.ac.il/course/ccna-course",
+  "reason": "תואם."
+ },
+ {
+  "claim_id": "biu-ccna:who:1",
+  "verdict": "upheld",
+  "quote_found": true,
+  "page_current": true,
+  "official": true,
+  "evidence_quote": "למי מיועד הקורס? אנשי תקשורת · אנשי אבטחת מידע וסייבר · יועצי אבטחת מידע ... · בודקי תוכנה בסביבת תקשורת · מטמיעי פתרונות בתשתיות ענן",
+  "evidence_url": "https://hitech-school.biu.ac.il/course/ccna-course",
+  "reason": "הדף לא אומר 'ללא רקע'; קהל היעד מקצועי."
+ },
+ {
+  "claim_id": "biu-ccna:cost:1",
+  "verdict": "upheld",
+  "quote_found": true,
+  "page_current": true,
+  "official": true,
+  "evidence_quote": "\"cost\":\"6,020 ₪\" · \"registrationFees\":\"480 ₪\" (בקוד המקור בלבד)",
+  "evidence_url": "https://hitech-school.biu.ac.il/course/ccna-course",
+  "reason": "המחיר אינו גלוי למבקר: הוא מופיע רק בשדה JSON בקוד המקור של הדף (נתוני Wix CMS), לא בטקסט המוצג. בטקסט הגלוי יש רק טבלאות שכר."
+ },
+ {
+  "claim_id": "biu-ccna:other:1",
+  "verdict": "upheld",
+  "quote_found": true,
+  "page_current": true,
+  "official": true,
+  "evidence_quote": "קורס CCNA הוא חלק מקורס מומחה סייבר וארכיטקט ענן של AWS, וגם ניתן ללמידה כסדנה נפרדת כולל הכנה לבחינה הבינאלומית Cisco Exam CCNA.",
+  "evidence_url": "https://hitech-school.biu.ac.il/course/ccna-course",
+  "reason": "תואם."
+ },
+ {
+  "claim_id": "biu-data-ai:startsAt:1",
+  "verdict": "upheld",
+  "quote_found": true,
+  "page_current": true,
+  "official": true,
+  "evidence_quote": "תאריך פתיחה: 15/3/2027 - ההרשמה בעיצומה",
+  "evidence_url": "https://hitech-school.biu.ac.il/course/data-science-course",
+  "reason": "13.12 לא מופיע בדף; 'תאריך עדכון קורס: 15.12.26'."
+ },
+ {
+  "claim_id": "biu-data-ai:who:1",
+  "verdict": "upheld",
+  "quote_found": true,
+  "page_current": true,
+  "official": true,
+  "evidence_quote": "למי מיועד הקורס? בוגרי תארים במדעים מדויקים · בוגרי תארים במקצועות ההנדסה",
+  "evidence_url": "https://hitech-school.biu.ac.il/course/data-science-course",
+  "reason": "תואם."
+ },
+ {
+  "claim_id": "biu-data-ai:catch:1",
+  "verdict": "upheld",
+  "quote_found": true,
+  "page_current": true,
+  "official": true,
+  "evidence_quote": "בוגרי תארים במדעים מדויקים · בוגרי תארים במקצועות ההנדסה",
+  "evidence_url": "https://hitech-school.biu.ac.il/course/data-science-course",
+  "reason": "תואם."
+ },
+ {
+  "claim_id": "biu-data-ai:format:1",
+  "verdict": "upheld",
+  "quote_found": true,
+  "page_current": true,
+  "official": true,
+  "evidence_quote": "משך הקורס: 270 שעות אקדמיות | כ-7 חודשים · 21:30-17:30 | יום ב' היברידי, ד' בזום",
+  "evidence_url": "https://hitech-school.biu.ac.il/course/data-science-course",
+  "reason": "תואם."
+ },
+ {
+  "claim_id": "biu-data-ai:cost:1",
+  "verdict": "upheld",
+  "quote_found": true,
+  "page_current": true,
+  "official": true,
+  "evidence_quote": "\"cost\":\"16,000 ₪\" · \"registrationFees\":\"480 ₪\" (בקוד המקור בלבד)",
+  "evidence_url": "https://hitech-school.biu.ac.il/course/data-science-course",
+  "reason": "המחיר אינו גלוי למבקר: הוא מופיע רק בשדה JSON בקוד המקור של הדף (נתוני Wix CMS), לא בטקסט המוצג. בטקסט הגלוי יש רק טבלאות שכר."
+ },
+ {
+  "claim_id": "technion-qa:startsAt:1",
+  "verdict": "upheld",
+  "quote_found": true,
+  "page_current": false,
+  "official": true,
+  "evidence_quote": "מועדי פתיחה קמפוס חיפה מתכונת בוקר - מלגה של 1000 ש\"ח לזכאים 09.11.26 | מתכונת ערב",
+  "evidence_url": "https://cont-edu.technion.ac.il/programs/מחשבים-והייטק/בודקי-תוכנה-tcqa/",
+  "reason": "התאריך היחיד בדף כולו הוא 09.11.26; אין מחזור הבא."
+ },
+ {
+  "claim_id": "technion-qa:cycleNote:1",
+  "verdict": "upheld",
+  "quote_found": true,
+  "page_current": false,
+  "official": true,
+  "evidence_quote": "<div class=\"date-item\">...<span>09.11.26</span><span class=\"shade\">|</span> מתכונת ערב</div>",
+  "evidence_url": "https://cont-edu.technion.ac.il/programs/מחשבים-והייטק/בודקי-תוכנה-tcqa/",
+  "reason": "ב-DOM התאריך נמצא באותו date-item עם 'מתכונת ערב'; לשורת הבוקר אין תאריך."
+ },
+ {
+  "claim_id": "technion-qa:who:1",
+  "verdict": "upheld",
+  "quote_found": true,
+  "page_current": true,
+  "official": true,
+  "evidence_quote": "תנאי הקבלה בגרות מלאה ראיון אישי לצורך קבלה לתוכנית ידע וניסיון בהפעלת תוכנות בסיסיות (אופיס, אינטרנט) שליטה בשפות עברית ואנגלית",
+  "evidence_url": "https://cont-edu.technion.ac.il/programs/מחשבים-והייטק/בודקי-תוכנה-tcqa/",
+  "reason": "תואם (בתוך אקורדיון מקופל)."
+ },
+ {
+  "claim_id": "technion-qa:format:1",
+  "verdict": "upheld",
+  "quote_found": true,
+  "page_current": true,
+  "official": true,
+  "evidence_quote": "לימודי ערב: ... פעמיים בשבוע למשך 5 חודשים. ... ימי שני וחמישי 17:30-21:30. לימודי בוקר: ... פעמיים בשבוע למשך 3-4 חודשים ... ימי ראשון, שלישי וחמישי 09:00-15:00.",
+  "evidence_url": "https://cont-edu.technion.ac.il/programs/מחשבים-והייטק/בודקי-תוכנה-tcqa/",
+  "reason": "תואם, כולל הסתירה הפנימית (פעמיים מול שלושה ימים); בראש הדף: '2 או 3 מפגשים בשבוע'."
+ },
+ {
+  "claim_id": "technion-qa:city:1",
+  "verdict": "upheld",
+  "quote_found": true,
+  "page_current": true,
+  "official": true,
+  "evidence_quote": "מיקום קמפוס הטכניון, חיפה",
+  "evidence_url": "https://cont-edu.technion.ac.il/programs/מחשבים-והייטק/בודקי-תוכנה-tcqa/",
+  "reason": "תואם."
+ },
+ {
+  "claim_id": "technion-qa:cost:1",
+  "verdict": "upheld",
+  "quote_found": true,
+  "page_current": true,
+  "official": true,
+  "evidence_quote": "מרכז מידע 073-3785050 · מלגה של 1000 ש\"ח לזכאים",
+  "evidence_url": "https://cont-edu.technion.ac.il/programs/מחשבים-והייטק/בודקי-תוכנה-tcqa/",
+  "reason": "אין שכר לימוד בדף (ה-₪ היחיד הוא המלגה)."
+ },
+ {
+  "claim_id": "grtech-qa:status:1",
+  "verdict": "upheld",
+  "quote_found": true,
+  "page_current": true,
+  "official": true,
+  "evidence_quote": "תוכניות לימוד HealthTech Data & AI Product Management קורס דאטה אנליסט AI Marketing Pro From Prompt to Production ... OSINT Analyst פיתוח תוכנה – WebDev",
+  "evidence_url": "https://graitechschool.co.il/",
+  "reason": "15 תוכניות בתפריט, אף אחת לא QA; גם לא ב'תוכניות פתוחות לרישום'. נבדק דף הבית בלבד + חיפוש רשת שלא העלה דף QA."
+ },
+ {
+  "claim_id": "grtech-qa:cycleNote:1",
+  "verdict": "upheld",
+  "quote_found": true,
+  "page_current": true,
+  "official": true,
+  "evidence_quote": "קורס AI Marketing Pro ... מועד פתיחה: 22-12-2026 ... Product Management ... 22-12-2026 ... HealthTech Data & AI ... 27-12-2026 ... דאטה אנליסט ... 15-12-2026",
+  "evidence_url": "https://graitechschool.co.il/",
+  "reason": "תואם; שלושה מתוך הארבעה התחילו עד 23.12."
+ },
+ {
+  "claim_id": "grtech-qa:cost:1",
+  "verdict": "upheld",
+  "quote_found": true,
+  "page_current": true,
+  "official": true,
+  "evidence_quote": "מלגות עידוד למתאימים/ות, בהתאם לקריטריונים ובדיקת זכאות",
+  "evidence_url": "https://graitechschool.co.il/",
+  "reason": "דף הבית לא מפרסם מחיר ולא אחוזי מלגה, אין דף QA — ולכן גם אני לא יכול לאמת את 44,150 ₪ (המסקנה 'לא ניתן לאמת' נכונה)."
+ },
+ {
+  "claim_id": "mod-naya-data:startsAt:1",
+  "verdict": "upheld",
+  "quote_found": true,
+  "page_current": true,
+  "official": true,
+  "evidence_quote": "מועד תחילת הלימודים 27.12.2026, 3 פעמים בשבוע בין השעות 9:00-15:30.",
+  "evidence_url": "https://www.hachvana.mod.gov.il/MainEducation/HighTech/Pages/Data-%26-AI-Analytics-Course.aspx",
+  "reason": "תואם; לא מופיע מחזור נוסף."
+ },
+ {
+  "claim_id": "mod-naya-data:cost:1",
+  "verdict": "upheld",
+  "quote_found": true,
+  "page_current": true,
+  "official": true,
+  "evidence_quote": "השתתפות עצמית בסך 1,000 ₪ ... כלל צה\"ל. • השתתפות עצמית בסך 500 ₪ ... מאוכלוסייה ייחודית (ניתן לממן את ההשתתפות העצמית מכספי הפיקדון האישי).",
+  "evidence_url": "https://www.hachvana.mod.gov.il/MainEducation/HighTech/Pages/Data-%26-AI-Analytics-Course.aspx",
+  "reason": "תואם."
+ },
+ {
+  "claim_id": "mod-naya-data:format:1",
+  "verdict": "upheld",
+  "quote_found": true,
+  "page_current": true,
+  "official": true,
+  "evidence_quote": "300 שעות, כ – 3.5 חודשים.",
+  "evidence_url": "https://www.hachvana.mod.gov.il/MainEducation/HighTech/Pages/Data-%26-AI-Analytics-Course.aspx",
+  "reason": "תואם."
+ },
+ {
+  "claim_id": "mod-naya-data:who:1",
+  "verdict": "upheld",
+  "quote_found": true,
+  "page_current": true,
+  "official": true,
+  "evidence_quote": "תנאי קבלה מעבר מבחן מיון וראיון אישי.",
+  "evidence_url": "https://www.hachvana.mod.gov.il/MainEducation/HighTech/Pages/Data-%26-AI-Analytics-Course.aspx",
+  "reason": "תואם."
+ },
+ {
+  "claim_id": "mod-naya-data:city:1",
+  "verdict": "upheld",
+  "quote_found": true,
+  "page_current": true,
+  "official": true,
+  "evidence_quote": "מכללת נאיה, הרצליה פיתוח.",
+  "evidence_url": "https://www.hachvana.mod.gov.il/MainEducation/HighTech/Pages/Data-%26-AI-Analytics-Course.aspx",
+  "reason": "תואם."
+ },
+ {
+  "claim_id": "mod-naya-data:status:1",
+  "verdict": "upheld",
+  "quote_found": true,
+  "page_current": true,
+  "official": true,
+  "evidence_quote": "קורס Data & AI Analytics - מכללת נאיה",
+  "evidence_url": "https://www.hachvana.mod.gov.il/MainEducation/HighTech/Pages/default.aspx",
+  "reason": "ברשימה."
+ },
+ {
+  "claim_id": "mod-hackeru-ux:startsAt:1",
+  "verdict": "upheld",
+  "quote_found": true,
+  "page_current": true,
+  "official": true,
+  "evidence_quote": "מועד הפתיחה 10.01.2027 ... ההרשמה פתוחה עד יום פתיחת הקורס, על בסיס מקום פנוי.",
+  "evidence_url": "https://www.hachvana.mod.gov.il/MainEducation/ProfessionalTraining/Pages/uxui-course1.aspx",
+  "reason": "תואם."
+ },
+ {
+  "claim_id": "mod-hackeru-ux:cost:1",
+  "verdict": "upheld",
+  "quote_found": true,
+  "page_current": true,
+  "official": true,
+  "evidence_quote": "השתתפות עצמית ... בסך 1,700 ₪ בלבד. לאוכלוסיות ייחודיות - בסך 1000 ₪ בלבד . • מענק התמדה על סך 5,000 ₪",
+  "evidence_url": "https://www.hachvana.mod.gov.il/MainEducation/ProfessionalTraining/Pages/uxui-course1.aspx",
+  "reason": "תואם."
+ },
+ {
+  "claim_id": "mod-hackeru-ux:format:1",
+  "verdict": "upheld",
+  "quote_found": true,
+  "page_current": true,
+  "official": true,
+  "evidence_quote": "כ-4 חודשים בימי ראשון עד רביעי משעה 09:00-15:00.",
+  "evidence_url": "https://www.hachvana.mod.gov.il/MainEducation/ProfessionalTraining/Pages/uxui-course1.aspx",
+  "reason": "תואם."
+ },
+ {
+  "claim_id": "mod-hackeru-ux:who:1",
+  "verdict": "upheld",
+  "quote_found": true,
+  "page_current": true,
+  "official": true,
+  "evidence_quote": "• אין צורך ברקע קודם בעיצוב - נדרשת זיקה יצירתית ויכולת למידה גבוהה. • תרגיל התנסות מעשי.",
+  "evidence_url": "https://www.hachvana.mod.gov.il/MainEducation/ProfessionalTraining/Pages/uxui-course1.aspx",
+  "reason": "תואם."
+ },
+ {
+  "claim_id": "mod-hackeru-ux:city:1",
+  "verdict": "upheld",
+  "quote_found": true,
+  "page_current": true,
+  "official": true,
+  "evidence_quote": "מכללת HackerU - מתחם הבורסה, רמת גן (ליד רכבת סבידור מרכז)",
+  "evidence_url": "https://www.hachvana.mod.gov.il/MainEducation/ProfessionalTraining/Pages/uxui-course1.aspx",
+  "reason": "תואם."
+ },
+ {
+  "claim_id": "mod-hackeru-ux:status:1",
+  "verdict": "upheld",
+  "quote_found": true,
+  "page_current": true,
+  "official": true,
+  "evidence_quote": "ניהול, שיווק ועיצוב ... קורס קריאייטיב UX/UI - מכללת HackerU",
+  "evidence_url": "https://www.hachvana.mod.gov.il/MainEducation/ProfessionalTraining/Pages/Design.aspx",
+  "reason": "ברשימת 'ניהול, שיווק ועיצוב', ולא ברשימת 'טכנולוגיה והייטק'."
+ },
+ {
+  "claim_id": "mod-hackeru-ux:catch:1",
+  "verdict": "upheld",
+  "quote_found": true,
+  "page_current": true,
+  "official": true,
+  "evidence_quote": "קורס עיצוב אתרים ואפליקציות - מכללת תפנית ... בתחום העיצוב הגרפי, בנית אתרים, UX/UI ושיווק דיגיטלי",
+  "evidence_url": "https://www.hachvana.mod.gov.il/MainEducation/ProfessionalTraining/Pages/Design.aspx",
+  "reason": "באותה רשימה יש קורס נוסף שכולל UX/UI. הוא רחב יותר, לא קורס UX ייעודי."
+ },
+ {
+  "claim_id": "new:tafnit-web-design:new-course:1",
+  "verdict": "upheld",
+  "quote_found": true,
+  "page_current": true,
+  "official": true,
+  "evidence_quote": "מועד פתיחת הקורס הקרוב: 23.02.2027 ... כ-8 חודשים, פעמיים בשבוע, בימי שני פרונטלי ובימי רביעי בזום, בין השעות 8:30-14:30 ... 1,200 ₪ ... 600 ₪ ... 3,000 ₪ ... רחוב הכישור 30 חולון",
+  "evidence_url": "https://www.hachvana.mod.gov.il/MainEducation/ProfessionalTraining/Pages/Graphic-Designer-Course.aspx",
+  "reason": "כל הפרטים תואמים: תנאים, זכאות, מחיר, מענק וכתובת."
+ }
+]

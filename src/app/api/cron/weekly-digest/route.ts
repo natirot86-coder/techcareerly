@@ -29,8 +29,8 @@ export async function GET(req: NextRequest) {
   if (url && key) {
     const db = createClient(url, key, { auth: { persistSession: false } });
     // row-cap-ok: אירועים עתידיים פעילים בלבד — עשרות לכל היותר
-    const { data } = await db.from("events").select("title,organizer,starts_at,city,link")
-      .eq("active", true).gte("starts_at", new Date().toISOString()).order("starts_at").limit(50);
+    const { data } = await db.from("events").select("title,organizer,starts_at,city,link,note")
+      .eq("active", true).gte("starts_at", new Date(Date.now() - 14 * 3600_000).toISOString()).order("starts_at").limit(50);
     events = (data ?? []) as DigestEvent[];
   }
 

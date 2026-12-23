@@ -34,11 +34,19 @@ export function useEvents(): AppEvent[] {
   return events;
 }
 
+/**
+ * 00:00 שעון ישראל = "השעה לא פורסמה" (23.12). ימים פתוחים רבים מפרסמים
+ * תאריך בלי שעה, ושעה מומצאת על המסך היא בדיוק מה שאסור — מציגים תאריך בלבד.
+ */
+export function timeUnknown(iso: string): boolean {
+  return new Date(iso).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", timeZone: "Asia/Jerusalem" }) === "00:00";
+}
+
 export function whenText(iso: string): string {
   const d = new Date(iso);
   const days = Math.ceil((+d - Date.now()) / 86400000);
-  const date = d.toLocaleDateString("he-IL", { weekday: "long", day: "numeric", month: "long" });
-  const time = d.toLocaleTimeString("he-IL", { hour: "2-digit", minute: "2-digit" });
+  const date = d.toLocaleDateString("he-IL", { weekday: "long", day: "numeric", month: "long", timeZone: "Asia/Jerusalem" });
+  const time = timeUnknown(iso) ? "השעה תפורסם" : d.toLocaleTimeString("he-IL", { hour: "2-digit", minute: "2-digit", timeZone: "Asia/Jerusalem" });
   const rel = days <= 0 ? "היום" : days === 1 ? "מחר" : days <= 7 ? `בעוד ${days} ימים` : "";
   return rel ? `${rel} · ${date}, ${time}` : `${date}, ${time}`;
 }

@@ -22,7 +22,7 @@ const CLOSING_WINDOW = 21; // נסגרות בתוך 3 שבועות
 const OPENING_WINDOW = 14; // נפתחות בתוך שבועיים
 const COURSE_WINDOW = 30;  // מחזורים שמתחילים בתוך חודש
 
-export type DigestEvent = { title: string; organizer?: string; starts_at: string; city?: string; link?: string };
+export type DigestEvent = { title: string; organizer?: string; starts_at: string; city?: string; link?: string; note?: string };
 
 type Line = { text: string; fresh: boolean; why?: string };
 export type Digest = {
@@ -39,6 +39,11 @@ export type Digest = {
 };
 
 const dm = (d: Date) => `${d.getDate()}.${d.getMonth() + 1}`;
+/** תאריך בשעון ישראל — השרת רץ ב-UTC, ואירוע ב-00:00 בישראל הוא 22:00 של אתמול ב-UTC */
+const dmIL = (d: Date) => {
+  const [day, month] = d.toLocaleDateString("en-GB", { day: "numeric", month: "numeric", timeZone: "Asia/Jerusalem" }).split("/");
+  return `${Number(day)}.${Number(month)}`;
+};
 
 function isFresh(verified: string | undefined, today: Date): boolean {
   const v = parseVerified(verified);
@@ -128,9 +133,11 @@ export function buildDigest(today = new Date(), events: DigestEvent[] = []): Dig
     .filter(e => { const l = daysUntil(new Date(e.starts_at), today); return l >= 0 && l <= COURSE_WINDOW; })
     .map(e => {
       const d = new Date(e.starts_at);
-      const hhmm = d.toLocaleTimeString("he-IL", { hour: "2-digit", minute: "2-digit", timeZone: "Asia/Jerusalem" });
-      const parts = [`*${e.title}*${e.organizer ? ` · ${e.organizer}` : ""} — ${dm(d)} ב-${hhmm}`];
+      const hhmm = d.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", timeZone: "Asia/Jerusalem" });
+      const when = hhmm === "00:00" ? dmIL(d) : `${dmIL(d)} ב-${hhmm}`; // 00:00 = השעה לא פורסמה
+      const parts = [`*${e.title}* — ${when}`];
       parts.push(`📍 ${e.city || "אונליין"}`);
+      if (e.note) parts.push(`ℹ️ ${e.note}`);
       if (e.link) parts.push(`🔗 ${e.link}`);
       return { text: parts.join("\n"), fresh: true };
     });

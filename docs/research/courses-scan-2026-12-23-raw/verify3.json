@@ -1,0 +1,575 @@
+[
+ {
+  "claim_id": "mod-newmedia-ppc:startsAt:1",
+  "verdict": "upheld",
+  "quote_found": true,
+  "page_current": true,
+  "official": true,
+  "evidence_quote": "מועד פתיחת הקורס הקרוב: 03.01.2027 פתיחת הקורס מותנית במספר מינימום של נרשמים.",
+  "evidence_url": "https://www.hachvana.mod.gov.il/MainEducation/HighTech/Pages/ppc-course.aspx",
+  "reason": "נקרא בדף האגף ב-23.12.2026; המועד עתידי ומותנה במינימום נרשמים."
+ },
+ {
+  "claim_id": "mod-newmedia-ppc:cost:1",
+  "verdict": "upheld",
+  "quote_found": true,
+  "page_current": true,
+  "official": true,
+  "evidence_quote": "השתתפות עצמית 500 ש\"ח בלבד, ללוחמות ולוחמים ולחיילות וחיילים בודדים משוחררים 250 ש\"ח, אותם ניתן לממן מכספי הפיקדון האישי.",
+  "evidence_url": "https://www.hachvana.mod.gov.il/MainEducation/HighTech/Pages/ppc-course.aspx",
+  "reason": "זהה לדף האגף."
+ },
+ {
+  "claim_id": "mod-newmedia-ppc:format:1",
+  "verdict": "upheld",
+  "quote_found": true,
+  "page_current": true,
+  "official": true,
+  "evidence_quote": "140 שעות אקדמיות, כחודש, 4 ימי לימוד ראשון שני ורביעי (09:00-16:00) , יום חמישי בזום (09:00-13:00).",
+  "evidence_url": "https://www.hachvana.mod.gov.il/MainEducation/HighTech/Pages/ppc-course.aspx",
+  "reason": "זהה לדף האגף; לימודי יום."
+ },
+ {
+  "claim_id": "mod-newmedia-ppc:who:1",
+  "verdict": "upheld",
+  "quote_found": true,
+  "page_current": true,
+  "official": true,
+  "evidence_quote": "• חיילות וחיילים בודדים משוחררים ומשרתי מילואים פעילים, עד 10 שנים מיום סיום שירותם הסדיר. ... תנאי קבלה: • רקע בסיסי בשיווק ברשתות חברתיות/ניהול תוכן במדיה חברתית. • זיקה גבוהה לאינטרנט... • אנגלית ברמה בסיסית.",
+  "evidence_url": "https://www.hachvana.mod.gov.il/MainEducation/HighTech/Pages/ppc-course.aspx",
+  "reason": "זכאות 5/10 שנים ותנאי הקבלה וההרשמה עד יום הפתיחה — כולם בדף."
+ },
+ {
+  "claim_id": "mod-newmedia-ppc:city:1",
+  "verdict": "upheld",
+  "quote_found": true,
+  "page_current": true,
+  "official": true,
+  "evidence_quote": "איפה לומדים? מכללת ניו מדיה, מגדל טאוורס, פתח תקווה",
+  "evidence_url": "https://www.hachvana.mod.gov.il/MainEducation/HighTech/Pages/ppc-course.aspx",
+  "reason": "זהה לדף האגף."
+ },
+ {
+  "claim_id": "mod-rehovot-social:cost:1",
+  "verdict": "upheld",
+  "quote_found": true,
+  "page_current": true,
+  "official": true,
+  "evidence_quote": "• השתתפות עצמית, אותה ניתן לממן מכספי הפיקדון האישי, בסך 500 ₪ בלבד. • ללוחמות ולוחמים ולחיילות וחיילים בודדים משוחררים – השתתפות בסך 300 ₪ בלבד.",
+  "evidence_url": "https://www.hachvana.mod.gov.il/MainEducation/ProfessionalTraining/Pages/digital-marketing-content-writing-course.aspx",
+  "reason": "דף האגף אומר 500/300 — האפליקציה (400/200) מיושנת. דף הספק תואם."
+ },
+ {
+  "claim_id": "mod-rehovot-social:cost:2",
+  "verdict": "upheld",
+  "quote_found": true,
+  "page_current": true,
+  "official": true,
+  "evidence_quote": "השתתפות עצמית של 500 ₪ בלבד , וללוחמים ולחיילים בודדים 300 ₪ בלבד (כולל מע\"מ), שאפשר לממן מכספי הפיקדון.",
+  "evidence_url": "https://limudey-hutz.co.il/%D7%A7%D7%95%D7%A8%D7%A1-%D7%A0%D7%99%D7%94%D7%95%D7%9C-%D7%95%D7%A9%D7%99%D7%95%D7%95%D7%A7-%D7%9E%D7%93%D7%99%D7%94-%D7%97%D7%91%D7%A8%D7%AA%D7%99%D7%AA-%D7%97%D7%99%D7%99%D7%9C%D7%99%D7%9D/",
+  "reason": "דף הספק (היחידה ללימודי חוץ) תואם את דף האגף: 500/300 כולל מע\"מ."
+ },
+ {
+  "claim_id": "mod-rehovot-social:startsAt:1",
+  "verdict": "upheld",
+  "quote_found": true,
+  "page_current": true,
+  "official": true,
+  "evidence_quote": "12.01.2027, בימי ראשון ושלישי בשעות: 17:00-21:00.",
+  "evidence_url": "https://www.hachvana.mod.gov.il/MainEducation/ProfessionalTraining/Pages/digital-marketing-content-writing-course.aspx",
+  "reason": "זהה בדף האגף ובדף הספק; 12.1.2027 הוא יום ג׳, עוד לא התחיל."
+ },
+ {
+  "claim_id": "mod-rehovot-social:catch:1",
+  "verdict": "upheld",
+  "quote_found": true,
+  "page_current": true,
+  "official": true,
+  "evidence_quote": "סיום ההרשמה 7.1.2027, על בסיס מקום פנוי (ספק) / ניתן להירשם עד יום פתיחת הקורס, על בסיס מקום פנוי (אגף)",
+  "evidence_url": "https://limudey-hutz.co.il/%D7%A7%D7%95%D7%A8%D7%A1-%D7%A0%D7%99%D7%94%D7%95%D7%9C-%D7%95%D7%A9%D7%99%D7%95%D7%95%D7%A7-%D7%9E%D7%93%D7%99%D7%94-%D7%97%D7%91%D7%A8%D7%AA%D7%99%D7%AA-%D7%97%D7%99%D7%99%D7%9C%D7%99%D7%9D/",
+  "reason": "שני המועדים אומתו. הערה: הספק כותב בדף 'תנאי קבלה: ללא תנאי קבלה', בניגוד לוועדת הקבלה/ראיון שבדף האגף — ראו who:1."
+ },
+ {
+  "claim_id": "mod-rehovot-social:who:1",
+  "verdict": "partly",
+  "quote_found": true,
+  "page_current": true,
+  "official": true,
+  "correct_value": "זכאות ללא שינוי (5/10 שנים). תנאי הקבלה שנויים במחלוקת: דף האגף — היכרות עם מחשב + ועדת קבלה וראיון; דף הספק (limudey-hutz) — 'ללא תנאי קבלה'. לברר מול הספק.",
+  "evidence_quote": "• היכרות בסיסית עם סביבת עבודה ממוחשבת. • מעבר ועדת קבלה – מעמד ראיון אישי מול המכללה.",
+  "evidence_url": "https://www.hachvana.mod.gov.il/MainEducation/ProfessionalTraining/Pages/digital-marketing-content-writing-course.aspx",
+  "reason": "הציטוט קיים בדף האגף והזכאות ללא שינוי, אבל דף הספק לאותו מחזור כותב במפורש 'תנאי קבלה — ללא תנאי קבלה'. סתירה בין שני המקורות."
+ },
+ {
+  "claim_id": "mod-rehovot-social:format:1",
+  "verdict": "upheld",
+  "quote_found": true,
+  "page_current": true,
+  "official": true,
+  "evidence_quote": "124 שעות אקדמיות, כ-4 חודשים (מתכונת נוחה שמאפשרת לשלב עבודה). ... היחידה ללימודי חוץ, בכתובת: מאיר וייסגל 2, פארק המדע רחובות",
+  "evidence_url": "https://www.hachvana.mod.gov.il/MainEducation/ProfessionalTraining/Pages/digital-marketing-content-writing-course.aspx",
+  "reason": "זהה לדף האגף; דף הספק מוסיף 36 עיוניות + 88 מעשיות."
+ },
+ {
+  "claim_id": "biu-marketing-ai:startsAt:1",
+  "verdict": "upheld",
+  "quote_found": true,
+  "page_current": true,
+  "official": true,
+  "evidence_quote": "תאריך פתיחה: 20/1/2027 - ההרשמה בעיצומה משך הקורס: 200 שעות אקדמיות | כ-6 חודשים",
+  "evidence_url": "https://hitech-school.biu.ac.il/course/digital-marketing-course",
+  "reason": "זהה בדף הקורס הרשמי."
+ },
+ {
+  "claim_id": "biu-marketing-ai:format:1",
+  "verdict": "upheld",
+  "quote_found": true,
+  "page_current": true,
+  "official": true,
+  "evidence_quote": "א' 21:30-17:30 בזום ד' 21:30-17:30 קמפוס ר\"ג ובזום",
+  "evidence_url": "https://hitech-school.biu.ac.il/course/digital-marketing-course",
+  "reason": "זהה; השעות אכן כתובות הפוך בדף."
+ },
+ {
+  "claim_id": "biu-marketing-ai:cost:1",
+  "verdict": "upheld",
+  "quote_found": true,
+  "page_current": true,
+  "official": true,
+  "evidence_quote": "כולל אפשרות למימון באמצעות הפיקדון (בכפוף לאישור משרד העבודה, יש לברר לגבי כל קורס בנפרד)",
+  "evidence_url": "https://hitech-school.biu.ac.il/soldiers",
+  "reason": "אין מחיר (₪) בדף הקורס; הנוסח בדף החיילים המשוחררים קיים."
+ },
+ {
+  "claim_id": "biu-marketing-ai:who:1",
+  "verdict": "upheld",
+  "quote_found": true,
+  "page_current": true,
+  "official": true,
+  "evidence_quote": "המחפשים שינוי תעסוקתי, אפשרויות קריירה והכנסות נוספות ... חיילים משוחררים הרוצים להכיר את התחום ולעסוק בו",
+  "evidence_url": "https://hitech-school.biu.ac.il/course/digital-marketing-course",
+  "reason": "קהל היעד כמתואר; אין בדף תנאי קבלה. הדף גם אומר 'הקורס מתאים למתחילים'."
+ },
+ {
+  "claim_id": "technion-cyber:startsAt:1",
+  "verdict": "upheld",
+  "quote_found": true,
+  "page_current": true,
+  "official": true,
+  "evidence_quote": "מועדי פתיחה למידה מרחוק 14.03.27 | לימודי ערב",
+  "evidence_url": "https://cont-edu.technion.ac.il/programs/מחשבים-והייטק/מיישמי-סייבר-ואבטחת-מידע/",
+  "reason": "זהה בדף התוכנית הרשמי."
+ },
+ {
+  "claim_id": "technion-cyber:open-day:1",
+  "verdict": "upheld",
+  "quote_found": true,
+  "page_current": true,
+  "official": true,
+  "evidence_quote": "07/02/27, יום א', 17:00 מפגש מידע – מיישמי סייבר ואבטחת מידע המפגש יתקיים במתכונת מקוונת דרך הZOOM.",
+  "evidence_url": "https://cont-edu.technion.ac.il/programs/מחשבים-והייטק/מיישמי-סייבר-ואבטחת-מידע/",
+  "reason": "קיים בדף; 7.2.2027 הוא אכן יום א׳."
+ },
+ {
+  "claim_id": "technion-cyber:format:1",
+  "verdict": "upheld",
+  "quote_found": true,
+  "page_current": true,
+  "official": true,
+  "evidence_quote": "הלימודים מתקיימים בימי ראשון ורביעי בין השעות 17:00-21:00 אורך הלימודים הוא כשנה וחודשיים, כ 500 שעות לימוד אקדמיות.",
+  "evidence_url": "https://cont-edu.technion.ac.il/programs/מחשבים-והייטק/מיישמי-סייבר-ואבטחת-מידע/",
+  "reason": "זהה, כולל מפגשים פרונטליים בחיפה ובשרונה ת״א."
+ },
+ {
+  "claim_id": "technion-cyber:who:1",
+  "verdict": "upheld",
+  "quote_found": true,
+  "page_current": true,
+  "official": true,
+  "evidence_quote": "מעבר מבחן טכנולוגי אונליין ראיון אישי עם יועץ/ת אקדמי/ת. אנגלית ברמה טובה",
+  "evidence_url": "https://cont-edu.technion.ac.il/programs/מחשבים-והייטק/מיישמי-סייבר-ואבטחת-מידע/",
+  "reason": "זהה; הדף גם אומר 'ללא רקע מוקדם'."
+ },
+ {
+  "claim_id": "technion-cyber:cost:1",
+  "verdict": "upheld",
+  "quote_found": true,
+  "page_current": true,
+  "official": true,
+  "evidence_quote": "לפרטים נוספים יש ליצור קשר עם נטלי אופפר, רכזת התכנית, בטל' 077-8871281",
+  "evidence_url": "https://cont-edu.technion.ac.il/programs/מחשבים-והייטק/מיישמי-סייבר-ואבטחת-מידע/",
+  "reason": "אין סימן ₪ / מחיר בדף; הטלפון קיים."
+ },
+ {
+  "claim_id": "jb-python-fullstack:link:1",
+  "verdict": "upheld",
+  "quote_found": true,
+  "page_current": true,
+  "official": true,
+  "evidence_quote": "מספר הקורס 7732 למעבר לקורס החדש והמעודכן לחצו כאן ... המועדים הקרובים קורס לארגונים בלבד",
+  "evidence_url": "https://www.johnbryce.co.il/catalog/hi-tech-courses/python-full-stack-development-new/",
+  "reason": "הדף הישן עולה, 'המועדים הקרובים' מציג רק 'קורס לארגונים בלבד', והקישור מפנה ל-full-stack-development-course (קורס 45800, Full Stack & AI Developer עם התמחות Python)."
+ },
+ {
+  "claim_id": "jb-python-fullstack:format:1",
+  "verdict": "upheld",
+  "quote_found": true,
+  "page_current": true,
+  "official": true,
+  "evidence_quote": "אורך הקורס 7-11 חודשים 830 שעות הכשרה איפה כיתה / אונליין תל אביב, חיפה וגם אונליין מתי בוקר או ערב 2 מפגשים בשבוע",
+  "evidence_url": "https://www.johnbryce.co.il/catalog/hi-tech-courses/full-stack-development-course/",
+  "reason": "זהה, כולל 475 כיתה / כ-205 פרויקטים / כ-150 Online Academy."
+ },
+ {
+  "claim_id": "jb-python-fullstack:startsAt:1",
+  "verdict": "upheld",
+  "quote_found": true,
+  "page_current": true,
+  "official": true,
+  "evidence_quote": "ההרשמה למחזור הקרוב בעיצומה - מספר המקומות מוגבל!",
+  "evidence_url": "https://www.johnbryce.co.il/catalog/hi-tech-courses/full-stack-development-course/",
+  "reason": "אין תאריך פתיחה בדף."
+ },
+ {
+  "claim_id": "jb-python-fullstack:cost:1",
+  "verdict": "upheld",
+  "quote_found": true,
+  "page_current": true,
+  "official": true,
+  "evidence_quote": "עד 24 תשלומים ללא ריבית בכרטיס אשראי. פיקדון חיילים משוחררים הקורס מאושר למימון מלא מהפיקדון האישי. שוברי משרד העבודה השתתפות של עד 85% משכר הלימוד לזכאים.",
+  "evidence_url": "https://www.johnbryce.co.il/catalog/hi-tech-courses/full-stack-development-course/",
+  "reason": "זהה; אין מחיר. הדף הישן אכן אומר 'עד 60 תשלומים'."
+ },
+ {
+  "claim_id": "jb-python-fullstack:who:1",
+  "verdict": "upheld",
+  "quote_found": true,
+  "page_current": true,
+  "official": true,
+  "evidence_quote": "תנאי קבלה: ראיון אישי / ייעוץ להכוונה מקצועית יכולת בסיסית בעבודה עם מחשב אנגלית ברמה בסיסית",
+  "evidence_url": "https://www.johnbryce.co.il/catalog/hi-tech-courses/full-stack-development-course/",
+  "reason": "זהה; 'גם ללא ניסיון קודם'."
+ },
+ {
+  "claim_id": "jb-python-fullstack:other:1",
+  "verdict": "upheld",
+  "quote_found": true,
+  "page_current": true,
+  "official": true,
+  "evidence_quote": "לזכאים העומדים בדרישות המסלול, עבור \"פיתוח Full Stack (מורחב)\" בהיקף של 400 שעות.",
+  "evidence_url": "https://www.johnbryce.co.il/catalog/hi-tech-courses/full-stack-development-course/",
+  "reason": "זהה (גם בשאלות הנפוצות)."
+ },
+ {
+  "claim_id": "technion-fullstack:startsAt:1",
+  "verdict": "upheld",
+  "quote_found": true,
+  "page_current": false,
+  "official": true,
+  "evidence_quote": "מועדי פתיחה קמפוס חיפה 22.10.26 | לימודי בוקר קמפוס הטכניון ע\"ש עזריאלי בשרונה, ת\"א 11.11.26 | לימודי ערב",
+  "evidence_url": "https://cont-edu.technion.ac.il/programs/מחשבים-והייטק/פיתוח-אתרי-אינטרנט/",
+  "reason": "רק מועדי 2026 שעברו; אין מועד 2027."
+ },
+ {
+  "claim_id": "technion-fullstack:format:1",
+  "verdict": "upheld",
+  "quote_found": true,
+  "page_current": false,
+  "official": true,
+  "evidence_quote": "משך הלימודים כ-9 חודשים ויתקיימו בימי א + ד בין השעות 17:30-21:30 (64 מפגשים) היקף התוכנית כ-320 ש\"א",
+  "evidence_url": "https://cont-edu.technion.ac.il/programs/מחשבים-והייטק/פיתוח-אתרי-אינטרנט/",
+  "reason": "זהה; חיפה: כ-11 חודשים, ה׳ 09:00-16:30 (40 מפגשים). המתכונת מתייחסת למחזור שעבר."
+ },
+ {
+  "claim_id": "technion-fullstack:who:1",
+  "verdict": "upheld",
+  "quote_found": true,
+  "page_current": true,
+  "official": true,
+  "evidence_quote": "ראיון קבלה ע\"י מנהל אקדמי ... קריאה והבנה ברמה טובה של אנגלית טכנית ... הקורס אינו מניח ידע קדם",
+  "evidence_url": "https://cont-edu.technion.ac.il/programs/מחשבים-והייטק/פיתוח-אתרי-אינטרנט/",
+  "reason": "זהה."
+ },
+ {
+  "claim_id": "technion-fullstack:cost:1",
+  "verdict": "upheld",
+  "quote_found": true,
+  "page_current": true,
+  "official": true,
+  "evidence_quote": "073-3785050",
+  "evidence_url": "https://cont-edu.technion.ac.il/programs/מחשבים-והייטק/פיתוח-אתרי-אינטרנט/",
+  "reason": "אין מחיר בדף; הטלפון מופיע."
+ },
+ {
+  "claim_id": "di-fullstack:startsAt:1",
+  "verdict": "upheld",
+  "quote_found": true,
+  "page_current": true,
+  "official": true,
+  "evidence_quote": "המחזור הבא: 3 בינואר 2027. ... 3 בינו׳ → 8 באפר׳ 2027 ... 3 בינו׳ → 8 ביולי 2027 ... הגשת מועמדות עד 27 בדצמ׳ 2026",
+  "evidence_url": "https://developers.institute/he/full-stack-web-development-bootcamp-javascript-python/",
+  "reason": "זהה בדף הרשמי."
+ },
+ {
+  "claim_id": "di-fullstack:format:1",
+  "verdict": "upheld",
+  "quote_found": true,
+  "page_current": true,
+  "official": true,
+  "evidence_quote": "3 בינו׳ → 8 ביולי 2027 25 שבועות · ראשון, שלישי וחמישי · 18:00–21:00 · היברידי הגשת מועמדות עד 27 בדצמ׳ 2026",
+  "evidence_url": "https://developers.institute/he/full-stack-web-development-bootcamp-javascript-python/",
+  "reason": "מסלול חלקי 25 שבועות (לא 28); מלא 12 שבועות א׳–ה׳ 9:30–16:30."
+ },
+ {
+  "claim_id": "di-fullstack:other:1",
+  "verdict": "upheld",
+  "quote_found": true,
+  "page_current": true,
+  "official": true,
+  "evidence_quote": "השפות, הכלים והקוד זהים בכל העולם, והקורס מתנהל באנגלית.",
+  "evidence_url": "https://developers.institute/he/full-stack-web-development-bootcamp-javascript-python/",
+  "reason": "אומת; 'Being able to speak English' מופיע ברשימת 'Who is it for' בדף האנגלי (לא מצאתי ניסוח מקביל בדף העברי)."
+ },
+ {
+  "claim_id": "di-fullstack:who:1",
+  "verdict": "upheld",
+  "quote_found": true,
+  "page_current": true,
+  "official": true,
+  "evidence_quote": "Short assessment Online, and not a coding exam. ... *No coding experience is required. Being able to speak English",
+  "evidence_url": "https://www.developers.institute/full-stack-web-development-bootcamp-javascript-python/",
+  "reason": "אומת בדף האנגלי וגם בעברי ('מבדק קצר — אונליין, ולא מבחן תכנות'; קורס הכנה מקוון חובה)."
+ },
+ {
+  "claim_id": "di-fullstack:cost:1",
+  "verdict": "partly",
+  "quote_found": true,
+  "page_current": true,
+  "official": true,
+  "correct_value": "שובר 6,000–15,000 ₪, פיקדון ואוגן — נכון; שכ״ל לא מפורסם. יוצאי אתיופיה כן מוזכרים בדף המלגות כאוכלוסיית יעד של שובר משרד העבודה.",
+  "evidence_quote": "שוברים ממשלתיים ... אני ממוצא אתיופי ... חרדים; אזרחים ערבים... ישראלים ממוצא אתיופי; הורים יחידניים ... בקשו את ההפניה לפני שהקורס מתחיל.",
+  "evidence_url": "https://developers.institute/he/scholarships-available-developers-institute/",
+  "reason": "הסכומים (6,000–15,000), הפיקדון, אוגן ודרישות ההפניה/3 שבועות — נכונים. אבל הטענה 'אזכור יוצאי אתיופיה לא נמצא' שגויה: בדף המלגות יש תיבת סימון 'אני ממוצא אתיופי' ו'ישראלים ממוצא אתיופי' ברשימת אוכלוסיות היעד של השובר."
+ },
+ {
+  "claim_id": "di-fullstack:catch:1",
+  "verdict": "upheld",
+  "quote_found": true,
+  "page_current": true,
+  "official": true,
+  "evidence_quote": "שובר משרד העבודה דורש הפניה לפני שהקורס מתחיל, ואוגן צריכים את הבקשה שלכם לפחות 3 שבועות לפני מועד הפתיחה.",
+  "evidence_url": "https://developers.institute/he/scholarships-available-developers-institute/",
+  "reason": "אומת; '75% מהבוגרים שלנו מצאו עבודה תוך 6 חודשים' בדף הקורס בלי הגדרה ובלי מקור."
+ },
+ {
+  "claim_id": "di-fullstack:cost:2",
+  "verdict": "upheld",
+  "quote_found": true,
+  "page_current": true,
+  "official": true,
+  "evidence_quote": "שכר הלימוד תלוי בתוכנית ובמסלול, ולכן אנחנו לא מפרסמים כאן מספר אחד. בשיחה הראשונה תקבלו את שכר הלימוד המדויק עבורכם, גם בכתב אם תצטרכו.",
+  "evidence_url": "https://developers.institute/he/dates-and-tuition/",
+  "reason": "זהה."
+ },
+ {
+  "claim_id": "techcareer-qa:startsAt:1",
+  "verdict": "upheld",
+  "quote_found": true,
+  "page_current": true,
+  "official": true,
+  "evidence_quote": "מועדים: מפגש פתיחה ב-27 בדצמבר 2026, תחילת לימודים ב-30 בדצמבר 2026.",
+  "evidence_url": "https://www.tech-career.org/items/qa-automation-bootcamp-lod",
+  "reason": "זהה; בראש הדף 'תאריך פתיחת הקורס 27 בדצמבר 2026', וגם ברשימת ההכשרות."
+ },
+ {
+  "claim_id": "techcareer-qa:format:1",
+  "verdict": "upheld",
+  "quote_found": true,
+  "page_current": true,
+  "official": true,
+  "evidence_quote": "180 שעות אקדמיות (34 מפגשים) ימי ראשון ורביעי, 17:00–21:00 מתכונת היברידית: זום + כ-7 מפגשים פרונטליים במכללת אנליזה ת\"א / לוד",
+  "evidence_url": "https://www.tech-career.org/items/qa-automation-bootcamp-lod",
+  "reason": "זהה; הסתירה במשך אומתה — דף הקורס '6 חודשים', רשימת ההכשרות '4.5 חודשים'."
+ },
+ {
+  "claim_id": "techcareer-qa:city:1",
+  "verdict": "upheld",
+  "quote_found": true,
+  "page_current": true,
+  "official": true,
+  "evidence_quote": "בדיקות תוכנה QA בשילוב AI ... מיקום Tel Aviv-Yafo, Israel ... היברידי – בעיקר בזום ... 4.5 חודשים",
+  "evidence_url": "https://www.tech-career.org/items",
+  "reason": "זהה ברשימת ההכשרות; דף הקורס 'אנליזה ת\"א / לוד'."
+ },
+ {
+  "claim_id": "techcareer-qa:who:1",
+  "verdict": "upheld",
+  "quote_found": true,
+  "page_current": true,
+  "official": true,
+  "evidence_quote": "תנאי קבלה ופרופיל מועמד: התאמה גם לחסרי רקע טכנולוגי קודם. אנגלית ברמת קריאה והבנה. מתמטיקה ברמת 3 יח\"ל. זמינות להשקעה בהיקף של כחצי משרה.",
+  "evidence_url": "https://www.tech-career.org/items/qa-automation-bootcamp-lod",
+  "reason": "זהה; שלבי המיון (מפגש חשיפה, משימת בית/מבחן ממוחשב 3.5 שעות, ראיון, ועדת קבלה) מופיעים בדף."
+ },
+ {
+  "claim_id": "techcareer-qa:catch:1",
+  "verdict": "upheld",
+  "quote_found": true,
+  "page_current": true,
+  "official": true,
+  "evidence_quote": "מבחן ממוחשב של כ-3.5 שעות שבוחן מגוון יכולות",
+  "evidence_url": "https://www.tech-career.org/items/qa-automation-bootcamp-lod",
+  "reason": "קיים בדף, תחת שלב 'משימת בית'."
+ },
+ {
+  "claim_id": "techcareer-qa:cost:1",
+  "verdict": "upheld",
+  "quote_found": true,
+  "page_current": true,
+  "official": true,
+  "evidence_quote": "בקורס נלמד את יסודות אבטחת החומרה ומערכות ההפעלה , נבין מה הם שפת התכנות המתקדמות...",
+  "evidence_url": "https://www.tech-career.org/items/qa-automation-bootcamp-lod",
+  "reason": "אין מחיר/מימון בדף; פסקת התיאור אכן נראית מועתקת מקורס סייבר/ענן."
+ },
+ {
+  "claim_id": "techcareer-qa:catch:2",
+  "verdict": "refuted",
+  "quote_found": true,
+  "page_current": true,
+  "official": true,
+  "correct_value": "הציטוט נכון וקיים — שאלות נפוצות בדף https://www.tech-career.org/items. אפשר לסמן כמאומת.",
+  "evidence_quote": "אם אצליח לעמוד בהצלחה בדרישות הקורס- זה מבטיח שאמצא עבודה? התשובה הקצרה היא לא. התשובה הארוכה היא שאנחנו לא מכירים מנסיוננו דרך להבטיח מציאת משרה בסוף הקורס.",
+  "evidence_url": "https://www.tech-career.org/items",
+  "reason": "הטענה 'לא נמצא' שגויה: הציטוט של האפליקציה קיים בשאלות הנפוצות בתחתית דף רשימת ההכשרות (/items). ‏/faq אכן מחזיר 404."
+ },
+ {
+  "claim_id": "grtech-marketing:startsAt:1",
+  "verdict": "upheld",
+  "quote_found": true,
+  "page_current": true,
+  "official": true,
+  "evidence_quote": "תחילת הקורס: 22.12.26 סיום הקורס: 23.2.27",
+  "evidence_url": "https://graitechschool.co.il/%D7%A7%D7%95%D7%A8%D7%A1-ai-marketing-pro/",
+  "reason": "המחזור התחיל 22.12.2026; עמוד הבית עדיין 'ההרשמה פתוחה' עם 22-12-2026; אין מחזור הבא מפורסם."
+ },
+ {
+  "claim_id": "grtech-marketing:link:1",
+  "verdict": "upheld",
+  "quote_found": true,
+  "page_current": true,
+  "official": true,
+  "evidence_quote": "מה לומדים בקורס AI Marketing Pro?",
+  "evidence_url": "https://graitechschool.co.il/%D7%A7%D7%95%D7%A8%D7%A1-ai-marketing-pro/",
+  "reason": "דף הקורס הייעודי קיים ונקרא."
+ },
+ {
+  "claim_id": "grtech-marketing:cost:1",
+  "verdict": "upheld",
+  "quote_found": true,
+  "page_current": true,
+  "official": true,
+  "evidence_quote": "מה עלות קורס AI Marketing Pro? מחיר הקורס 12,500 ₪ כולל מע\"מ.",
+  "evidence_url": "https://graitechschool.co.il/%D7%A7%D7%95%D7%A8%D7%A1-ai-marketing-pro/",
+  "reason": "זהה; מלגות קיום במקרים מסוימים, זכאות נבחנת אחרי מבחנים וראיונות."
+ },
+ {
+  "claim_id": "grtech-marketing:cost:2",
+  "verdict": "upheld",
+  "quote_found": true,
+  "page_current": true,
+  "official": true,
+  "evidence_quote": "מלגות בגובה 94%-80% לעומדים בתנאי הזכאות ובכפוף להחלטת וועדת המלגות.",
+  "evidence_url": "https://graitechschool.co.il/%D7%A7%D7%95%D7%A8%D7%A1-ai-marketing-pro/",
+  "reason": "זהה."
+ },
+ {
+  "claim_id": "grtech-marketing:who:1",
+  "verdict": "upheld",
+  "quote_found": true,
+  "page_current": true,
+  "official": true,
+  "evidence_quote": "הקורס מיועד לאנשים בעלי ניסיון קודם בעולמות השיווק, המעוניינים להשתלב בעולמות ההייטק והשיווק הטכנולוגי",
+  "evidence_url": "https://graitechschool.co.il/%D7%A7%D7%95%D7%A8%D7%A1-ai-marketing-pro/",
+  "reason": "זהה; 'שליטה גבוהה בעברית ובאנגלית'; מיון: שאלון, משימת בית, ראיון."
+ },
+ {
+  "claim_id": "grtech-marketing:format:1",
+  "verdict": "upheld",
+  "quote_found": true,
+  "page_current": true,
+  "official": true,
+  "evidence_quote": "ימי שלישי, 21:15 - 16:30 , לימודים פרונטליים במשכית 32, הרצליה ימי חמישי, 20:30 - 17:00, לימודים מקוונים",
+  "evidence_url": "https://graitechschool.co.il/%D7%A7%D7%95%D7%A8%D7%A1-ai-marketing-pro/",
+  "reason": "זהה; בשאלות הנפוצות אכן 'ימי שני, 21:00 - 16:00' — סתירה בדף. 10 שבועות, הרצאות בעברית וחומרים באנגלית."
+ },
+ {
+  "claim_id": "grtech-data:startsAt:1",
+  "verdict": "upheld",
+  "quote_found": true,
+  "page_current": true,
+  "official": true,
+  "evidence_quote": "תחילת הקורס: 29/12/2026 סיום הקורס: 22/7/2027",
+  "evidence_url": "https://graitechschool.co.il/%D7%A7%D7%95%D7%A8%D7%A1-data-analyst/",
+  "reason": "זהה בדף הקורס; עמוד הבית מציג 15-12-2026 (סתירה באתר)."
+ },
+ {
+  "claim_id": "grtech-data:startsAt:2",
+  "verdict": "upheld",
+  "quote_found": true,
+  "page_current": true,
+  "official": true,
+  "evidence_quote": "קורס דאטה אנליסט מודל היברידי מועד פתיחה: 15-12-2026",
+  "evidence_url": "https://graitechschool.co.il/",
+  "reason": "עמוד הבית אכן מציג 15-12-2026, בסתירה לדף הקורס (29/12/2026)."
+ },
+ {
+  "claim_id": "grtech-data:format:1",
+  "verdict": "upheld",
+  "quote_found": true,
+  "page_current": true,
+  "official": true,
+  "evidence_quote": "ימי שלישי, 9:00-17:00, לימודים פרונטליים. (במשך החודשיים הראשונים הלימודים ייערכו בת\"א ולאחר מכן בהרצליה פיתוח) ימי חמישי, 16:00-20:00, תרגול מקוון",
+  "evidence_url": "https://graitechschool.co.il/%D7%A7%D7%95%D7%A8%D7%A1-data-analyst/",
+  "reason": "זהה; '*הנוכחות בשיעורים היא חובה'."
+ },
+ {
+  "claim_id": "grtech-data:cost:1",
+  "verdict": "upheld",
+  "quote_found": true,
+  "page_current": true,
+  "official": true,
+  "evidence_quote": "מחיר התוכנית 29,000 ₪ כולל מע\"מ.",
+  "evidence_url": "https://graitechschool.co.il/%D7%A7%D7%95%D7%A8%D7%A1-data-analyst/",
+  "reason": "זהה; 'אין כפל מלגות / מבצעים', הזכאות נבחנת אחרי הקבלה."
+ },
+ {
+  "claim_id": "grtech-data:cost:2",
+  "verdict": "upheld",
+  "quote_found": true,
+  "page_current": true,
+  "official": true,
+  "evidence_quote": "מלגות בגובה 60%-94% לעומדים בתנאי הקבלה לתוכנית, ושיימצאו זכאים על ידי וועדת המלגות",
+  "evidence_url": "https://graitechschool.co.il/%D7%A7%D7%95%D7%A8%D7%A1-data-analyst/",
+  "reason": "זהה."
+ },
+ {
+  "claim_id": "grtech-data:who:1",
+  "verdict": "upheld",
+  "quote_found": true,
+  "page_current": true,
+  "official": true,
+  "evidence_quote": "נדרשת שליטה טובה במתמטיקה, בעברית ובאנגלית, לצד יכולת למידה עצמאית ונכונות להתמודד עם תהליך למידה אינטנסיבי. אין צורך בניסיון קודם",
+  "evidence_url": "https://graitechschool.co.il/%D7%A7%D7%95%D7%A8%D7%A1-data-analyst/",
+  "reason": "זהה; מבחן יכולות למידה ואנגלית כ-1.5 שעות, שאלון, משימת בית, ראיון."
+ },
+ {
+  "claim_id": "grtech-data:link:1",
+  "verdict": "upheld",
+  "quote_found": true,
+  "page_current": true,
+  "official": true,
+  "evidence_quote": "מחיר התוכנית 29,000 ₪ כולל מע\"מ.",
+  "evidence_url": "https://graitechschool.co.il/%D7%A7%D7%95%D7%A8%D7%A1-data-analyst/",
+  "reason": "דף הקורס הייעודי קיים ונקרא."
+ }
+]
