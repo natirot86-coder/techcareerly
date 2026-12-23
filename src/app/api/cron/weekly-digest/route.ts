@@ -6,8 +6,7 @@
  * ⚠️ בלי `DIGEST_LIVE=1` המייל מגיע לנתי בלבד (טסט), כמו שאר המיילים האוטומטיים.
  */
 import { NextRequest, NextResponse } from "next/server";
-import { createClient } from "@supabase/supabase-js";
-import { buildDigest, digestEmail, type DigestEvent } from "@/lib/weeklyDigest";
+import { buildDigest, digestEmail, upcomingEvents } from "@/lib/weeklyDigest";
 import { sendMail } from "@/lib/mail";
 
 export const dynamic = "force-dynamic";
@@ -23,16 +22,7 @@ export async function GET(req: NextRequest) {
   }
   const dry = req.nextUrl.searchParams.has("dry");
 
-  // אירועים קרובים (ימים פתוחים וכו׳) — אם הטבלה זמינה; בלעדיה ההודעה עדיין יוצאת
-  let events: DigestEvent[] = [];
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL, key = process.env.SUPABASE_SECRET_KEY;
-  if (url && key) {
-    const db = createClient(url, key, { auth: { persistSession: false } });
-    // row-cap-ok: אירועים עתידיים פעילים בלבד — עשרות לכל היותר
-    const { data } = await db.from("events").select("title,organizer,starts_at,city,link,note")
-      .eq("active", true).gte("starts_at", new Date(Date.now() - 14 * 3600_000).toISOString()).order("starts_at").limit(50);
-    events = (data ?? []) as DigestEvent[];
-  }
+  const events = await upcomingEvents();
 
   const digest = buildDigest(new Date(), events);
   const mail = digestEmail(digest);

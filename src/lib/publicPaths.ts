@@ -6,7 +6,7 @@
  * ה-API, המדריכים — וכל כתובת עם ?demo או ?reset (תצוגה/בדיקה, לא כותבות).
  * ⚠️ ?cohort לבד **אינו** ציבורי — הוא מסתנכרן כרגיל; רק יחד עם demo.
  */
-export const PUBLIC_PREFIXES = ["/login", "/onboarding", "/how-it-works", "/admin", "/map", "/reset", "/api", "/guides"];
+export const PUBLIC_PREFIXES = ["/login", "/onboarding", "/how-it-works", "/admin", "/map", "/reset", "/api", "/guides", "/digest"];
 
 export function isPublicPath(pathname: string, search: { has(k: string): boolean }): boolean {
   if (pathname === "/") return true;

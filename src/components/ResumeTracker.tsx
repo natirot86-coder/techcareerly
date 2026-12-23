@@ -48,7 +48,7 @@ function deriveStage(): number {
     : 1;
 }
 
-const SKIP = ["/admin", "/map", "/reset", "/login", "/api", "/how-it-works"];
+const SKIP = ["/admin", "/map", "/reset", "/login", "/api", "/how-it-works", "/digest"];
 export const LAST_LOCATION_KEY = "last-location";
 
 export default function ResumeTracker() {

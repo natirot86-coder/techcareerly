@@ -16,8 +16,26 @@ import { COURSES, type Course } from "@/data/courses";
 import { INSTITUTIONS } from "@/data/institutions";
 import { nextOccurrence, windowOpenNow, daysUntil } from "@/data/plan";
 import { parseVerified } from "@/lib/freshness";
+import { createClient } from "@supabase/supabase-js";
 
 export const FRESH_DAYS = 60;
+
+/** כתובת דף ההעתקה — המייל מקשר אליו (23.12: העתקה מתוך Outlook עצרה אחרי 3 שורות) */
+export const DIGEST_PAGE = "https://hasifaapp.vercel.app/digest";
+
+/**
+ * אירועים קרובים מהטבלה — צד שרת בלבד (מפתח סודי). מקור אחד לקרון ולדף ההעתקה.
+ * 14 שעות אחורה: אירוע בלי שעה נשמר ב-00:00 ולא אמור להיעלם בחצות של היום שלו.
+ */
+export async function upcomingEvents(): Promise<DigestEvent[]> {
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL, key = process.env.SUPABASE_SECRET_KEY;
+  if (!url || !key) return [];
+  const db = createClient(url, key, { auth: { persistSession: false } });
+  // row-cap-ok: אירועים עתידיים פעילים בלבד — עשרות לכל היותר
+  const { data } = await db.from("events").select("title,organizer,starts_at,city,link,note")
+    .eq("active", true).gte("starts_at", new Date(Date.now() - 14 * 3600_000).toISOString()).order("starts_at").limit(50);
+  return (data ?? []) as DigestEvent[];
+}
 const CLOSING_WINDOW = 21; // נסגרות בתוך 3 שבועות
 const OPENING_WINDOW = 14; // נפתחות בתוך שבועיים
 const COURSE_WINDOW = 14;  // מחזורים שמתחילים בתוך שבועיים (23.12: חודש יצר 13 קורסים בהודעה אחת — ארוך מדי לוואטסאפ)
@@ -202,7 +220,9 @@ export function digestEmail(d: Digest): { subject: string; html: string } {
 <p>שלום מאיה,</p>
 ${d.empty
   ? `<p>השבוע אין מלגה שנסגרת או נפתחת בקרוב, ואין מחזור הכשרה שמתחיל בחודש הקרוב — אין מה להעביר.</p>`
-  : `<p>זה הטקסט של השבוע לקבוצת הוואטסאפ של המשתתפים. אפשר להעתיק כמו שהוא (הכוכביות הופכות להדגשה בוואטסאפ) או לערוך לפני.</p>
+  : `<p>זה הטקסט של השבוע לקבוצת הוואטסאפ של המשתתפים (הכוכביות הופכות להדגשה בוואטסאפ).</p>
+<table role="presentation" cellpadding="0" cellspacing="0" style="margin:6px 0 14px"><tr><td style="background:#023e8a;border-radius:10px;padding:12px 20px"><a href="${DIGEST_PAGE}" style="color:#ffffff;font-weight:700;font-size:15px;text-decoration:none">📋 להעתקה בלחיצה אחת — לפתוח את ההודעה</a></td></tr></table>
+<p style="color:#5b6470;font-size:13px;margin:0 0 10px">העתקה ישירה מהמייל עלולה לתפוס רק חלק מהשורות — בכפתור למעלה זה תמיד כל ההודעה.</p>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td dir="rtl" style="background:#f3f6f4;border:1px solid #d5e0d8;border-radius:8px;padding:14px 16px;font-family:Arial,sans-serif;font-size:14px;line-height:1.55">${whatsappHtml(d.whatsapp)}</td></tr></table>`}
 ${check}
 <p style="margin-top:22px;color:#5b6470;font-size:13px">נבנה אוטומטית מהקטלוג של האפליקציה. רק מה שאומת ב-${FRESH_DAYS} הימים האחרונים נכנס לטקסט.</p>
