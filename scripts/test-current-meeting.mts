@@ -3,6 +3,7 @@
  * הרצה: npx tsx scripts/test-current-meeting.mts
  */
 import { currentMeeting } from "../src/data/meetings";
+import { TASTE_DOMAINS } from "../src/lib/tastes";
 
 const NOW = Date.parse("2026-12-11T12:00:00Z");
 const ls = (o: Record<string, string>) => ({ getItem: (k: string) => (k in o ? o[k] : null) });
@@ -26,6 +27,13 @@ const cases: [string, Record<string, string>, number][] = [
   ["שאלון חוויה ב-QA + פגישה 1 התקיימה ⇐ 2", { "qa-experience": "{}", "meeting-1-attended": "yes" }, 2],
   ["שיווק — רק סימולציה (בלי שאלון חוויה) ⇐ עדיין 1", { "marketing-journey": '{"sim":true}', "meeting-1-attended": "yes" }, 1],
 ];
+/*
+ * כל תחום ב-TASTE_DOMAINS, אוטומטית: טעימה שלמה + פגישה 1 התקיימה ⇐ פגישה 2.
+ * כך תחום עשירי שיתווסף מחר ייבדק מעצמו — הבאג של 27.12 היה רשימה ידנית של 3.
+ */
+for (const d of TASTE_DOMAINS) {
+  cases.push([`כל תחום: טעימת ${d} שלמה + פגישה 1 ⇐ 2`, { [`${d}-journey`]: '{"experience":true}', "meeting-1-attended": "yes" }, 2]);
+}
 let pass = 0;
 for (const [name, store, want] of cases) {
   const got = currentMeeting(ls(store), NOW);
