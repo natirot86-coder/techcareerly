@@ -8,6 +8,7 @@
  * עכשיו רק מ-`myCoordinator()` (שרת). **לא להחזיר ברירת מחדל קשיחה** —
  * גיבוי שקט הוא בדיוק מה שהסתיר את הבאג.
  */
+import { TASTE_DOMAINS, completedTastes } from "@/lib/tastes";
 
 export type MeetingNum = 1 | 2 | 3;
 
@@ -86,10 +87,15 @@ export function currentMeeting(ls: Pick<Storage, "getItem">, now = Date.now()): 
     const at = ls.getItem(`meeting-${n}-at`);
     return !!at && now - new Date(at).getTime() > 3600_000;
   };
+  /*
+   * טעימה = הגיע/ה לשאלון החוויה, **בכל אחד מ-9 התחומים** (27.12, נתפס כשרכזת בדקה את האפליקציה כמשתמשת). עד היום נבדקו כאן
+   * רק data/cyber/networks — שריד מלפני שהיו 9 — ומי שטעם/ה חומרה, UX, QA, קוד, AI או שיווק
+   * קיבל/ה שוב את היומן של פגישה 1. ההגדרה מ-tastes.ts, כמו בשאר המסכים.
+   */
+  const tasted = TASTE_DOMAINS.some(d => has(`${d}-experience`)) || completedTastes(ls).length > 0;
   let n: MeetingNum = 1;
   if (has("paths-journey") || has("paths-shortlist")) n = 3;
-  else if (has("paths-quiz") || has("explore-results") || has("data-experience") ||
-      has("cyber-experience") || has("networks-experience")) n = 2;
+  else if (has("paths-quiz") || has("explore-results") || tasted) n = 2;
   /*
    * לבוגרים ולמסלול המקוצר אין פגישה 2 (שער המסלול = פגישה 1; journey.ts / tastes.ts) —
    * דרישה ש-2 "תתקיים" הייתה תוקעת אותם על יומן שלא קיים במסע שלהם (סקירת קוד 11.12).

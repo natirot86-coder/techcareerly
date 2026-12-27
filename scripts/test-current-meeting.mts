@@ -21,6 +21,10 @@ const cases: [string, Record<string, string>, number][] = [
   ["בוגר/ת: שאלון בלי פגישה 1 ⇐ 1", { "cohort": "alumni", "paths-journey": "{}" }, 1],
   ["מסלול מקוצר: שאלון + פגישה 1 התקיימה ⇐ 3", { "fast-track": "cyber", "paths-journey": "{}", "meeting-1-at": "2026-12-01T10:00:00Z" }, 3],
   ["שאלון + פגישה 2 מהיומן עברה אבל 1 לא — ⇐ 1 (לא מדלגים על 1)", { "paths-journey": "{}", "meeting-2-at": "2026-12-01T13:00:00Z" }, 1],
+  /* 27.12: רק data/cyber/networks נספרו כטעימה — מי שטעם בששת האחרים קיבל שוב פגישה 1 */
+  ["טעימת חומרה + UX שלמות + פגישה 1 התקיימה ⇐ 2", { "hardware-journey": '{"sim":true,"day":true,"experience":true,"mystery":true}', "ux-journey": '{"sim":true,"experience":true}', "meeting-1-attended": "yes" }, 2],
+  ["שאלון חוויה ב-QA + פגישה 1 התקיימה ⇐ 2", { "qa-experience": "{}", "meeting-1-attended": "yes" }, 2],
+  ["שיווק — רק סימולציה (בלי שאלון חוויה) ⇐ עדיין 1", { "marketing-journey": '{"sim":true}', "meeting-1-attended": "yes" }, 1],
 ];
 let pass = 0;
 for (const [name, store, want] of cases) {
