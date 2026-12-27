@@ -104,8 +104,32 @@ export function heKey(s: string): string {
   return s.replace(/ו{2,}/g, "ו").replace(/י{2,}/g, "י").trim();
 }
 
-type Item = { id: string; name: string; column_values: { id: string; text: string | null }[] };
+export type Item = { id: string; name: string; column_values: { id: string; text: string | null }[] };
 const cv = (it: Item, id: string) => (it.column_values.find(c => c.id === id)?.text ?? "").trim();
+
+/**
+ * כל השורות של אדם בלוח, הטובה ראשונה (27.12).
+ *
+ * עד היום "הראשונה שמתאימה בטלפון **או** במייל" — כלומר לפי סדר הלוח. למשתתפת אחת היו
+ * שתי שורות עם אותו טלפון ומיילים שונים; "נשלח קישור" סומן על השנייה, היא קבעה
+ * ב-Cal עם המייל של השנייה — והאוטומציה עדכנה את הראשונה, שהתאימה רק בטלפון.
+ * השנייה נשארה תקועה ב"נשלח קישור" חודש וחצי.
+ *
+ * הדירוג: מייל = 2 (טלפון משותף לאחים/הורה נפוץ יותר ממייל משותף), טלפון = 1.
+ * בתיקו — `prefer` (למשל השורה שמחכה לקביעה), ואחר כך סדר הלוח כמו קודם.
+ */
+export function rankRows(
+  items: Item[], phone: string, email: string, prefer?: (status: string) => boolean,
+): Item[] {
+  const score = (it: Item) =>
+    (email && cv(it, COL.email).toLowerCase() === email ? 2 : 0) +
+    (phone && normPhone(cv(it, COL.phone)) === phone ? 1 : 0);
+  return items
+    .map((it, i) => ({ it, i, s: score(it), p: prefer?.(cv(it, COL.status)) ? 1 : 0 }))
+    .filter(x => x.s > 0)
+    .sort((a, b) => b.s - a.s || b.p - a.p || a.i - b.i)
+    .map(x => x.it);
+}
 
 /**
  * ⚠️ עמודת הרכז/ת היא **רשימה סגורה**, ו-`create_labels_if_missing` ישמח
@@ -162,9 +186,12 @@ export async function mondayMarkEnrolled(p: { phone?: string | null; email?: str
        column_values(ids: ["${COL.phone}","${COL.email}","${COL.status}"]) { id text } } } } }`
   );
   if (!data) return null;
-  const hit = (data.boards?.[0]?.items_page?.items ?? []).find(it =>
-    (phone && normPhone(cv(it, COL.phone)) === phone) || (email && cv(it, COL.email).toLowerCase() === email));
-  if (!hit) return { result: "no-row" };
+  const rows = rankRows(data.boards?.[0]?.items_page?.items ?? [], phone, email);
+  if (!rows.length) return { result: "no-row" };
+  /* כבר מסומן/ת באחת השורות — לא נוגעים בשורה הכפולה (27.12) */
+  const done = rows.find(r => cv(r, COL.status) === STATUS.enrolled || cv(r, COL.status) === STATUS.reportOnly);
+  if (done) return { result: "already", item: done.id, from: cv(done, COL.status) };
+  const hit = rows[0];
   const now = cv(hit, COL.status);
   if (now === STATUS.enrolled || now === STATUS.reportOnly) return { result: "already", item: hit.id, from: now };
   if (p.dry) return { result: "would-update", item: hit.id, from: now };
@@ -193,8 +220,8 @@ export async function mondayMarkActive(p: {
   if (!data) return null;
 
   const items = data.boards?.[0]?.items_page?.items ?? [];
-  const hit = items.find(it => (phone && normPhone(cv(it, COL.phone)) === phone)
-    || (email && cv(it, COL.email).toLowerCase() === email));
+  /* בתיקו — השורה שמחכה לקביעה ("נשלח קישור"), כי בה סימנה הרכז/ת (27.12) */
+  const hit = rankRows(items, phone, email, s => s === STATUS.linkSent)[0];
 
   const coord = await resolveCoordLabel(p.coordinatorName);
 
