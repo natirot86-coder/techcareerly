@@ -28,7 +28,7 @@ function whereYouAre(): string {
     const ls = localStorage;
     const tasted = completedTastes(ls).length;
     const met = meetingHappened(2, ls) || cachedCohort() === "alumni";
-    const hasDir = !!ls.getItem("paths-domains") || !!ls.getItem("fast-track");
+    const hasDir = !!ls.getItem("paths-domains") || !!fastTrackDomain(ls);
     const parts: string[] = [];
     parts.push(tasted >= 2 ? "טעמת כמה תחומים." : tasted === 1 ? "טעמת תחום אחד." : "עוד לא השלמת טעימה.");
     parts.push(met ? "נפגשת עם הרכז/ת." : "פגישת בחירת התחום עוד לפניך.");

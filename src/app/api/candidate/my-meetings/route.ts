@@ -18,6 +18,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
 import { meetingKindAt, phoneKey } from "@/lib/personIdentity";
+import { meetingsFor } from "@/data/journey";
 
 export const dynamic = "force-dynamic";
 
@@ -59,9 +60,21 @@ export async function GET(req: NextRequest) {
   const valid = mine.filter(b => b.trigger !== "BOOKING_CANCELLED" && b.start_time &&
     !cancelled.has(uidOf(b) ?? "") && !superseded.has(uidOf(b) ?? ""));
 
+  /*
+   * בוגרים ומסלול מקוצר — אין פגישה 2 במסע שלהם (meetingsFor, 28.12). הזמנה ביומן של "פגישה 2"
+   * (קישור שנשלח ידנית, או הטאב שעד היום שלח לשם) היא פגישת המסלול שלהם — 3 באפליקציה.
+   * אותו כלל כמו המסע אצל הרכזים (myJourney).
+   */
+  const { data: me } = await db.from("candidates").select("cohort, fast_track_domain").eq("id", user.id).maybeSingle();
+  const noM2 = !meetingsFor(me?.cohort === "alumni" ? "alumni" : "main", !!me?.fast_track_domain).includes(2);
+  const kindOf = (b: Row) => {
+    const k = meetingKindAt(b.title, b.start_time);
+    return noM2 && k === 2 ? 3 : k;
+  };
+
   const meetings: Partial<Record<1 | 2 | 3, MyMeeting>> = {};
   for (const n of [1, 2, 3] as const) {
-    const ofKind = valid.filter(b => meetingKindAt(b.title, b.start_time) === n)
+    const ofKind = valid.filter(b => kindOf(b) === n)
       .sort((a, b) => Date.parse(b.start_time as string) - Date.parse(a.start_time as string));
     if (!ofKind.length) continue;
     const latest = ofKind[0];

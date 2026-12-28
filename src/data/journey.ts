@@ -142,10 +142,21 @@ export function gateMeetingFor(cohort: CohortId, stageId: string): 1 | 2 | 3 | n
   return hit ? (Number(hit[0]) as 1 | 2 | 3) : null;
 }
 
-/** מספר הפגישה כפי שהמועמד רואה אותה. אצל בוגרים אין פגישה 2, וה-3 היא השנייה */
-export function meetingLabelFor(cohort: CohortId, n: 1 | 2 | 3): number {
-  if (cohort !== "alumni") return n;
-  return n === 3 ? 2 : n;
+/**
+ * אילו פגישות יש במסע — במספור של האפליקציה וה-Cal (1 היכרות · 2 בחירת תחום · 3 נעילת מסלול).
+ * מקור אחד (28.12, סבב 2): לבוגרים ולמסלול המקוצר **אין פגישה 2** — אחרי ההיכרות ישר למסלול.
+ * עד היום כל מסך ידע את זה לבד (או לא ידע): בוגר/ת נשלח/ה ליומן של פגישה 2, ומסכי הקביעה
+ * הציגו "פגישה 3 מתוך 3" למי שיש לו/ה שתיים.
+ */
+export function meetingsFor(cohort: CohortId, fastTrack = false): (1 | 2 | 3)[] {
+  return cohort === "alumni" || fastTrack ? [1, 3] : [1, 2, 3];
+}
+
+/** מספר הפגישה כפי שהמועמד רואה אותה ("פגישה 2 מתוך 2" לבוגרים ולמסלול המקוצר) */
+export function meetingLabelFor(cohort: CohortId, n: 1 | 2 | 3, fastTrack = false): number {
+  const list = meetingsFor(cohort, fastTrack);
+  const i = list.indexOf(n);
+  return i >= 0 ? i + 1 : n;
 }
 
 /** שמות שלושת הפגישות, נגזרים מהשלבים שהן סוגרות — כדי שלא יהיה שם שני */

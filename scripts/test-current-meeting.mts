@@ -23,6 +23,9 @@ const cases: [string, Record<string, string>, number][] = [
   ["ערך 'true' ישן בצ'ק-אין נספר (11.10)", { "cyber-experience": "{}", "meeting-1-attended": "true" }, 2],
   /* בוגרים ומסלול מקוצר — אין פגישה 2 במסע שלהם (סקירת קוד 11.12) */
   ["בוגר/ת: שאלון + פגישה 1 התקיימה ⇐ 3 (אין 2)", { "cohort": "alumni", "paths-journey": "{}", "meeting-1-attended": "yes" }, 3],
+  /* 28.12 סבב 2: בוגר/ת באמצע השאלון נשלח/ה ליומן של פגישה 2 — שאין במסע שלו/ה */
+  ["בוגר/ת: רק שאלון (בלי מסלול) + פגישה 1 ⇐ 3, לא 2", { "cohort": "alumni", "paths-quiz": "{}", "meeting-1-attended": "yes" }, 3],
+  ["מסלול מקוצר: טעימה + פגישה 1 ⇐ 3, לא 2", { "fast-track": "cyber", "cyber-experience": "{}", "meeting-1-attended": "yes" }, 3],
   ["בוגר/ת: שאלון בלי פגישה 1 ⇐ 1", { "cohort": "alumni", "paths-journey": "{}" }, 1],
   ["מסלול מקוצר: שאלון + פגישה 1 התקיימה ⇐ 3", { "fast-track": "cyber", "paths-journey": "{}", "meeting-1-at": "2026-12-01T10:00:00Z" }, 3],
   ["שאלון + פגישה 2 מהיומן עברה אבל 1 לא — ⇐ 1 (לא מדלגים על 1)", { "paths-journey": "{}", "meeting-2-at": "2026-12-01T13:00:00Z" }, 1],

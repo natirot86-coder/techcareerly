@@ -8,7 +8,8 @@
  * עכשיו רק מ-`myCoordinator()` (שרת). **לא להחזיר ברירת מחדל קשיחה** —
  * גיבוי שקט הוא בדיוק מה שהסתיר את הבאג.
  */
-import { TASTE_DOMAINS, completedTastes } from "@/lib/tastes";
+import { TASTE_DOMAINS, completedTastes, fastTrackDomain } from "@/lib/tastes";
+import { meetingsFor } from "@/data/journey";
 
 export type MeetingNum = 1 | 2 | 3;
 
@@ -166,7 +167,9 @@ export function currentMeeting(ls: Pick<Storage, "getItem">, now = Date.now()): 
    * לבוגרים ולמסלול המקוצר אין פגישה 2 (שער המסלול = פגישה 1; journey.ts / tastes.ts) —
    * דרישה ש-2 "תתקיים" הייתה תוקעת אותם על יומן שלא קיים במסע שלהם (סקירת קוד 11.12).
    */
-  const noMeeting2 = ls.getItem("cohort") === "alumni" || !!ls.getItem("fast-track");
+  const noMeeting2 = !meetingsFor(ls.getItem("cohort") === "alumni" ? "alumni" : "main", !!fastTrackDomain(ls)).includes(2);
+  /* 28.12: בלי פגישה 2 במסע — מה שהיה "2" הוא פגישת המסלול (3). בוגר/ת נשלח/ה עד היום ליומן של פגישה 2 */
+  if (noMeeting2 && n === 2) n = 3;
   if (n === 3 && !noMeeting2 && !happened(2)) n = 2;
   if (n >= 2 && !happened(1)) n = 1;
   return n;

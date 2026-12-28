@@ -1,4 +1,5 @@
 "use client";
+import { meetingLabelFor, meetingsFor, type CohortId } from "@/data/journey";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Cal, { getCalApi } from "@calcom/embed-react";
@@ -6,9 +7,17 @@ import BottomNav from "@/components/ui/BottomNav";
 import Link from "next/link";
 import { currentMeeting, clearStaleMeetingMarks, meetingStatus, MEETING_META, genderMeetingWhat, type MeetingNum } from "@/data/meetings";
 import { logEvent, myCoordinator, cachedCohort } from "@/lib/candidate";
-import { completedTastes, tastesNeeded } from "@/lib/tastes";
+import { completedTastes, tastesNeeded, fastTrackDomain } from "@/lib/tastes";
 import { supabase } from "@/lib/supabase";
 import { syncMyMeetings } from "@/lib/meetingSync";
+
+/** "פגישה 2 מתוך 2" לבוגרים ולמסלול המקוצר — אין להם פגישה 2 (meetingsFor, 28.12). עד היום: "3 מתוך 3" */
+function meetingOfText(n: MeetingNum): string {
+  let cohort: CohortId = "main"; let fast = false;
+  try { cohort = cachedCohort(); fast = !!fastTrackDomain(localStorage); } catch { /* ignore */ }
+  return `פגישה ${meetingLabelFor(cohort, n, fast)} מתוך ${meetingsFor(cohort, fast).length}`;
+}
+
 
 const HEEBO = { fontFamily: "'Heebo', sans-serif", fontWeight: 900 };
 
@@ -252,7 +261,7 @@ export default function ContactPage() {
             ← חזרה למסע
           </Link>
           <div className="text-[12px] font-bold mb-1.5" style={{ color: "#fb8500" }}>
-            {meeting ? `פגישה ${meeting} מתוך 3` : ""}
+            {meeting ? meetingOfText(meeting) : ""}
           </div>
           <div className="text-[30px] md:text-[36px] leading-tight" style={HEEBO}>
             {meta?.title ?? "שיחה עם הרכזת"}

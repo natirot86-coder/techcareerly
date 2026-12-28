@@ -764,7 +764,9 @@ function buildStations(p: Person): Station[] {
 
   // התחנה הפתוחה הראשונה היא "כאן עכשיו" — או "עצר כאן" אם יש ראיית עמידה
   /* תחנות שאינן של הקוהורט נעלמות — אחרת בוגר נראה תקוע לנצח בטעימות */
-  const mineRaw = def.filter(d => !("only" in d) || (d.only as readonly string[]).includes(cohort));
+  /* מסלול מקוצר (meetingsFor, 28.12): אין פגישה 2, וטעימות לא נדרשות — תחנת הטעימות רק אם טעם/ה משהו */
+  const skipFast = (id: string) => !!p.fastTrack && (id === "m2" || (id === "taste" && !tasted.length));
+  const mineRaw = def.filter(d => !skipFast(d.id)).filter(d => !("only" in d) || (d.only as readonly string[]).includes(cohort));
 
   /*
     ⚠️ באג שנתפס (26.10, משתתף שכבר אחרי פגישה 3): כל תחנה נגזרת מאירוע

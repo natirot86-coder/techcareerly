@@ -20,7 +20,7 @@ import BottomNav, { deriveStage, prepStage } from "@/components/ui/BottomNav";
 import { meetingHappened } from "@/data/meetings";
 import EventsList, { useEvents } from "@/components/ui/EventsList";
 import { useRouter } from "next/navigation";
-import { JOURNEY, journeyFor, stageNumFor, type CohortId } from "@/data/journey";
+import { JOURNEY, journeyFor, stageNumFor, meetingsFor, type CohortId } from "@/data/journey";
 import { cachedCohort, signOutCandidate } from "@/lib/candidate";
 import { supabase } from "@/lib/supabase";
 import { completedTastes, startedTastes, tastesNeeded, fastTrackDomain } from "@/lib/tastes";
@@ -108,7 +108,8 @@ function buildStages(): { stages: Stage[]; current: number } {
     {
       id: "track", n: 4, title: JOURNEY[3].candidate,
       stops: [
-        ...(cohort === "alumni"
+        /* בלי פגישה 2 במסע — בוגרים ומסלול מקוצר (meetingsFor, 28.12) */
+        ...(!meetingsFor(cohort, !!fastTrackDomain(localStorage)).includes(2)
           ? []
           : [{ label: "נפגשת עם הרכז/ת — פגישה 2", done: m2, meeting: true }]),
         { label: "בחרת את הכיוון שלך", done: has("paths-domains"), href: "/paths" },

@@ -1,8 +1,19 @@
 "use client";
+import { cachedCohort } from "@/lib/candidate";
+import { fastTrackDomain } from "@/lib/tastes";
+import { meetingLabelFor, meetingsFor, type CohortId } from "@/data/journey";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import BottomNav from "@/components/ui/BottomNav";
 import { MEETING_META, type MeetingNum } from "@/data/meetings";
+
+/** "פגישה 2 מתוך 2" לבוגרים ולמסלול המקוצר — אין להם פגישה 2 (meetingsFor, 28.12). עד היום: "3 מתוך 3" */
+function meetingOfText(n: MeetingNum): string {
+  let cohort: CohortId = "main"; let fast = false;
+  try { cohort = cachedCohort(); fast = !!fastTrackDomain(localStorage); } catch { /* ignore */ }
+  return `פגישה ${meetingLabelFor(cohort, n, fast)} מתוך ${meetingsFor(cohort, fast).length}`;
+}
+
 
 const HEEBO = { fontFamily: "'Heebo', sans-serif", fontWeight: 900 };
 const NAVY = "#023e8a";
@@ -98,6 +109,9 @@ const NEXT: Record<MeetingNum, { stage: string; title: string; body: string; hre
 export default function BookedPage() {
   const [doneDomains, setDoneDomains] = useState<{ label: string; color: string }[]>([]);
   const [m, setM] = useState<MeetingNum>(2);
+  /* מחושב אחרי הטעינה — הקוהורט והמסלול המקוצר חיים בדפדפן, ובשרת היה יוצא "מתוך 3" לכולם */
+  const [mLabel, setMLabel] = useState("");
+  useEffect(() => { setMLabel(meetingOfText(m)); }, [m]);
 
   useEffect(() => {
     /*
@@ -139,7 +153,7 @@ export default function BookedPage() {
             ← חזרה למסע
           </Link>
           <div className="text-[12px] font-bold mb-1.5" style={{ color: ORANGE }}>
-            פגישה {m} מתוך 3 · {meta.title}
+            {mLabel} · {meta.title}
           </div>
           <div className="text-[28px] leading-tight" style={HEEBO}>הפגישה נקבעה 🎉</div>
           <div className="text-[13px] mt-[6px]" style={{ opacity: 0.72 }}>

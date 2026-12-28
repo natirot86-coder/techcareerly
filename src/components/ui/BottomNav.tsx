@@ -31,7 +31,7 @@ export function deriveStage(): number {
   }
   return has("enrollment-doc-path") ? 6
     : has("plan-tasks") || has("plan-intro-seen") ? 5
-    : has("paths-quiz") || has("paths-journey") || has("fast-track") ? 4 /* מסלול מקוצר = ישר לשלב 4 (9.12) */
+    : has("paths-quiz") || has("paths-journey") || !!fastTrackDomain(localStorage) ? 4 /* מסלול מקוצר = ישר לשלב 4 (9.12) */
     /*
      * 🐛 28.12: היה `has("waiting-taste") && attended()` — המבוא להייטק הוא הכנה רשות,
      * ומי שדילג/ה עליו נשאר/ה בשלב 2 לתמיד: הפס הציג "היכרות", הטעימות שעשה/תה ננעלו,

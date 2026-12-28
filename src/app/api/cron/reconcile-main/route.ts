@@ -20,7 +20,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { promoteFromMain, drainPendingWelcome } from "@/app/api/monday-webhook/route";
 import { createClient } from "@supabase/supabase-js";
 import { mondayBoardAll, mondayWriteDetails, normPhone, TRACK_LABEL } from "@/lib/monday";
-import { JOURNEY } from "@/data/journey";
+import { JOURNEY, journeyFor, stageNumFor, type CohortId } from "@/data/journey";
 import { syncIntechHistory } from "@/app/api/cron/intech-history/route";
 import { ensureAllVerifiedOnBoard } from "@/lib/ensureBoardRows";
 import { flushStaleNotices } from "@/lib/linkSentGuard";
@@ -226,10 +226,16 @@ async function mirrorAppToBoard(dry: boolean) {
     if (/cancel/i.test(b.trigger ?? "") || nextMeet.has(b.candidate_id)) continue;
     nextMeet.set(b.candidate_id, { when: b.start_time, title: b.title });
   }
-  const stageName = (n: number) => JOURNEY.find(s => s.n === n)?.candidate ?? `שלב ${n}`;
+  /*
+   * current_stage נשמר במספור של הקהל הרחב (deriveStage). לבוגרים יש 5 שלבים — בלי טעימות —
+   * ולכן "שלב 4 · בחירת מסלול" בלוח היה שלב 3 שלהם (סריקה #19, 28.12). מתרגמים לפי מזהה השלב.
+   */
   const progressText = (c: { id: string; current_stage: number | null; cohort: string | null; fast_track_domain: string | null }) => {
-    const n = Number(c.current_stage ?? 1) || 1;
-    const parts = [`שלב ${n} · ${stageName(n)}`];
+    const mainN = Number(c.current_stage ?? 1) || 1;
+    const cohort: CohortId = c.cohort === "alumni" ? "alumni" : "main";
+    const n = stageNumFor(cohort, mainN) || mainN;
+    const name = journeyFor(cohort).find(s => s.n === n)?.candidate ?? JOURNEY.find(s => s.n === mainN)?.candidate ?? `שלב ${n}`;
+    const parts = [`שלב ${n} · ${name}`];
     const t = tasted.get(c.id)?.size ?? 0;
     if (c.cohort !== "alumni") parts.push(t ? `טעימות: ${t} הושלמו` : "טעימות: עוד לא");
     if (c.fast_track_domain) parts.push("מסלול מקוצר ⚡");

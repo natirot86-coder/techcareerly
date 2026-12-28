@@ -108,8 +108,9 @@ type Meet = { booked: boolean; future: string | null; held: string | null; noSho
 /* היומן הישן כפגישה 1 — meetingKindAt, מקום אחד גם לאפליקציה של המשתתף/ת (28.12) */
 const kindOf = (b: JBooking) => meetingKindAt(b.title, b.start_time);
 
-function meetings(bks: JBooking[], k: 1 | 2 | 3, now: number): Meet {
-  const all = bks.filter(b => kindOf(b) === k).sort((a, b) => a.start_time.localeCompare(b.start_time));
+function meetings(bks: JBooking[], k: 1 | 2 | 3 | (1 | 2 | 3)[], now: number): Meet {
+  const ks = Array.isArray(k) ? k : [k];
+  const all = bks.filter(b => ks.includes(kindOf(b) as 1 | 2 | 3)).sort((a, b) => a.start_time.localeCompare(b.start_time));
   const past = all.filter(b => toMs(b.start_time) <= now);
   const future = all.find(b => toMs(b.start_time) > now)?.start_time ?? null;
   /* "עברה" רק שעה אחרי תחילתה — כמו בפגישות שלי (29.10) */
@@ -197,7 +198,8 @@ export function buildJourney(input: {
     const m1 = meetings(bks, 1, now);
     /* בוגרים: פגישה 2 שלהם היא נעילת המסלול — כלומר התחנה של פגישה 3 (31.8) */
     const m2 = alumni ? meetings([], 2, now) : meetings(bks, 2, now);
-    const m3 = alumni ? meetings(bks, 2, now) : meetings(bks, 3, now);
+    /* לבוגרים פגישת המסלול היא 3 באפליקציה, ולפעמים נקבעה ביומן של 2 — שתיהן (28.12) */
+    const m3 = alumni ? meetings(bks, [2, 3], now) : meetings(bks, 3, now);
     const tastes = completedTastes(evs);
 
     const talkedLog = log.find(l => !NOT_TALKED(l.to_value ?? ""));
