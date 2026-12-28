@@ -19,12 +19,14 @@ const THROTTLE_MS = 5 * 60_000;
 let inFlight: Promise<boolean> | null = null;
 
 /** מחזיר true אם משהו השתנה (כדי שמסך יחשב מחדש את השער) */
-export function syncMyMeetings(opts: { force?: boolean } = {}): Promise<boolean> {
+export function syncMyMeetings(opts: { force?: boolean; minAgeMs?: number } = {}): Promise<boolean> {
   if (typeof window === "undefined") return Promise.resolve(false);
   try {
     if (new URLSearchParams(window.location.search).has("demo")) return Promise.resolve(false);
+    /* מסכי הרכזים והניהול — הדפדפן שם אינו של משתתף/ת */
+    if (/^\/(admin|guides|map)/.test(window.location.pathname)) return Promise.resolve(false);
     const last = Number(sessionStorage.getItem(THROTTLE_KEY) || 0);
-    if (!opts.force && Date.now() - last < THROTTLE_MS) return Promise.resolve(false);
+    if (!opts.force && Date.now() - last < (opts.minAgeMs ?? THROTTLE_MS)) return Promise.resolve(false);
   } catch { /* ignore */ }
   if (inFlight) return inFlight;
   inFlight = run().finally(() => { inFlight = null; });
@@ -63,4 +65,41 @@ async function run(): Promise<boolean> {
   } catch {
     return false; // כל מסך עובד גם בלי — עם מה שכבר בדפדפן
   }
+}
+
+/**
+ * הסימון של הרכז/ת מגיע בלי רענון (28.12). שני טריגרים, והכל דרך syncMyMeetings:
+ * - **חזרה לאפליקציה** (מזום, מוואטסאפ, מטאב אחר) — הרגע שבו בודקים "נפתח לי?". מרוסן ל-30 שניות.
+ * - **כל דקה, כשיש פגישה שמחכה לסימון** (המועד עבר ואין סימון, או שהיא ב-60 הדקות הקרובות)
+ *   והאפליקציה גלויה. בלי פגישה כזו — אין שאילתות ברקע.
+ * נקרא פעם אחת (ResumeTracker). מחזיר פונקציית ניקוי.
+ */
+let installed = false;
+export function installMeetingRefresh(): () => void {
+  if (typeof window === "undefined" || installed) return () => {};
+  installed = true;
+  const onVisible = () => { if (document.visibilityState === "visible") void syncMyMeetings({ minAgeMs: 30_000 }); };
+  const pending = () => {
+    try {
+      const now = Date.now();
+      return [1, 2, 3].some(n => {
+        const at = Date.parse(localStorage.getItem(`meeting-${n}-at`) ?? "");
+        const outcome = localStorage.getItem(`meeting-${n}-outcome`);
+        const answer = localStorage.getItem(`meeting-${n}-attended`);
+        if (Number.isNaN(at) || outcome || answer === "yes" || answer === "true" || answer === "missed") return false;
+        return at - now < 60 * 60_000 && now - at < 14 * 24 * 3600_000;
+      });
+    } catch { return false; }
+  };
+  const timer = setInterval(() => {
+    if (document.visibilityState === "visible" && pending()) void syncMyMeetings({ minAgeMs: 55_000 });
+  }, 60_000);
+  document.addEventListener("visibilitychange", onVisible);
+  window.addEventListener("focus", onVisible);
+  return () => {
+    installed = false;
+    clearInterval(timer);
+    document.removeEventListener("visibilitychange", onVisible);
+    window.removeEventListener("focus", onVisible);
+  };
 }

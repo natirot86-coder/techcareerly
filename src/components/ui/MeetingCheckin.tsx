@@ -13,7 +13,7 @@ import { useState, useEffect } from "react";
 import Link from "next/link";
 import { track as trackEvent } from "@vercel/analytics";
 import { logEvent } from "@/lib/candidate";
-import { meetingStatus } from "@/data/meetings";
+import { meetingStatus, saidMet, SAID_YES } from "@/data/meetings";
 
 const GREEN = "#059669";
 const ORANGE = "#fb8500";
@@ -29,14 +29,15 @@ export default function MeetingCheckin({ n, title }: { n: 1 | 2 | 3; title: stri
   /* שואלים רק כשהמועד ביומן עבר ואיש עוד לא סימן — meetingStatus, מקור אחד (28.12).
      סימון של הרכז/ת שמגיע מהשרת מעלים את השאלה בלי לרענן */
   useEffect(() => {
-    const read = () => { try { setShow(meetingStatus(n, localStorage) === "awaiting"); } catch { /* ignore */ } };
+    const read = () => { try { setShow(meetingStatus(n, localStorage) === "awaiting" && !saidMet(n, localStorage)); } catch { /* ignore */ } };
     read();
     window.addEventListener("meetings-synced", read);
     return () => window.removeEventListener("meetings-synced", read);
   }, [n]);
 
   function answer(result: "yes" | "missed") {
-    try { localStorage.setItem(`meeting-${n}-attended`, result); } catch { /* ignore */ }
+    /* "היה טוב" — משוב, לא שער (נתי 28.12): השלב נפתח מהסימון של הרכז/ת ביומן */
+    try { localStorage.setItem(`meeting-${n}-attended`, result === "yes" ? SAID_YES : result); } catch { /* ignore */ }
     trackEvent(`meeting${n}_checkin`, { result });
     logEvent(`meeting${n}_checkin`, { result });
     if (result === "missed") {

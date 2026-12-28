@@ -16,7 +16,7 @@ import { visibleCourses, cohortNote, type Course } from "@/data/courses";
 import { majorsFor, TECH_TO_DEGREE, type Major } from "@/data/majors";
 import { freshness } from "@/lib/freshness";
 import { fastTrackDomain, completedTastes } from "@/lib/tastes";
-import { meetingStatus, meetingHappened } from "@/data/meetings";
+import { meetingStatus, meetingHappened, saidMet, SAID_YES } from "@/data/meetings";
 import { syncMyMeetings } from "@/lib/meetingSync";
 
 /*
@@ -71,6 +71,7 @@ const PHASE_LABEL: Record<string, string> = {
 const HEEBO = { fontFamily: "'Heebo', sans-serif", fontWeight: 900 };
 const NAVY = "#023e8a";
 const ORANGE = "#fb8500";
+const GREEN_OK = "#059669";
 
 type Phase = "domain" | "intro" | "quiz" | "result" | "routes" | "blockers" | "institutions" | "prep" | "research" | "done";
 
@@ -837,6 +838,8 @@ export default function PathsPage() {
   const [prepMode, setPrepMode] = useState(false);
   /** עבר מועד פגישה 2 וטרם נענתה שאלת השער — מציגים אותה במקום המנעול */
   const [askMeeting2, setAskMeeting2] = useState(false);
+  /** "היה טוב" נלחץ — רנדור מחדש של מסך ההמתנה לסימון (הערך עצמו ב-localStorage) */
+  const [, setSaidTick] = useState(0);
   /*
     השער נגזר מ-journey.ts ולא מוקלד: אצל הקהל הרחב שלב המסלול נפתח אחרי
     פגישה 2, ואצל בוגרי טק-קריירה — שאין להם פגישה 2 בכלל — אחרי פגישת
@@ -1224,30 +1227,40 @@ export default function PathsPage() {
         <div className="flex-1 max-w-[720px] mx-auto w-full px-[22px] pt-8 pb-32">
           {askMeeting2 ? (
             /*
-              שאלת השער. שתי אפשרויות בלבד ואין "דלג" — זו שאלה של שנייה,
-              ודילוג היה מרוקן אותה מתוכן. מי שעונה "כן" נפתח מיד, כי
-              לתקוע מישהו שכן היה בפגישה זה הנזק הגדול מכולם.
+              המועד ביומן עבר ועוד אין סימון (נתי 28.12: "רק שהמנחה מסמן שהתקיימה").
+              עד היום כאן היה "כן, נפגשנו — להמשיך", ותשובה עצמית פתחה את השלב. עכשיו
+              היא נשמרת כמשוב (והרכז/ת רואה "מחכה לסימון שלך"), והשלב נפתח מהסימון בלבד.
+              "לא הצלחתי להגיע" נשאר — הוא נכון גם בלי אישור, והוא פותח קביעה מחדש.
             */
             <>
-              <div className="text-[34px] mb-3">👋</div>
+              <div className="text-[34px] mb-3">⏳</div>
               <div className="text-[20px] leading-[1.4] mb-2" style={{ ...HEEBO, color: NAVY }}>
-                לפני שממשיכים — הפגישה כבר הייתה?
+                {saidMet(gateN, localStorage) ? "תודה! מחכים לסימון ביומן" : "הפגישה עברה — איך היה?"}
               </div>
               <div className="text-[13px] leading-[1.85] mb-6" style={{ color: "rgba(0,0,0,0.58)" }}>
-                לפי היומן המועד עבר. שנייה אחת, ונמשיך בדיוק למקום הנכון.
+                ההמשך נפתח כאן מעצמו ברגע שהפגישה תסומן ביומן כפגישה שהתקיימה.
+                בינתיים השאלון והיכרות שלוש הדרכים פתוחים.
               </div>
+              {!saidMet(gateN, localStorage) && (
+                <button
+                  onClick={() => {
+                    localStorage.setItem(`meeting-${gateN}-attended`, SAID_YES);
+                    trackEvent(`meeting${gateN}_checkin`, { result: "yes" });
+                    logEvent(`meeting${gateN}_checkin`, { result: "yes" });
+                    setSaidTick(x => x + 1);
+                  }}
+                  className="w-full py-4 rounded-2xl text-white text-[15px] font-black active:scale-[0.98] transition-transform"
+                  style={{ background: GREEN_OK, ...HEEBO }}
+                >
+                  היה טוב, נפגשנו
+                </button>
+              )}
               <button
-                onClick={() => {
-                  localStorage.setItem(`meeting-${gateN}-attended`, "yes");
-                  trackEvent(`meeting${gateN}_checkin`, { result: "yes" });
-                  logEvent(`meeting${gateN}_checkin`, { result: "yes" });
-                  setAskMeeting2(false);
-                  setPrepMode(false);
-                }}
-                className="w-full py-4 rounded-2xl text-white text-[15px] font-black active:scale-[0.98] transition-transform"
-                style={{ background: ORANGE, ...HEEBO }}
+                onClick={() => goToPhase("intro")}
+                className="w-full mt-3 py-3.5 rounded-2xl text-[14px] font-bold"
+                style={{ background: saidMet(gateN, localStorage) ? ORANGE : "#fff", color: saidMet(gateN, localStorage) ? "#fff" : NAVY, border: saidMet(gateN, localStorage) ? "none" : "1.5px solid rgba(2,62,138,0.2)" }}
               >
-                כן, נפגשנו — להמשיך ←
+                להכנה — השאלון ושלוש הדרכים ←
               </button>
               <button
                 onClick={() => {
@@ -1257,8 +1270,8 @@ export default function PathsPage() {
                   logEvent(`meeting${gateN}_checkin`, { result: "missed" });
                   setAskMeeting2(false);
                 }}
-                className="w-full mt-3 py-3.5 rounded-2xl text-[14px] font-bold"
-                style={{ background: "#fff", border: "1.5px solid rgba(0,0,0,0.12)", color: "rgba(0,0,0,0.6)" }}
+                className="w-full mt-3 py-3 rounded-2xl text-[13px] font-bold"
+                style={{ background: "transparent", color: "rgba(0,0,0,0.5)" }}
               >
                 עוד לא / לא הצלחתי להגיע
               </button>
@@ -1284,9 +1297,13 @@ export default function PathsPage() {
             if (st !== "upcoming" && st !== "booked") return null;
             return (
               <div className="rounded-2xl px-4 py-3 mb-5 text-[13px] leading-[1.75]" style={{ background: "rgba(5,150,105,0.08)", color: "#065f46" }}>
-                <b>הפגישה נקבעה{when ? ` — ${when}` : ""}.</b>
-                <br />
-                מיד כשהרכז/ת יסמנו שהיא התקיימה, המשך השלב ייפתח כאן מעצמו.
+                {st === "upcoming" ? (
+                  <><b>הפגישה נקבעה{when ? ` — ${when}` : ""}.</b><br />
+                  ברגע שהיא תסומן ביומן כפגישה שהתקיימה, המשך השלב ייפתח כאן מעצמו.</>
+                ) : (
+                  /* נתי 28.12: פגישה נחשבת רק כשהיא ביומן */
+                  <>הפגישה עוד לא מופיעה ביומן. אם קבעתם בטלפון — אפשר לבקש מהרכז/ת להזמין אותה ביומן, ואז המועד יופיע כאן.</>
+                )}
               </div>
             );
           })()}
@@ -1963,22 +1980,7 @@ export default function PathsPage() {
                 קישור מוואטסאפ) נעצר כאן לתמיד — השאלה "הפגישה כבר הייתה?" גרה רק
                 במסכים שאחרי, ולמצב הכנה אין אליהם דרך. מכאן אפשר לענות בעצמו.
               */}
-              {askMeeting2 && (
-                <button
-                  onClick={() => {
-                    localStorage.setItem(`meeting-${gateN}-attended`, "yes");
-                    trackEvent(`meeting${gateN}_checkin`, { result: "yes" });
-                    logEvent(`meeting${gateN}_checkin`, { result: "yes" });
-                    setAskMeeting2(false);
-                    setPrepMode(false);
-                    goToPhase("domain");
-                  }}
-                  className="w-full py-3 rounded-xl text-white text-[13px] font-black mb-3"
-                  style={{ background: ORANGE }}
-                >
-                  הפגישה כבר הייתה? כן, נפגשנו — להמשיך ←
-                </button>
-              )}
+              {/* "כן, נפגשנו — להמשיך" ירד (נתי 28.12): השלב נפתח מהסימון של הרכז/ת ביומן */}
               <Link
                 href="/explore"
                 className="block text-center text-[12px] font-bold"

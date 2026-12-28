@@ -19,6 +19,7 @@ import { mondayBoard, mondaySetCoordinator, heKey, type BoardRow } from "@/lib/m
 import { clusterPeople, meetingKind, phoneKey } from "@/lib/personIdentity";
 import { findDuplicates, type DupGroup } from "@/lib/duplicates";
 import { fetchAll } from "@/lib/fetchAll";
+import { SELF_ANSWER_UNTIL } from "@/data/meetings";
 import { buildJourney, type JBooking, type JourneyPerson } from "@/lib/myJourney";
 
 export const dynamic = "force-dynamic";
@@ -225,6 +226,19 @@ export async function GET(req: NextRequest) {
     }
 
     /*
+     * 1ב — אמר/ה "היה טוב" ועוד אין סימון ביומן (28.12). מאז ש"רק הסימון של הרכז/ת פותח" (נתי),
+     * המשתתף/ת מחכה לרכז/ת כדי להמשיך — וזה צריך להופיע בראש התור, לא להתגלות בעוד שבוע.
+     */
+    for (const n of ["1", "2", "3"]) {
+      const said = [...myEvents].reverse().find(e => e.name === `meeting${n}_checkin` && (e.props as { result?: string })?.result === "yes");
+      if (!said || said.created_at < SELF_ANSWER_UNTIL) continue;
+      const marked = myEvents.some(e => e.name === "meeting_outcome" && (e.props as { n?: string })?.n === n && e.created_at >= said.created_at);
+      if (marked) continue;
+      const days = Math.floor((now - ms(said.created_at)) / DAY);
+      signals.push({ severity: 1, reason: `אמר/ה שפגישה ${n} התקיימה ומחכה לסימון שלך במסך הפגישות כדי להמשיך${days > 0 ? ` — כבר ${days} ימים` : ""}`, action: "watch" });
+    }
+
+    /*
      * 2 — עצר בשער בחירת הכיוון: ראה את המסך ולא בחר.
      * האופציה "עוד לא סגור" הוסרה בכוונה (נתי 20.8) — ולכן מי שעומד מול
      * השער בלי לבחור חייב להפוך לסיגנל, אחרת לקחנו את פתח המילוט
@@ -320,7 +334,8 @@ export async function GET(req: NextRequest) {
     const checklist = [
       { label: "נרשם/ה לאפליקציה", done: true },
       { label: "קבע/ה פגישת היכרות", done: has("meeting_booked", pr => pr.n === "1") || has("meeting1_checkin") },
-      { label: "הגיע/ה לפגישה 1", done: has("meeting_outcome", pr => pr.n === "1" && pr.outcome === "happened") || has("meeting1_checkin", pr => pr.result === "yes") },
+      { label: "הגיע/ה לפגישה 1", done: has("meeting_outcome", pr => pr.n === "1" && pr.outcome === "happened")
+        || myEvents.some(e => e.name === "meeting1_checkin" && (e.props as { result?: string })?.result === "yes" && e.created_at < SELF_ANSWER_UNTIL) },
       ...(cohort === "alumni" ? [] : [
         { label: "טעם/ה תחומים", done: tastedDomains > 0, detail: tastedDomains ? `${tastedDomains} תחומים` : undefined },
         { label: "קבע/ה פגישת בחירת תחום", done: has("meeting_booked", pr => pr.n === "2") },

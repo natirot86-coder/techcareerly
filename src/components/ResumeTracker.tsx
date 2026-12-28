@@ -17,7 +17,7 @@ import { useEffect } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
 import { touchActivity, syncTasteProgress, updateCurrentStage, refreshCohort } from "@/lib/candidate";
 import { pullState, pushState } from "@/lib/stateSync";
-import { syncMyMeetings } from "@/lib/meetingSync";
+import { syncMyMeetings, installMeetingRefresh } from "@/lib/meetingSync";
 import { supabase } from "@/lib/supabase";
 import { isPublicPath, GATE_ACTIVE } from "@/lib/publicPaths";
 import { deriveStage, stageOfPath, STAGE_LOCATION_KEY } from "@/components/ui/BottomNav";
@@ -134,6 +134,9 @@ export default function ResumeTracker() {
     }
     } /* track() */
   }, [pathname, search]);
+
+  /* הסימון של הרכז/ת מגיע בלי רענון — בחזרה לאפליקציה, וכל דקה כשפגישה מחכה לסימון (28.12) */
+  useEffect(() => installMeetingRefresh(), []);
 
   /* יציאה מהאפליקציה (מעבר לוואטסאפ, נעילת מסך) — הרגע שבו שינוי אחרון הולך לאיבוד */
   useEffect(() => {

@@ -80,7 +80,17 @@ export async function POST(req: NextRequest) {
     : digits.length === 9 ? "972" + digits : digits;
 
   let candidateId: string | null = null;
-  if (phone) {
+  /*
+   * קביעה מתוך האפליקציה נושאת את מזהה המשתתף/ת (metadata[candidate], 28.12) — עדיף על הטלפון:
+   * מי שהקליד/ה ביומן מספר אחר מזה שאומת, ההזמנה לא שויכה, והפגישה לא נמצאה באפליקציה.
+   * רק מזהה של מועמד/ת קיים/ת — ערך מהדפדפן לא קובע שיוך בלי בדיקה.
+   */
+  const metaCandidate = String((p as { metadata?: Record<string, unknown> }).metadata?.candidate ?? "");
+  if (/^[0-9a-f-]{36}$/i.test(metaCandidate)) {
+    const { data: m } = await db.from("candidates").select("id").eq("id", metaCandidate).limit(1);
+    candidateId = m?.[0]?.id ?? null;
+  }
+  if (!candidateId && phone) {
     const { data: match } = await db.from("candidates")
       .select("id").eq("phone", phone).limit(1);
     candidateId = match?.[0]?.id ?? null;

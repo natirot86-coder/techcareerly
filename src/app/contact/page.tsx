@@ -4,9 +4,11 @@ import { useRouter } from "next/navigation";
 import Cal, { getCalApi } from "@calcom/embed-react";
 import BottomNav from "@/components/ui/BottomNav";
 import Link from "next/link";
-import { currentMeeting, clearStaleMeetingMarks, MEETING_META, genderMeetingWhat, type MeetingNum } from "@/data/meetings";
+import { currentMeeting, clearStaleMeetingMarks, meetingStatus, MEETING_META, genderMeetingWhat, type MeetingNum } from "@/data/meetings";
 import { logEvent, myCoordinator, cachedCohort } from "@/lib/candidate";
 import { completedTastes, tastesNeeded } from "@/lib/tastes";
+import { supabase } from "@/lib/supabase";
+import { syncMyMeetings } from "@/lib/meetingSync";
 
 const HEEBO = { fontFamily: "'Heebo', sans-serif", fontWeight: 900 };
 
@@ -80,10 +82,10 @@ export default function ContactPage() {
        * (attendeePhoneNumber, חובה אצל הרכזים) נשארה ריקה 20 שניות אחרי שהאדם אימת
        * אותו ב-SMS. 11 מ-27 ראו יומן ולא קבעו. ממלאים את כל השדות שיש לנו.
        */
-      setPrefill({
+      setPrefill(p => ({ ...p,
         ...(name ? { name } : {}),
         ...(phone ? { attendeePhoneNumber: "+" + phone, phone: "+" + phone, smsReminderNumber: "+" + phone } : {}),
-      });
+      }));
     } catch { /* ignore */ }
 
     myCoordinator()
@@ -195,25 +197,20 @@ export default function ContactPage() {
   }, [router, meeting, tastesMissing]);
 
   /**
-   * "כבר קבעתי" — מעבר בלי לתפוס תור ביומן.
-   *
-   * נועד בעיקר להדגמת האפליקציה, אבל יש לו גם שימוש אמיתי: לפי המודל
-   * הרכזת יכולה לקבוע את הפגישה בעצמה בטלפון, ואז אין לאדם מה לקבוע כאן.
-   *
-   * **לא רושם meeting_booked בכוונה.** זה המדד שכל המערכת נמדדת בו, וכפתור
-   * שנלחץ בכל הדגמה היה מנפח אותו. האירוע הנפרד גם אומר לרכזת משהו נכון:
-   * הוא הצהיר שקבע, ואין לזה אישור ביומן.
-   *
-   * מועד הפגישה לא נשמר — אנחנו לא יודעים אותו, ולא ממציאים. מרחב ההמתנה
-   * כבר יודע לטפל במצב הזה ומציע במקום זה "הפגישה כבר הייתה?".
+   * "כבר קבעתי" / "הרכז/ת כבר קבע/ה איתי" — **בודק ביומן, לא מסמן** (נתי 28.12: פגישה נחשבת
+   * רק כשהיא ב-Cal). קבעו מקישור בוואטסאפ, או שהרכז/ת הזמין/ה ביומן בשמם — השרת מוצא אותה לפי
+   * המזהה או הטלפון, והמועד נשמר כמו בקביעה רגילה. לא נמצאה — אומרים את זה, ולא ממשיכים.
+   * עד היום הכפתור סימן "נקבעה" בלי יומן, ו"איך היה?" פתח את השלב הבא בלי פגישה.
    */
-  function selfDeclare() {
+  const [declareState, setDeclareState] = useState<"idle" | "checking" | "notFound">("idle");
+  async function selfDeclare() {
     if (!meeting) return;
-    localStorage.setItem("meeting-booked", "true");
-    localStorage.setItem(`meeting-${meeting}-booked`, "true");
-    localStorage.setItem(`meeting-${meeting}-booked-at`, new Date().toISOString());
+    setDeclareState("checking");
+    await syncMyMeetings({ force: true });
+    const found = meetingStatus(meeting, localStorage) !== "none" && !!localStorage.getItem(`meeting-${meeting}-at`);
+    logEvent("meeting_self_declared", { n: String(meeting), found: found ? "yes" : "no" });
+    if (!found) { setDeclareState("notFound"); return; }
     clearStaleMeetingMarks(meeting, localStorage);
-    logEvent("meeting_self_declared", { n: String(meeting) });
     router.push(meeting === 1 ? "/waiting" : `/contact/booked?m=${meeting}`);
   }
 
@@ -227,7 +224,17 @@ export default function ContactPage() {
   /** הרכזת המשויכת מהסגל — כפתור הוואטסאפ מופיע רק כשיש לה טלפון */
   const [coord, setCoord] = useState<{ name: string; phone: string } | null>(null);
   /** מילוי מראש של טופס Cal — שם וטלפון שכבר יש לנו, כדי שלא יוקלדו שוב */
-  const [prefill, setPrefill] = useState<{ name?: string; attendeePhoneNumber?: string; phone?: string; smsReminderNumber?: string }>({});
+  const [prefill, setPrefill] = useState<Record<string, string>>({});
+  /*
+   * מזהה המשתתף/ת עובר להזמנה עצמה (28.12). ה-webhook שייך הזמנה רק לפי הטלפון שהוקלד ביומן —
+   * מי שהקליד/ה מספר אחר מזה שאומת, ההזמנה שלו/ה לא שויכה, והפגישה לא נמצאה באפליקציה.
+   */
+  useEffect(() => {
+    supabase?.auth.getSession().then(({ data }) => {
+      const uid = data.session?.user?.id;
+      if (uid && !data.session?.user?.is_anonymous) setPrefill(p => ({ ...p, "metadata[candidate]": uid }));
+    }).catch(() => {});
+  }, []);
   useEffect(() => {
     try {
       if (new URLSearchParams(window.location.search).get("welcome") === "1") {
@@ -370,11 +377,16 @@ export default function ContactPage() {
               className="w-full py-3 rounded-xl text-[14px] font-bold"
               style={{ background: "rgba(2,62,138,0.06)", color: "#023e8a" }}
             >
-              {tastesMissing !== null ? "הרכז/ת כבר קבע/ה איתי את הפגישה ←" : "כבר קבעתי פגישה — להמשיך ←"}
+              {declareState === "checking" ? "בודקים ביומן…" : tastesMissing !== null ? "הרכז/ת כבר קבע/ה איתי את הפגישה ←" : "כבר קבעתי פגישה — להמשיך ←"}
             </button>
+            {declareState === "notFound" && (
+              <div className="text-[12.5px] leading-[1.7] mt-2 text-center rounded-xl px-3 py-2" style={{ background: "#fff3e2", color: "#7a4100" }}>
+                לא מצאנו את הפגישה ביומן. אם קבעתם בטלפון — אפשר לבקש מהרכז/ת להזמין אותה ביומן, ואז היא תופיע כאן מעצמה.
+              </div>
+            )}
             {tastesMissing === null && (
               <div className="text-[11.5px] leading-[1.7] mt-2 text-center" style={{ color: "rgba(0,0,0,0.4)" }}>
-                לא נשריין לך תור ביומן. אם עוד לא קבעת — בחר/י תאריך למעלה.
+                נבדוק ביומן שהפגישה קבועה. אם עוד לא קבעת — בחר/י תאריך למעלה.
               </div>
             )}
           </div>

@@ -18,6 +18,7 @@
  * ⚠️ מה ששמור רק בדפדפן (תשובות השאלונים עצמן) לא חוזר. השלב והמקום — כן.
  */
 import { NextRequest, NextResponse } from "next/server";
+import { SELF_ANSWER_UNTIL, SAID_YES } from "@/data/meetings";
 import { createClient } from "@supabase/supabase-js";
 
 export const dynamic = "force-dynamic";
@@ -74,6 +75,8 @@ export async function GET(req: NextRequest) {
     .limit(1000);
   const events = (evs ?? []) as Ev[];
   const last = (n: string) => [...events].reverse().find(e => e.name === n);
+  /* "היה טוב" אחרי 28.12 הוא משוב ולא שער (meetings.ts) — משוחזר כ-said-yes */
+  const answer = (e: Ev | undefined) => p(e, "result") === "yes" && e!.created_at >= SELF_ANSWER_UNTIL ? SAID_YES : p(e, "result");
   const p = (e: Ev | undefined, k: string) => String(e?.props?.[k] ?? "");
 
   const profile = last("profile");
@@ -96,7 +99,7 @@ export async function GET(req: NextRequest) {
 
   const checkin = last("meeting1_checkin");
   if (p(checkin, "result") === "yes" || p(checkin, "result") === "missed") {
-    keys["meeting-1-attended"] = p(checkin, "result");
+    keys["meeting-1-attended"] = answer(checkin);
   }
 
   /*
@@ -108,7 +111,7 @@ export async function GET(req: NextRequest) {
   if (events.some(e => e.name === "meeting_booked" && p(e, "n") === "3")) keys["meeting-3-booked"] = "true";
   const checkin2 = last("meeting2_checkin");
   if (p(checkin2, "result") === "yes" || p(checkin2, "result") === "missed") {
-    keys["meeting-2-attended"] = p(checkin2, "result");
+    keys["meeting-2-attended"] = answer(checkin2);
   }
   /*
     הגעה לשלב 4 בפועל — לא התשובות עצמן (אלה לא חוזרות, כמו שכתוב למטה),

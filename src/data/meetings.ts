@@ -70,68 +70,62 @@ export const MEETING_META: Record<MeetingNum, { title: string; sub: string; what
  * מיד כשלא היה מועד, המסע דרש "yes" בלבד, הניווט ספר רק פגישה 1, והסימון של הרכז/ת
  * ב-Cal לא הגיע לאף אחד מהם. **כל מסך שצריך לדעת — שואל כאן.**
  *
- * הכללים (נתי, 28.12 — "מתקדמים אחרי שהרכז/ת סימן/ה", עם שתי רשתות ביטחון):
- * 1. הרכז/ת סימן/ה "התקיימה" ⇐ התקיימה. "לא הגיע/ה" ⇐ פוספסה. הסימון גובר על תשובת המשתתף/ת.
- * 2. המשתתף/ת יכול/ה לאשר בעצמו/ה ("כן, נפגשנו" / "איך היה?") **רק כשיש ביומן מועד שעבר**
- *    — שעה אחרי תחילתה. בלי מועד אין שאלה: זה החור שדרכו נפתח שלב 4 יום לפני הפגישה.
- * 3. "כבר קבעתי" בלי מועד ביומן (הרכז/ת קבע/ה בטלפון) — השאלה מופיעה שלושה ימים אחרי
- *    ההצהרה (14.12), כדי שמי שנפגש/ה באמת לא יינעל/תינעל.
- * 4. רשת ביטחון: שבוע אחרי המועד (או ההצהרה) בלי שאיש סימן ⇐ נחשבת כהתקיימה (27.8).
- * 5. "לא הצלחתי להגיע" ואחריו מועד חדש ⇐ הפגישה החדשה לפניו/ה, לא "פוספסה".
+ * הכללים (נתי, 28.12 — "רק שהמנחה מסמן שהתקיימה"):
+ * 1. **רק הסימון של הרכז/ת במסך הפגישות פותח.** "התקיימה" ⇐ happened, "לא הגיע/ה" ⇐ missed.
+ * 2. **פגישה קיימת רק ב-Cal.** "כבר קבעתי" בלי הזמנה ביומן לא נחשב — גם אם נקבעה בטלפון,
+ *    היא נחשבת רק כשהרכז/ת הזמין/ה אותה ביומן (ואז היא מגיעה מהשרת, my-meetings).
+ * 3. **אין רשת ביטחון.** מועד שעבר בלי סימון = awaiting: מחכים לרכז/ת.
+ * 4. "היה טוב" של המשתתף/ת נשמר כ-"said-yes" — משוב וסיגנל לרכז/ת ("מחכה לסימון שלך"), לא שער.
+ *    "לא הצלחתי להגיע" נשאר כמו שהוא: הוא נכון גם בלי אישור, והוא הסיגנל החזק ל-At Risk.
+ * 5. **תשובות מלפני הכלל נשארות בתוקף** ("yes"/"true", נכתבו עד SELF_ANSWER_UNTIL): 9 אנשים עברו
+ *    הלאה על סמך תשובה שלהם (28.12: 7 בפגישה 1, 2 בפגישה 2) — כלל חדש לא נועל אותם לאחור.
+ * 6. "לא הגעתי" ואחריו מועד חדש ביומן ⇐ הפגישה החדשה לפניו/ה, לא "פוספסה".
  *
- * happened · missed · upcoming (המועד לפנינו) · awaiting (עבר — שואלים את המשתתף/ת)
- * · booked (נקבעה בלי מועד, עוד לא שואלים) · none (לא נקבעה).
+ * happened · missed · upcoming (המועד לפנינו) · awaiting (המועד עבר, מחכים לסימון)
+ * · booked (מסומנת כנקבעה בלי מועד ביומן) · none (לא נקבעה).
  */
 export type MeetingState = "happened" | "missed" | "upcoming" | "awaiting" | "booked" | "none";
 
+/** מכאן והלאה תשובה עצמית אינה פותחת (נתי, 28.12). תשובות לפני — נשארות */
+export const SELF_ANSWER_UNTIL = "2026-12-28T18:30:00Z";
+/** הערך שנשמר כשהמשתתף/ת אומר/ת "היה טוב" — משוב בלבד */
+export const SAID_YES = "said-yes";
+
 const HOUR = 3600_000;
-const DAY = 24 * HOUR;
-/** כמה זמן אחרי "כבר קבעתי" בלי מועד שואלים "הפגישה כבר הייתה?" (14.12) */
-export const DECLARED_ASK_DAYS = 3;
-/** רשת הביטחון: אחרי כמה ימים בלי סימון הפגישה נחשבת כהתקיימה (27.8) */
-export const MEETING_NET_DAYS = 7;
 
 export function meetingStatus(n: number, ls: Pick<Storage, "getItem">, now = Date.now()): MeetingState {
   const get = (k: string) => ls.getItem(k) ?? "";
   const outcome = get(`meeting-${n}-outcome`);
   const answer = get(`meeting-${n}-attended`);
   const atRaw = get(`meeting-${n}-at`);
-  const declared = Date.parse(get(`meeting-${n}-booked-at`));
-  let at = atRaw ? Date.parse(atRaw) : NaN;
-  /*
-   * "כבר קבעתי" אחרי מועד שכבר עבר = קבעו מחדש מחוץ ליומן, והמועד הישן לא רלוונטי. בלעדי זה,
-   * מי שפספס/ה לפני שבוע ולחץ/ה "כבר קבעתי" היה נפתח/ת מיד ברשת הביטחון של המועד הישן.
-   * קביעה ביומן לא נכנסת לכאן: היא נכתבת לפני המועד שהיא קובעת.
-   */
-  if (!Number.isNaN(at) && !Number.isNaN(declared) && declared > at + HOUR) at = NaN;
+  const at = atRaw ? Date.parse(atRaw) : NaN;
   const hasAt = !Number.isNaN(at);
   /* "לפנינו" עד שעה אחרי תחילתה — אותו סף כמו בכל צ'ק-אין */
   const ahead = hasAt && now < at + HOUR;
 
   if (outcome === "happened") return "happened";
   if (outcome === "no_show") return ahead ? "upcoming" : "missed";
+  /* תשובה מלפני הכלל (yes/true). תשובה חדשה נכתבת said-yes ואינה פותחת */
   if (answer === "yes" || answer === "true") return "happened";
   if (answer === "missed") return ahead ? "upcoming" : "missed";
-  if (hasAt) {
-    if (ahead) return "upcoming";
-    return now - at > MEETING_NET_DAYS * DAY ? "happened" : "awaiting";
-  }
-  if (get(`meeting-${n}-booked`) !== "true") return "none";
-  /* הצהרה מלפני שהמפתח נכתב (14.12) — ההתנהגות הישנה: שואלים */
-  if (Number.isNaN(declared)) return "awaiting";
-  const since = now - declared;
-  if (since > MEETING_NET_DAYS * DAY) return "happened";
-  return since > DECLARED_ASK_DAYS * DAY ? "awaiting" : "booked";
+  if (hasAt) return ahead ? "upcoming" : "awaiting";
+  return get(`meeting-${n}-booked`) === "true" ? "booked" : "none";
 }
 
-/** האם פגישה N התקיימה — הסימון של הרכז/ת, אישור המשתתף/ת אחרי המועד, או רשת הביטחון */
+/** אמר/ה "היה טוב" ועוד אין סימון של הרכז/ת — מסכים מציגים "מחכים לסימון" במקום לשאול שוב */
+export function saidMet(n: number, ls: Pick<Storage, "getItem">): boolean {
+  return ls.getItem(`meeting-${n}-attended`) === SAID_YES;
+}
+
+/** האם פגישה N התקיימה — הסימון של הרכז/ת (או תשובה מלפני 28.12) */
 export function meetingHappened(n: number, ls: Pick<Storage, "getItem">, now = Date.now()): boolean {
   return meetingStatus(n, ls, now) === "happened";
 }
 
 /** אחרי קביעה (ביומן או "כבר קבעתי"): "לא הגעתי" והסימון של הפגישה הקודמת כבר לא רלוונטיים */
 export function clearStaleMeetingMarks(n: number, ls: Pick<Storage, "getItem" | "setItem">) {
-  if (ls.getItem(`meeting-${n}-attended`) === "missed") ls.setItem(`meeting-${n}-attended`, "");
+  const a = ls.getItem(`meeting-${n}-attended`);
+  if (a === "missed" || a === SAID_YES) ls.setItem(`meeting-${n}-attended`, "");
   if (ls.getItem(`meeting-${n}-outcome`) === "no_show") ls.setItem(`meeting-${n}-outcome`, "");
 }
 

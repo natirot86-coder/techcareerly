@@ -34,7 +34,7 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { track as trackEvent } from "@vercel/analytics";
 import { logEvent, cachedCohort, myCoordinator } from "@/lib/candidate";
-import { meetingStatus } from "@/data/meetings";
+import { meetingStatus, saidMet, SAID_YES } from "@/data/meetings";
 import { syncMyMeetings } from "@/lib/meetingSync";
 import { type CohortId } from "@/data/journey";
 import { WhyDegreeCard, WhyDegreeDone, WHY_DEGREE_TOTAL } from "./WhyDegree";
@@ -116,8 +116,13 @@ export default function WaitingPage() {
   /** null = הפגישה עוד לא סומנה · "yes" = התקיימה · "missed" = לא הגיע */
   const router = useRouter();
   const [attended, setAttended] = useState<"yes" | "missed" | null>(null);
-  /** שואלים "איך היה?" — meetingStatus === "awaiting": מועד ביומן שעבר, או 3 ימים אחרי "כבר קבעתי" */
+  /** שואלים "איך היה?" — המועד ביומן עבר, אין סימון של הרכז/ת, והמשתתף/ת עוד לא ענה/תה */
   const [ask, setAsk] = useState(false);
+  /** אמר/ה "היה טוב" — מחכים לסימון של הרכז/ת (נתי 28.12: רק הסימון פותח) */
+  const [waitingMark, setWaitingMark] = useState(false);
+  /** "כבר קבעתי" ולא נמצאה פגישה ביומן */
+  const [notFound, setNotFound] = useState(false);
+  const [checking, setChecking] = useState(false);
   const [hasDate, setHasDate] = useState(false);
 
   /*
@@ -159,14 +164,17 @@ export default function WaitingPage() {
   function readMeeting1() {
     const st = meetingStatus(1, localStorage);
     setAttended(st === "happened" ? "yes" : st === "missed" ? "missed" : null);
-    setAsk(st === "awaiting");
+    setAsk(st === "awaiting" && !saidMet(1, localStorage));
+    setWaitingMark(st === "awaiting" && saidMet(1, localStorage));
     setHasDate(!!localStorage.getItem("meeting-1-at"));
     if (st !== "none") setBooked(true);
   }
 
   function markAttendance(v: "yes" | "missed") {
-    localStorage.setItem("meeting-1-attended", v);
-    setAttended(v);
+    /* "היה טוב" נשמר כמשוב ולא פותח — הסימון של הרכז/ת פותח (נתי 28.12). האירוע נשאר "yes": זה מה שנאמר */
+    localStorage.setItem("meeting-1-attended", v === "yes" ? SAID_YES : v);
+    if (v === "missed") setAttended(v);
+    else { setAsk(false); setWaitingMark(true); }
     trackEvent("meeting1_checkin", { result: v });
     logEvent("meeting1_checkin", { result: v });
     if (v === "missed") {
@@ -212,13 +220,21 @@ export default function WaitingPage() {
               trackEvent("intro_start"); logEvent("intro_start", {}); logEvent("intro_step", { n: "1" });
             }}
             onPrep={() => { setScreen("prep"); trackEvent("waiting_prep_open"); }}
-            onAlreadyBooked={() => {
-              localStorage.setItem("meeting-1-booked", "true");
-              /* סריקה #5 (28.12): בלי זה "איך היה?" הופיע מיד, ו"היה טוב" פתח את שלב 3 בלי פגישה */
-              if (!localStorage.getItem("meeting-1-booked-at")) localStorage.setItem("meeting-1-booked-at", new Date().toISOString());
-              setBooked(true);
+            onAlreadyBooked={async () => {
+              /*
+               * נתי 28.12: פגישה נחשבת רק כשהיא ביומן. "כבר קבעתי" כבר לא מסמן — הוא בודק ביומן.
+               * קבעו מהוואטסאפ, או שהרכז/ת הזמין/ה ביומן — היא תימצא לפי הטלפון ותופיע כאן.
+               */
+              setChecking(true); setNotFound(false);
+              await syncMyMeetings({ force: true });
+              setChecking(false);
               trackEvent("waiting_booked_self_declared");
+              if (meetingStatus(1, localStorage) === "none") {
+                setNotFound(true);
+                logEvent("meeting_self_declared", { n: "1", found: "no" });
+              } else readMeeting1();
             }}
+            checking={checking} notFound={notFound} waitingMark={waitingMark}
           />
         )}
 
@@ -257,11 +273,12 @@ export default function WaitingPage() {
 // ─── דף הבית — הציר ──────────────────────────────────────────────────────────
 
 function Home({
-  name, who, booked, tasteDone, alumni, onTaste, onPrep, onAlreadyBooked,
+  name, who, booked, tasteDone, alumni, onTaste, onPrep, onAlreadyBooked, checking, notFound, waitingMark,
   attended, ask, hasDate, onAttendance,
 }: {
   name: string; who: string; booked: boolean; tasteDone: boolean; alumni: boolean;
   onTaste: () => void; onPrep: () => void; onAlreadyBooked: () => void;
+  checking: boolean; notFound: boolean; waitingMark: boolean;
   attended: "yes" | "missed" | null; ask: boolean; hasDate: boolean;
   onAttendance: (v: "yes" | "missed") => void;
 }) {
@@ -373,6 +390,17 @@ function Home({
                 לקבוע מועד חדש
               </Link>
             </div>
+          ) : waitingMark ? (
+            <div style={{ background: "#e8f6ef", borderRadius: 22, padding: 20, marginTop: 12 }}>
+              <div style={{ fontSize: 16, fontWeight: 700, color: "#046c4e" }}>תודה! איזה יופי.</div>
+              <p style={{ fontSize: 15, color: "#046c4e", lineHeight: 1.6, marginTop: 6 }}>
+                ברגע שהפגישה תסומן ביומן כפגישה שהתקיימה, זה יופיע כאן.
+                בינתיים תחומי ההייטק פתוחים — אפשר כבר להתחיל לטעום.
+              </p>
+              <Link href="/explore" style={{ display: "block", textAlign: "center", marginTop: 14, padding: 13, borderRadius: 999, background: ORANGE, color: "#fff", fontSize: 16, fontWeight: 700 }}>
+                לחקר התחומים
+              </Link>
+            </div>
           ) : booked && ask ? (
             /*
               הצ׳ק-אין. **לא** "האם הגעת" — זו שאלה שנקראת כמו מבחן ואפשר
@@ -402,7 +430,7 @@ function Home({
           ) : booked ? (
             <div style={{ background: NAVY, color: "#fff", borderRadius: 22, padding: 20, marginTop: 12 }}>
               <div style={{ fontSize: 15, lineHeight: 1.7, opacity: 0.92 }}>
-                {hasDate ? "הפרטים המדויקים נשלחו אליך למייל ונכנסו ליומן." : "סימנת שהפגישה כבר נקבעה. אחרי שהיא תהיה — נשאל איך היה."}
+                {hasDate ? "הפרטים המדויקים נשלחו אליך למייל ונכנסו ליומן." : "הפגישה עוד לא מופיעה ביומן. ברגע שהיא תיקבע ביומן — המועד יופיע כאן."}
               </div>
               <div style={{ background: "rgba(255,255,255,0.13)", borderRadius: 14, padding: 12, marginTop: 12, fontSize: 15 }}>
                 שיחת היכרות. אתה לא מביא כלום.
@@ -439,8 +467,14 @@ function Home({
                   fontWeight: 600, cursor: "pointer", textDecoration: "underline", ...HEEBO,
                 }}
               >
-                כבר קבעתי פגישה
+                {checking ? "בודקים ביומן…" : "כבר קבעתי פגישה"}
               </button>
+              {notFound && (
+                <div style={{ marginTop: 10, fontSize: 13.5, lineHeight: 1.6, color: "rgba(255,255,255,0.85)" }}>
+                  לא מצאנו את הפגישה ביומן. אם קבעתם בטלפון — אפשר לבקש מ{who === "הרכז/ת שלך" ? "הרכז/ת" : who} להזמין
+                  אותה ביומן, ואז היא תופיע כאן מעצמה.
+                </div>
+              )}
             </div>
           )}
         </Station>

@@ -22,7 +22,7 @@ import AnonymousIdentities from "./AnonymousIdentities";
 import MyJourney from "./MyJourney";
 import { GROUP_LABEL, type JourneyGroup, type JourneyPerson } from "@/lib/myJourney";
 import { coordinatorAuthHeaders, getCoordinatorIdentity } from "@/lib/coordinatorAuth";
-import { isPreProgram } from "@/data/meetings";
+import { isPreProgram, SELF_ANSWER_UNTIL } from "@/data/meetings";
 import { parseWebinarColumn } from "@/lib/webinars";
 import { recordingById } from "@/data/recordings";
 import { matchesPerson } from "@/lib/personSearch";
@@ -606,9 +606,13 @@ function buildStations(p: Person): Station[] {
     const e = src("meeting_outcome", pr => S(pr.n) === String(n));
     return e ? S((e.props as Record<string, unknown>)?.outcome) : "";
   };
+  /* "היה טוב" פותח רק אם נאמר לפני 28.12 — מאז רק הסימון ביומן (נתי). אחרי: צ'יפ "לסמן" */
+  const saidYes = (e: Ev | null) => !!e && S((e.props as Record<string, unknown>)?.result) === "yes";
+  const grandfathered = (e: Ev | null) => saidYes(e) && e!.at < SELF_ANSWER_UNTIL;
   const m1 = latestAll("meeting1_checkin");
   const o1 = outcomeOf(latestAll, 1);
-  const m1ok = o1 === "happened" || (o1 !== "no_show" && !!m1 && S((m1.props as Record<string, unknown>)?.result) === "yes");
+  const m1ok = o1 === "happened" || (o1 !== "no_show" && grandfathered(m1));
+  const m1said = !m1ok && o1 !== "no_show" && saidYes(m1);
   const m1missed = o1 === "no_show" || (o1 !== "happened" && !!m1 && S((m1.props as Record<string, unknown>)?.result) === "missed");
 
   const gate = latest("paths_domain_gate");
@@ -616,7 +620,8 @@ function buildStations(p: Person): Station[] {
   const o2 = outcomeOf(latest, 2);
   const m2ok = m2 && S((m2.props as Record<string, unknown>)?.result) === "yes";
   const m2missed = o2 === "no_show" || (o2 !== "happened" && m2 && S((m2.props as Record<string, unknown>)?.result) === "missed");
-  const m2held = o2 === "happened" || (o2 !== "no_show" && !!m2ok);
+  const m2held = o2 === "happened" || (o2 !== "no_show" && grandfathered(m2));
+  const m2said = !m2held && o2 !== "no_show" && !!m2ok;
   const m2booked = latest("meeting_booked", pr => S(pr.n) === "2");
   /*
     בחירה נגד ההמלצה לגיטימית ובלי חיכוך (24.8) — אבל היא סיגנל
@@ -646,6 +651,7 @@ function buildStations(p: Person): Station[] {
       chips: o1 === "happened" ? [{ text: "סומנה ״התקיימה״", kind: "info" as const }]
         : o1 === "no_show" ? [{ text: "סומנה ״לא הגיע/ה״", kind: "alert" as const }]
         : m1ok ? [{ text: "״היה טוב״", kind: "quote" as const }]
+        : m1said ? [{ text: "אמר/ה ״היה טוב״ — לסמן ״התקיימה״ במסך הפגישות", kind: "talk" as const }]
         : m1missed ? [{ text: "לא הצליח/ה להגיע", kind: "alert" as const }] : [],
       events: [...byAll("meeting_open", pr => S(pr.n) === "1"), ...byAll("meeting_booked", pr => S(pr.n) === "1"), ...byAll("meeting1_checkin"), ...byAll("meeting_outcome", pr => S(pr.n) === "1")] },
     /* מסלול מקוצר (9.12): טעימה אחת מספיקה — אותה הגדרה כמו במסך המשתתף (tastes.ts) */
@@ -684,7 +690,8 @@ function buildStations(p: Person): Station[] {
         ...(resetEv && resetTo >= 3 ? [{ text: `אופס/ה ${new Date(resetEv.at).toLocaleDateString("he-IL", { day: "numeric", month: "numeric" })} — מכאן נבנה מחדש`, kind: "talk" as const }] : []),
         ...(o2 === "happened" ? [{ text: "סומנה ״התקיימה״", kind: "info" as const }]
           : o2 === "no_show" ? [{ text: "סומנה ״לא הגיע/ה״", kind: "alert" as const }]
-          : m2ok ? [{ text: "אמר/ה שנפגשתם", kind: "quote" as const }]
+          : m2held ? [{ text: "אמר/ה שנפגשתם", kind: "quote" as const }]
+          : m2said ? [{ text: "אמר/ה שנפגשתם — לסמן ״התקיימה״ במסך הפגישות", kind: "talk" as const }]
           : m2missed ? [{ text: "אמר/ה שעדיין לא נפגשתם", kind: "alert" as const }]
           : m2booked ? [{ text: "נקבעה — מחכה לסימון שהתקיימה", kind: "talk" as const }] : []),
       ],
@@ -722,7 +729,7 @@ function buildStations(p: Person): Station[] {
       events: [...by("paths_blocker_open"), ...by("paths_solution_click"), ...by("paths_solution_open"),
                ...by("paths_research_open"), ...by("paths_research_done"), ...by("paths_research_remind"),
                ...by("paths_prep_done")] },
-    { done: outcomeOf(latest, 3) === "happened" || (outcomeOf(latest, 3) !== "no_show" && S((latest("meeting3_checkin")?.props as Record<string, unknown> | undefined)?.result) === "yes"),
+    { done: outcomeOf(latest, 3) === "happened" || (outcomeOf(latest, 3) !== "no_show" && grandfathered(latest("meeting3_checkin"))),
       id: "m3", stage: "מלגות והרשמה", title: "פגישה 3 — נעילת מסלול", emoji: "🗓",
       date: latest("meeting3_checkin")?.at ?? latest("meeting_booked", pr => S(pr.n) === "3")?.at ?? null,
       signal: outcomeOf(latest, 3) === "no_show",
