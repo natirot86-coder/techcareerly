@@ -64,6 +64,78 @@ export const MEETING_META: Record<MeetingNum, { title: string; sub: string; what
 };
 
 /**
+ * ── מצב פגישה — מקום אחד (28.12) ─────────────────────────────────────────────
+ *
+ * עד היום "האם פגישה N התקיימה" חושב בשמונה מקומות, וכל אחד ענה אחרת: שער שלב 4 שאל
+ * מיד כשלא היה מועד, המסע דרש "yes" בלבד, הניווט ספר רק פגישה 1, והסימון של הרכז/ת
+ * ב-Cal לא הגיע לאף אחד מהם. **כל מסך שצריך לדעת — שואל כאן.**
+ *
+ * הכללים (נתי, 28.12 — "מתקדמים אחרי שהרכז/ת סימן/ה", עם שתי רשתות ביטחון):
+ * 1. הרכז/ת סימן/ה "התקיימה" ⇐ התקיימה. "לא הגיע/ה" ⇐ פוספסה. הסימון גובר על תשובת המשתתף/ת.
+ * 2. המשתתף/ת יכול/ה לאשר בעצמו/ה ("כן, נפגשנו" / "איך היה?") **רק כשיש ביומן מועד שעבר**
+ *    — שעה אחרי תחילתה. בלי מועד אין שאלה: זה החור שדרכו נפתח שלב 4 יום לפני הפגישה.
+ * 3. "כבר קבעתי" בלי מועד ביומן (הרכז/ת קבע/ה בטלפון) — השאלה מופיעה שלושה ימים אחרי
+ *    ההצהרה (14.12), כדי שמי שנפגש/ה באמת לא יינעל/תינעל.
+ * 4. רשת ביטחון: שבוע אחרי המועד (או ההצהרה) בלי שאיש סימן ⇐ נחשבת כהתקיימה (27.8).
+ * 5. "לא הצלחתי להגיע" ואחריו מועד חדש ⇐ הפגישה החדשה לפניו/ה, לא "פוספסה".
+ *
+ * happened · missed · upcoming (המועד לפנינו) · awaiting (עבר — שואלים את המשתתף/ת)
+ * · booked (נקבעה בלי מועד, עוד לא שואלים) · none (לא נקבעה).
+ */
+export type MeetingState = "happened" | "missed" | "upcoming" | "awaiting" | "booked" | "none";
+
+const HOUR = 3600_000;
+const DAY = 24 * HOUR;
+/** כמה זמן אחרי "כבר קבעתי" בלי מועד שואלים "הפגישה כבר הייתה?" (14.12) */
+export const DECLARED_ASK_DAYS = 3;
+/** רשת הביטחון: אחרי כמה ימים בלי סימון הפגישה נחשבת כהתקיימה (27.8) */
+export const MEETING_NET_DAYS = 7;
+
+export function meetingStatus(n: number, ls: Pick<Storage, "getItem">, now = Date.now()): MeetingState {
+  const get = (k: string) => ls.getItem(k) ?? "";
+  const outcome = get(`meeting-${n}-outcome`);
+  const answer = get(`meeting-${n}-attended`);
+  const atRaw = get(`meeting-${n}-at`);
+  const declared = Date.parse(get(`meeting-${n}-booked-at`));
+  let at = atRaw ? Date.parse(atRaw) : NaN;
+  /*
+   * "כבר קבעתי" אחרי מועד שכבר עבר = קבעו מחדש מחוץ ליומן, והמועד הישן לא רלוונטי. בלעדי זה,
+   * מי שפספס/ה לפני שבוע ולחץ/ה "כבר קבעתי" היה נפתח/ת מיד ברשת הביטחון של המועד הישן.
+   * קביעה ביומן לא נכנסת לכאן: היא נכתבת לפני המועד שהיא קובעת.
+   */
+  if (!Number.isNaN(at) && !Number.isNaN(declared) && declared > at + HOUR) at = NaN;
+  const hasAt = !Number.isNaN(at);
+  /* "לפנינו" עד שעה אחרי תחילתה — אותו סף כמו בכל צ'ק-אין */
+  const ahead = hasAt && now < at + HOUR;
+
+  if (outcome === "happened") return "happened";
+  if (outcome === "no_show") return ahead ? "upcoming" : "missed";
+  if (answer === "yes" || answer === "true") return "happened";
+  if (answer === "missed") return ahead ? "upcoming" : "missed";
+  if (hasAt) {
+    if (ahead) return "upcoming";
+    return now - at > MEETING_NET_DAYS * DAY ? "happened" : "awaiting";
+  }
+  if (get(`meeting-${n}-booked`) !== "true") return "none";
+  /* הצהרה מלפני שהמפתח נכתב (14.12) — ההתנהגות הישנה: שואלים */
+  if (Number.isNaN(declared)) return "awaiting";
+  const since = now - declared;
+  if (since > MEETING_NET_DAYS * DAY) return "happened";
+  return since > DECLARED_ASK_DAYS * DAY ? "awaiting" : "booked";
+}
+
+/** האם פגישה N התקיימה — הסימון של הרכז/ת, אישור המשתתף/ת אחרי המועד, או רשת הביטחון */
+export function meetingHappened(n: number, ls: Pick<Storage, "getItem">, now = Date.now()): boolean {
+  return meetingStatus(n, ls, now) === "happened";
+}
+
+/** אחרי קביעה (ביומן או "כבר קבעתי"): "לא הגעתי" והסימון של הפגישה הקודמת כבר לא רלוונטיים */
+export function clearStaleMeetingMarks(n: number, ls: Pick<Storage, "getItem" | "setItem">) {
+  if (ls.getItem(`meeting-${n}-attended`) === "missed") ls.setItem(`meeting-${n}-attended`, "");
+  if (ls.getItem(`meeting-${n}-outcome`) === "no_show") ls.setItem(`meeting-${n}-outcome`, "");
+}
+
+/**
  * איזו פגישה רלוונטית עכשיו, לפי מה שהמועמד כבר עשה.
  *
  * הבדיקה היא מהמאוחר למוקדם: מי שסיים את שלב 4 צריך את פגישה 3, גם אם
@@ -81,11 +153,10 @@ export function currentMeeting(ls: Pick<Storage, "getItem">, now = Date.now()): 
    * ענה/תה "כן, נפגשנו", או שהמועד מהיומן עבר (שעה אחרי תחילתה — אותו סף כמו בצ'ק-אין).
    * "הרכז/ת כבר קבע/ה איתי" (בלי מועד) לא מספיק — הוא רק אומר שנקבעה, לא שהתקיימה.
    */
+  /* פגישה שעברה ועוד מחכה לאישור (awaiting) מספיקה כדי להציע את הבאה: יש ביומן מועד שעבר */
   const happened = (n: number) => {
-    const a = ls.getItem(`meeting-${n}-attended`);
-    if (a === "yes" || a === "true") return true;
-    const at = ls.getItem(`meeting-${n}-at`);
-    return !!at && now - new Date(at).getTime() > 3600_000;
+    const s = meetingStatus(n, ls, now);
+    return s === "happened" || s === "awaiting";
   };
   /*
    * טעימה = הגיע/ה לשאלון החוויה, **בכל אחד מ-9 התחומים** (27.12, נתפס כשרכזת בדקה את האפליקציה כמשתמשת). עד היום נבדקו כאן
@@ -95,7 +166,8 @@ export function currentMeeting(ls: Pick<Storage, "getItem">, now = Date.now()): 
   const tasted = TASTE_DOMAINS.some(d => has(`${d}-experience`)) || completedTastes(ls).length > 0;
   let n: MeetingNum = 1;
   if (has("paths-journey") || has("paths-shortlist")) n = 3;
-  else if (has("paths-quiz") || has("explore-results") || tasted) n = 2;
+  /* explore-results לא נספר: מ-28.12 הוא נכתב בצפייה בסיכום, והטעימה עצמה (tasted) היא העדות */
+  else if (has("paths-quiz") || tasted) n = 2;
   /*
    * לבוגרים ולמסלול המקוצר אין פגישה 2 (שער המסלול = פגישה 1; journey.ts / tastes.ts) —
    * דרישה ש-2 "תתקיים" הייתה תוקעת אותם על יומן שלא קיים במסע שלהם (סקירת קוד 11.12).

@@ -34,7 +34,8 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { track as trackEvent } from "@vercel/analytics";
 import { logEvent, cachedCohort, myCoordinator } from "@/lib/candidate";
-import { supabase } from "@/lib/supabase";
+import { meetingStatus } from "@/data/meetings";
+import { syncMyMeetings } from "@/lib/meetingSync";
 import { type CohortId } from "@/data/journey";
 import { WhyDegreeCard, WhyDegreeDone, WHY_DEGREE_TOTAL } from "./WhyDegree";
 import BottomNav from "@/components/ui/BottomNav";
@@ -115,11 +116,9 @@ export default function WaitingPage() {
   /** null = הפגישה עוד לא סומנה · "yes" = התקיימה · "missed" = לא הגיע */
   const router = useRouter();
   const [attended, setAttended] = useState<"yes" | "missed" | null>(null);
-  /** האם המועד כבר עבר. כשאין מועד שמור — נשאר false, ומוצע קישור יזום */
-  const [passed, setPassed] = useState(false);
+  /** שואלים "איך היה?" — meetingStatus === "awaiting": מועד ביומן שעבר, או 3 ימים אחרי "כבר קבעתי" */
+  const [ask, setAsk] = useState(false);
   const [hasDate, setHasDate] = useState(false);
-  /* "כבר קבעתי" בלי מועד, בשלושת הימים הראשונים — עוד לא שואלים "איך היה" (14.12) */
-  const [declaredRecently, setDeclaredRecently] = useState(false);
 
   /*
     השם של הרכז/ת המשויך/ת, מהשרת. עד 11.10 היה כאן coordinatorFor() — שהחזיר
@@ -142,48 +141,28 @@ export default function WaitingPage() {
       const nm = ob.firstName || localStorage.getItem("user-name") || "";
       if (nm) setName(nm);
 
-      const a = localStorage.getItem("meeting-1-attended");
-      if (a === "yes" || a === "missed") setAttended(a);
-
-      // שעה אחרי המועד — הפגישה מאחורינו בכל מקרה, גם אם לא התקיימה
-      const at = localStorage.getItem("meeting-1-at");
-      if (at) {
-        setHasDate(true);
-        setPassed(Date.now() > new Date(at).getTime() + 60 * 60 * 1000);
-      } else {
-        /*
-         * "כבר קבעתי" בלי מועד (QA 14.12, אישור נתי): "איך היה?" הופיע 20 שניות אחרי
-         * ההרשמה, ו"היה טוב" פתח את שלב 3 בלחיצה למי שעוד לא נפגש עם איש. בלי מועד
-         * ביומן, השאלה מופיעה רק שלושה ימים אחרי ההצהרה. מי שהצהיר לפני שהמפתח
-         * נכתב (אין booked-at) — ההתנהגות הישנה, כדי לא לנעול אותו.
-         */
-        const declared = localStorage.getItem("meeting-1-booked-at");
-        setDeclaredRecently(!!declared && Date.now() < new Date(declared).getTime() + 3 * 24 * 60 * 60 * 1000);
-      }
+      readMeeting1();
     } catch { /* empty storage */ }
 
     /*
-     * בלי מועד מקומי — שואלים את השרת אם יש פגישה 1 ב-Cal (17.12). מי שקבע/ה מהוואטסאפ
-     * לפני ההרשמה ולחץ/ה "כבר קבעתי" נתקע/ה שלושה ימים מול "נשאל איך היה", גם אחרי
-     * שהפגישה התקיימה. המועד נשמר כ-meeting-1-at ומסתנכרן כרגיל.
+     * מועד פגישה 1 והסימון של הרכז/ת — מהשרת (28.12; היה my-meeting1 מ-17.12, לפגישה 1 בלבד).
+     * מי שקבע/ה מהוואטסאפ לפני ההרשמה מקבל/ת את המועד, וסימון "התקיימה" של הרכז/ת פותח את
+     * הטעימות בלי לחכות לתשובה שלו/ה.
      */
-    if (localStorage.getItem("meeting-1-at") || new URLSearchParams(window.location.search).has("demo")) return;
-    (async () => {
-      try {
-        const token = (await supabase?.auth.getSession())?.data.session?.access_token;
-        if (!token) return;
-        const r = await fetch("/api/candidate/my-meeting1", { headers: { Authorization: `Bearer ${token}` } });
-        if (!r.ok) return;
-        const { at } = await r.json() as { at: string | null };
-        if (!at || localStorage.getItem("meeting-1-at")) return;
-        localStorage.setItem("meeting-1-at", at);
-        localStorage.setItem("meeting-1-booked", "true");
-        setBooked(true);
-        setHasDate(true);
-        setPassed(Date.now() > new Date(at).getTime() + 60 * 60 * 1000);
-      } catch { /* המסך עובד גם בלי */ }
-    })();
+    const onSync = () => { try { readMeeting1(); } catch { /* ignore */ } };
+    window.addEventListener("meetings-synced", onSync);
+    void syncMyMeetings({ force: true });
+    return () => window.removeEventListener("meetings-synced", onSync);
   }, []);
+
+  /** מצב פגישה 1 — מקור אחד, meetingStatus (meetings.ts) */
+  function readMeeting1() {
+    const st = meetingStatus(1, localStorage);
+    setAttended(st === "happened" ? "yes" : st === "missed" ? "missed" : null);
+    setAsk(st === "awaiting");
+    setHasDate(!!localStorage.getItem("meeting-1-at"));
+    if (st !== "none") setBooked(true);
+  }
 
   function markAttendance(v: "yes" | "missed") {
     localStorage.setItem("meeting-1-attended", v);
@@ -225,7 +204,7 @@ export default function WaitingPage() {
         {screen === "home" && (
           <Home
             name={name} who={who} booked={booked || previewing} tasteDone={tasteDone} alumni={cohort === "alumni"}
-            attended={attended} passed={passed} hasDate={hasDate} declaredRecently={declaredRecently}
+            attended={attended} ask={ask} hasDate={hasDate}
             onAttendance={markAttendance}
             onTaste={() => {
               setScreen("taste"); setIntroIdx(0);
@@ -235,6 +214,8 @@ export default function WaitingPage() {
             onPrep={() => { setScreen("prep"); trackEvent("waiting_prep_open"); }}
             onAlreadyBooked={() => {
               localStorage.setItem("meeting-1-booked", "true");
+              /* סריקה #5 (28.12): בלי זה "איך היה?" הופיע מיד, ו"היה טוב" פתח את שלב 3 בלי פגישה */
+              if (!localStorage.getItem("meeting-1-booked-at")) localStorage.setItem("meeting-1-booked-at", new Date().toISOString());
               setBooked(true);
               trackEvent("waiting_booked_self_declared");
             }}
@@ -277,11 +258,11 @@ export default function WaitingPage() {
 
 function Home({
   name, who, booked, tasteDone, alumni, onTaste, onPrep, onAlreadyBooked,
-  attended, passed, hasDate, declaredRecently, onAttendance,
+  attended, ask, hasDate, onAttendance,
 }: {
   name: string; who: string; booked: boolean; tasteDone: boolean; alumni: boolean;
   onTaste: () => void; onPrep: () => void; onAlreadyBooked: () => void;
-  attended: "yes" | "missed" | null; passed: boolean; hasDate: boolean; declaredRecently: boolean;
+  attended: "yes" | "missed" | null; ask: boolean; hasDate: boolean;
   onAttendance: (v: "yes" | "missed") => void;
 }) {
   /* אחרי הפגישה הציר לא נגמר — הוא מתקדם. אותו מסך הופך מחדר המתנה לגשר */
@@ -392,7 +373,7 @@ function Home({
                 לקבוע מועד חדש
               </Link>
             </div>
-          ) : booked && (passed || (!hasDate && !declaredRecently)) ? (
+          ) : booked && ask ? (
             /*
               הצ׳ק-אין. **לא** "האם הגעת" — זו שאלה שנקראת כמו מבחן ואפשר
               לשקר בה. "איך היה" היא שאלה טבעית אחרי פגישה, והיא גם

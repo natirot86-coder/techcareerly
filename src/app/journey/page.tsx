@@ -16,7 +16,8 @@
 
 import { useState, useEffect } from "react";
 import Link from "next/link";
-import BottomNav, { deriveStage } from "@/components/ui/BottomNav";
+import BottomNav, { deriveStage, prepStage } from "@/components/ui/BottomNav";
+import { meetingHappened } from "@/data/meetings";
 import EventsList, { useEvents } from "@/components/ui/EventsList";
 import { useRouter } from "next/navigation";
 import { JOURNEY, journeyFor, stageNumFor, type CohortId } from "@/data/journey";
@@ -33,7 +34,12 @@ const DOMAIN_HE: Record<string, string> = {
   qa: "בדיקות תוכנה", hardware: "חומרה", ai: "AI", ux: "עיצוב UX", marketing: "שיווק דיגיטלי",
 };
 
-type Stop = { label: string; done: boolean; href?: string; /** פגישה = תחנת מעבר (עיגול כפול) */ meeting?: boolean };
+type Stop = {
+  label: string; done: boolean; href?: string;
+  /** פגישה = תחנת מעבר (עיגול כפול) */ meeting?: boolean;
+  /** רשות — לא עשה/תה אותה, וזה בסדר; לא עוצרת את המסע ולא נראית כצעד חסר (28.12) */ optional?: boolean;
+  /** פתוחה להכנה בשלב שעוד לא הגיע (שאלון המסלולים לפני פגישה 2, 20.8) */ open?: boolean;
+};
 type Stage = { n: number; title: string; stops: Stop[] };
 
 /** קריאה בטוחה — המסך רץ גם כשאין כלום ב-storage */
@@ -56,8 +62,10 @@ function buildStages(): { stages: Stage[]; current: number } {
   /* וובינרים שהשתתף/ה בהם — מלוח אינטק, דרך /api/candidate/my-webinars (2.11) */
   const webinars = (json("my-webinars") ?? []) as { topic: string; day: string | null; domain: string | null }[];
 
-  const m1 = get("meeting-1-attended") === "yes";
-  const m2 = get("meeting-2-attended") === "yes" || has("paths-domains");
+  /* האם הפגישה התקיימה — meetingStatus, מקור אחד (28.12): גם הסימון של הרכז/ת, לא רק "היה טוב" */
+  const m1 = meetingHappened(1, localStorage);
+  const m2 = meetingHappened(2, localStorage);
+  const prep = prepStage() === 4;
   const m3 = flag("meeting-3-booked");
   const enrolled = has("enrollment-doc-path");
 
@@ -76,7 +84,7 @@ function buildStages(): { stages: Stage[]; current: number } {
       id: "intro", n: 2, title: JOURNEY[1].candidate,
       stops: [
         { label: "קבעת את פגישת ההיכרות", done: flag("meeting-1-booked"), href: "/contact?m=1" },
-        { label: "עברת את המבוא לעולם ההייטק", done: has("waiting-taste"), href: "/waiting" },
+        { label: has("waiting-taste") ? "עברת את המבוא לעולם ההייטק" : "המבוא לעולם ההייטק (רשות)", done: has("waiting-taste"), href: "/waiting", optional: true },
         ...webinars.map(w => ({
           label: `השתתפת בוובינר ${w.topic}${w.day ? ` (${w.day})` : ""}`, done: true,
           ...(w.domain ? { href: `/explore/${w.domain}` } : {}),
@@ -102,9 +110,10 @@ function buildStages(): { stages: Stage[]; current: number } {
       stops: [
         ...(cohort === "alumni"
           ? []
-          : [{ label: "נפגשת עם הרכז/ת — פגישה 2", done: get("meeting-2-attended") === "yes", meeting: true }]),
+          : [{ label: "נפגשת עם הרכז/ת — פגישה 2", done: m2, meeting: true }]),
         { label: "בחרת את הכיוון שלך", done: has("paths-domains"), href: "/paths" },
-        { label: "ענית על שאלון המסלולים", done: has("paths-quiz"), href: "/paths" },
+        /* לפני פגישה 2 השאלון פתוח להכנה (20.8) — ועד 28.12 המסע הציג אותו נעול ובלי דרך אליו */
+        { label: prep && !has("paths-quiz") ? "הכנה לפגישה: שאלון המסלולים ושלוש הדרכים" : "ענית על שאלון המסלולים", done: has("paths-quiz"), href: "/paths", open: prep },
         { label: "חקרת מוסדות ושמרת רשימה", done: has("paths-shortlist"), href: "/paths" },
         { label: `קבעת את פגישת בחירת המסלול${cohort === "alumni" ? " — פגישה 2" : ""}`, done: m3, href: "/contact?m=3", meeting: true },
       ],
@@ -136,7 +145,7 @@ function buildStages(): { stages: Stage[]; current: number } {
     (deriveStage — אותה כמו הפס הצדי ודף הבית), ואם כל התחנות של שלב מאוחר יותר כבר
     הושלמו — הגבוה מבין השניים. תחנה שלא נעשתה בשלב שעבר נשארת פתוחה, לא נעולה.
   */
-  const firstOpen = stages.find(s => s.stops.some(t => !t.done))?.n ?? stages.length;
+  const firstOpen = stages.find(s => s.stops.some(t => !t.done && !t.optional && !t.open))?.n ?? stages.length;
   let derived = 1;
   try { derived = stageNumFor(cohort, deriveStage()) || deriveStage(); } catch { /* ignore */ }
   const current = Math.max(firstOpen, derived);
@@ -160,7 +169,7 @@ function Serpentine({ stages, current }: { stages: Stage[]; current: number }) {
     st.stops.map((stop, i) => ({
       ...stop,
       stageTitle: i === 0 ? st.title : null,
-      locked: st.n > current,
+      locked: st.n > current && !stop.open,
       isCurrentStage: st.n === current,
     })),
   );
@@ -179,7 +188,7 @@ function Serpentine({ stages, current }: { stages: Stage[]; current: number }) {
         const [x1, y1] = pos(i), [x2, y2] = pos(i + 1);
         // צבע הקטע נגזר מהתחנה שאליה הוא מוביל — הקו מספר את הסטטוס
         const next = flat[i + 1];
-        const color = next.locked ? "#e3ddd2" : next.done ? GREEN : ORANGE;
+        const color = next.locked ? "#e3ddd2" : next.done ? GREEN : next.optional ? "#d9d3c7" : ORANGE;
         const d = y1 === y2
           ? `M ${x1} ${y1} L ${x2} ${y2}`
           : `M ${x1} ${y1} A ${R} ${R} 0 0 ${x1 < W / 2 ? 0 : 1} ${x2} ${y2}`;
@@ -188,10 +197,13 @@ function Serpentine({ stages, current }: { stages: Stage[]; current: number }) {
 
       {flat.map((stop, i) => {
         const [x, y] = pos(i);
-        const active = stop.isCurrentStage && !stop.done;
+        const active = stop.isCurrentStage && !stop.done && !stop.optional;
+        const ring = stop.locked ? "#e3ddd2" : stop.done ? GREEN : stop.optional ? "#c9c4ba" : ORANGE;
         return (
           <g key={i} onClick={() => stop.href && !stop.locked && (window.location.href = stop.href!)}
             style={{ cursor: stop.href && !stop.locked ? "pointer" : "default" }}>
+            {/* 28.12: תחנה לחיצה לא נראתה לחיצה — הצבעה מראה לאן היא מובילה */}
+            {stop.href && !stop.locked && <title>{stop.done ? "לחזור לכאן ←" : "לכאן ←"}</title>}
             {stop.stageTitle && (
               <>
                 <rect x={x - 58} y={y - 46} width="116" height="20" rx="10" fill="#eef3fa" />
@@ -203,9 +215,9 @@ function Serpentine({ stages, current }: { stages: Stage[]; current: number }) {
             {active && <circle cx={x} cy={y} r="19" fill="rgba(251,133,0,0.18)" />}
             {/* תחנה בשפת מטרו: עיגול לבן עם טבעת בצבע הקו. פגישה = תחנת מעבר */}
             <circle cx={x} cy={y} r={stop.meeting ? 12 : 9} fill="#fff"
-              stroke={stop.locked ? "#e3ddd2" : stop.done ? GREEN : ORANGE} strokeWidth={stop.meeting ? 4.5 : 4} />
+              stroke={ring} strokeWidth={stop.meeting ? 4.5 : 4} />
             {stop.meeting && (
-              <circle cx={x} cy={y} r="4.5" fill={stop.locked ? "#e3ddd2" : stop.done ? GREEN : ORANGE} />
+              <circle cx={x} cy={y} r="4.5" fill={ring} />
             )}
             {stop.label.split(" ").reduce((lines: string[], w) => {
               const last = lines[lines.length - 1];
@@ -214,6 +226,7 @@ function Serpentine({ stages, current }: { stages: Stage[]; current: number }) {
               return lines;
             }, []).slice(0, 2).map((line, li) => (
               <text key={li} x={x} y={y + 30 + li * 13} fontSize="10.5" fontWeight="600"
+                textDecoration={stop.href && !stop.locked ? "underline" : undefined}
                 fill={stop.locked ? "#c9c4ba" : stop.done ? "#5c6473" : NAVY} textAnchor="middle">
                 {line}
               </text>
@@ -256,10 +269,14 @@ export default function JourneyPage() {
 
   useEffect(() => {
     setData(buildStages());
+    /* מועדי הפגישות והסימון של הרכז/ת מגיעים מהשרת אחרי הטעינה (28.12) */
+    const onSync = () => setData(buildStages());
+    window.addEventListener("meetings-synced", onSync);
     try {
       const ob = JSON.parse(localStorage.getItem("onboarding") || "{}");
       setName(ob.firstName || localStorage.getItem("user-name") || "");
     } catch { /* ignore */ }
+    return () => window.removeEventListener("meetings-synced", onSync);
   }, []);
 
   if (!data) return <div style={{ minHeight: "100vh", background: "#fbf9f5" }} />;
@@ -332,11 +349,12 @@ export default function JourneyPage() {
                       QA 14.12: טעימה שהושלמה הוצגה 🔒 כי שלב 3 "עתידי" (פגישה 1 עוד לא
                       סומנה). מה שנעשה באמת הוא ✓ תמיד — המנעול רק על מה שעוד לא.
                     */
-                    const lockedStop = isFuture && !stop.done;
+                    const lockedStop = isFuture && !stop.done && !stop.open;
+                    const skipped = stop.optional && !stop.done;
                     const inner = (
                       <>
-                        <span className="text-[13px] shrink-0" style={{ color: lockedStop ? "#c9c4ba" : stop.done ? GREEN : ORANGE }}>
-                          {lockedStop ? "🔒" : stop.done ? "✓" : "○"}
+                        <span className="text-[13px] shrink-0" style={{ color: lockedStop || skipped ? "#c9c4ba" : stop.done ? GREEN : ORANGE }}>
+                          {lockedStop ? "🔒" : stop.done ? "✓" : skipped ? "◌" : "○"}
                         </span>
                         <span className="text-[13.5px] leading-snug" style={{ color: lockedStop ? "#a8a195" : stop.done ? "#1b1f27" : "#5c6473" }}>
                           {stop.label}
@@ -354,7 +372,7 @@ export default function JourneyPage() {
                       textDecoration: "none",
                     };
                     // רק תחנות שכבר עברת בהן נלחצות — הנעילות נשמרות מעצם המבנה
-                    return stop.href && (stop.done || (isCurrent && !isFuture)) ? (
+                    return stop.href && (stop.done || (isCurrent && !isFuture) || stop.open || stop.optional) ? (
                       <Link key={stop.label} href={stop.href} className={cls} style={style}>{inner}</Link>
                     ) : (
                       <div key={stop.label} className={cls} style={style}>{inner}</div>

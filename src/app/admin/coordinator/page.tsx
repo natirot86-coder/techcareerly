@@ -229,6 +229,9 @@ function describe(e: Ev): string {
   const p = e.props ?? {};
   switch (e.name) {
     case "meeting_booked":         return `קבע/ה את פגישה ${s(p.n)}`;
+    case "meeting_outcome":        return s(p.outcome) === "happened" ? `הרכז/ת סימן/ה: פגישה ${s(p.n)} התקיימה`
+      : s(p.outcome) === "no_show" ? `הרכז/ת סימן/ה: לא הגיע/ה לפגישה ${s(p.n)} ⚠️`
+      : s(p.outcome) === "cancelled" ? `הרכז/ת סימן/ה: פגישה ${s(p.n)} בוטלה` : `הסימון של פגישה ${s(p.n)} נמחק`;
     case "meeting_self_declared":  return `הצהיר/ה שכבר קבע/ה את פגישה ${s(p.n)} — אין לזה אישור ביומן`;
     case "meeting_open":           return `נכנס/ה למסך תיאום פגישה ${s(p.n)}`;
     case "meeting_calendar_ready": return `היומן נטען`;
@@ -595,14 +598,26 @@ function buildStations(p: Person): Station[] {
   const tastedPart = depth.filter(t => !(t.scct || t.done) && (t.sim || t.learn)).map(t => t.domain);
   const tasted = [...tastedFull, ...tastedPart];
 
+  /*
+   * הסימון של הרכז/ת (meeting_outcome, 28.12) גובר על תשובת המשתתף/ת — אותו כלל כמו
+   * meetingStatus באפליקציה. עד היום פגישה 2 סומנה ✓ כבר כשנקבעה, ופגישה 1 רק מ"היה טוב".
+   */
+  const outcomeOf = (src: (n: string, pr?: (p: Record<string, unknown>) => boolean) => Ev | null, n: number) => {
+    const e = src("meeting_outcome", pr => S(pr.n) === String(n));
+    return e ? S((e.props as Record<string, unknown>)?.outcome) : "";
+  };
   const m1 = latestAll("meeting1_checkin");
-  const m1ok = m1 && S((m1.props as Record<string, unknown>)?.result) === "yes";
-  const m1missed = m1 && S((m1.props as Record<string, unknown>)?.result) === "missed";
+  const o1 = outcomeOf(latestAll, 1);
+  const m1ok = o1 === "happened" || (o1 !== "no_show" && !!m1 && S((m1.props as Record<string, unknown>)?.result) === "yes");
+  const m1missed = o1 === "no_show" || (o1 !== "happened" && !!m1 && S((m1.props as Record<string, unknown>)?.result) === "missed");
 
   const gate = latest("paths_domain_gate");
   const m2 = latest("meeting2_checkin");
+  const o2 = outcomeOf(latest, 2);
   const m2ok = m2 && S((m2.props as Record<string, unknown>)?.result) === "yes";
-  const m2missed = m2 && S((m2.props as Record<string, unknown>)?.result) === "missed";
+  const m2missed = o2 === "no_show" || (o2 !== "happened" && m2 && S((m2.props as Record<string, unknown>)?.result) === "missed");
+  const m2held = o2 === "happened" || (o2 !== "no_show" && !!m2ok);
+  const m2booked = latest("meeting_booked", pr => S(pr.n) === "2");
   /*
     בחירה נגד ההמלצה לגיטימית ובלי חיכוך (24.8) — אבל היא סיגנל
     לרכזת לפני פגישה 3. האירוע נשלח מאז, ועד עכשיו אף מסך לא קרא אותו.
@@ -628,9 +643,11 @@ function buildStations(p: Person): Station[] {
     { done: !!m1ok, id: "m1", stage: "היכרות", title: "פגישה 1 — נקבעה והתקיימה", emoji: "🗓",
       date: m1?.at ?? latestAll("meeting_booked", pr => S(pr.n) === "1")?.at ?? null,
       signal: !!m1missed,
-      chips: m1ok ? [{ text: "״היה טוב״", kind: "quote" as const }]
+      chips: o1 === "happened" ? [{ text: "סומנה ״התקיימה״", kind: "info" as const }]
+        : o1 === "no_show" ? [{ text: "סומנה ״לא הגיע/ה״", kind: "alert" as const }]
+        : m1ok ? [{ text: "״היה טוב״", kind: "quote" as const }]
         : m1missed ? [{ text: "לא הצליח/ה להגיע", kind: "alert" as const }] : [],
-      events: [...byAll("meeting_open", pr => S(pr.n) === "1"), ...byAll("meeting_booked", pr => S(pr.n) === "1"), ...byAll("meeting1_checkin")] },
+      events: [...byAll("meeting_open", pr => S(pr.n) === "1"), ...byAll("meeting_booked", pr => S(pr.n) === "1"), ...byAll("meeting1_checkin"), ...byAll("meeting_outcome", pr => S(pr.n) === "1")] },
     /* מסלול מקוצר (9.12): טעימה אחת מספיקה — אותה הגדרה כמו במסך המשתתף (tastes.ts) */
     { done: tastedFull.length >= (p.fastTrack ? 1 : 2), only: ["main"] as const, id: "taste", stage: "טעימות הייטק",
       title: tastedFull.length || tastedPart.length
@@ -658,17 +675,21 @@ function buildStations(p: Person): Station[] {
       הרכזת סימנה no-show ב-Cal והוא אמר "נפגשנו" — אחד מהם טועה,
       וזה בדיוק מה שכדאי שתראה לפני שהיא מרימה טלפון.
     */
-    { done: !!latest("meeting_booked", pr => S(pr.n) === "2"), only: ["main"] as const, id: "m2", stage: "מסלול לימודים", title: "פגישה 2 — בחירת תחום", emoji: "🗓",
+    /* 28.12: ✓ = התקיימה (הסימון של הרכז/ת, או "נפגשנו"), לא "נקבעה" — נקבעה מופיעה כצ'יפ */
+    { done: m2held, only: ["main"] as const, id: "m2", stage: "מסלול לימודים", title: "פגישה 2 — בחירת תחום", emoji: "🗓",
       date: latest("meeting2_checkin")?.at ?? latest("meeting_booked", pr => S(pr.n) === "2")?.at ?? null,
       signal: !!m2missed,
       chips: [
         /* איפוס (13.12): הרכז/ת רואה שהתחנות שאחרי נבנות מחדש מהתאריך הזה, וההיסטוריה שלפני — בציר */
         ...(resetEv && resetTo >= 3 ? [{ text: `אופס/ה ${new Date(resetEv.at).toLocaleDateString("he-IL", { day: "numeric", month: "numeric" })} — מכאן נבנה מחדש`, kind: "talk" as const }] : []),
-        ...(m2ok ? [{ text: "אמר/ה שנפגשתם", kind: "quote" as const }]
-          : m2missed ? [{ text: "אמר/ה שעדיין לא נפגשתם", kind: "alert" as const }] : []),
+        ...(o2 === "happened" ? [{ text: "סומנה ״התקיימה״", kind: "info" as const }]
+          : o2 === "no_show" ? [{ text: "סומנה ״לא הגיע/ה״", kind: "alert" as const }]
+          : m2ok ? [{ text: "אמר/ה שנפגשתם", kind: "quote" as const }]
+          : m2missed ? [{ text: "אמר/ה שעדיין לא נפגשתם", kind: "alert" as const }]
+          : m2booked ? [{ text: "נקבעה — מחכה לסימון שהתקיימה", kind: "talk" as const }] : []),
       ],
       events: [...by("meeting_open", pr => S(pr.n) === "2"), ...by("meeting_booked", pr => S(pr.n) === "2"),
-               ...by("meeting2_checkin"), ...by("meeting_self_declared", pr => S(pr.n) === "2"), ...(resetEv ? [resetEv] : [])] },
+               ...by("meeting2_checkin"), ...by("meeting_self_declared", pr => S(pr.n) === "2"), ...by("meeting_outcome", pr => S(pr.n) === "2"), ...(resetEv ? [resetEv] : [])] },
     { done: !!committed, only: ["main"] as const, id: "domain", stage: "", title: "בחירת כיוון", emoji: "🧭",
       date: committed?.at ?? null,
       chips: committed
@@ -701,9 +722,14 @@ function buildStations(p: Person): Station[] {
       events: [...by("paths_blocker_open"), ...by("paths_solution_click"), ...by("paths_solution_open"),
                ...by("paths_research_open"), ...by("paths_research_done"), ...by("paths_research_remind"),
                ...by("paths_prep_done")] },
-    { done: !!latest("meeting_booked", pr => S(pr.n) === "3"), id: "m3", stage: "מלגות והרשמה", title: "פגישה 3 — נעילת מסלול", emoji: "🗓",
-      date: latest("meeting_booked", pr => S(pr.n) === "3")?.at ?? null, chips: [],
-      events: [...by("meeting_open", pr => S(pr.n) === "3"), ...by("meeting_booked", pr => S(pr.n) === "3")] },
+    { done: outcomeOf(latest, 3) === "happened" || (outcomeOf(latest, 3) !== "no_show" && S((latest("meeting3_checkin")?.props as Record<string, unknown> | undefined)?.result) === "yes"),
+      id: "m3", stage: "מלגות והרשמה", title: "פגישה 3 — נעילת מסלול", emoji: "🗓",
+      date: latest("meeting3_checkin")?.at ?? latest("meeting_booked", pr => S(pr.n) === "3")?.at ?? null,
+      signal: outcomeOf(latest, 3) === "no_show",
+      chips: outcomeOf(latest, 3) === "happened" ? [{ text: "סומנה ״התקיימה״", kind: "info" as const }]
+        : outcomeOf(latest, 3) === "no_show" ? [{ text: "סומנה ״לא הגיע/ה״", kind: "alert" as const }]
+        : latest("meeting_booked", pr => S(pr.n) === "3") ? [{ text: "נקבעה — מחכה לסימון שהתקיימה", kind: "talk" as const }] : [],
+      events: [...by("meeting_open", pr => S(pr.n) === "3"), ...by("meeting_booked", pr => S(pr.n) === "3"), ...by("meeting3_checkin"), ...by("meeting_outcome", pr => S(pr.n) === "3")] },
     { done: !!instCommitted, id: "inst", stage: "", title: "בחירת מוסד + גיבוי", emoji: "🏛",
       date: instCommitted?.at ?? null,
       chips: instCommitted

@@ -2,7 +2,7 @@
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import BottomNav from "@/components/ui/BottomNav";
-import { fastTrackDomain } from "@/lib/tastes";
+import { fastTrackDomain, completedTastes } from "@/lib/tastes";
 
 const HEEBO = { fontFamily: "'Heebo', sans-serif", fontWeight: 900 };
 const NAVY = "#023e8a";
@@ -89,6 +89,19 @@ export default function ResultsPage() {
   // '/contact' בלי מספר + ניחוש שגוי = יומן פגישה 1). מסלול מקוצר: אין פגישה 2.
   const [meetingHref, setMeetingHref] = useState("/contact?m=2");
   useEffect(() => { if (fastTrackDomain(localStorage)) setMeetingHref("/contact?m=3"); }, []);
+  /*
+   * "סיכמת את הטעימות" (28.12): תחנה במסע בדקה את המפתח הזה, ואף מסך לא כתב אותו — היא לא
+   * סומנה לאף אחד, והמסע הציג את הסיכום כצעד הבא גם למי שכבר עבר עליו. נכתב בצפייה, ורק
+   * כשיש מה לסכם (טעימה שלמה אחת לפחות). לא בתצוגה מקדימה.
+   */
+  useEffect(() => {
+    try {
+      if (new URLSearchParams(window.location.search).has("demo")) return;
+      if (completedTastes(localStorage).length && !localStorage.getItem("explore-results")) {
+        localStorage.setItem("explore-results", JSON.stringify({ seen: new Date().toISOString() }));
+      }
+    } catch { /* ignore */ }
+  }, []);
 
   useEffect(() => {
     const collected: DomainResult[] = [];

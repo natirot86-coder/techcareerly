@@ -13,6 +13,7 @@ import { useState, useEffect } from "react";
 import Link from "next/link";
 import { track as trackEvent } from "@vercel/analytics";
 import { logEvent } from "@/lib/candidate";
+import { meetingStatus } from "@/data/meetings";
 
 const GREEN = "#059669";
 const ORANGE = "#fb8500";
@@ -25,12 +26,13 @@ export default function MeetingCheckin({ n, title }: { n: 1 | 2 | 3; title: stri
   const [show, setShow] = useState(false);
   const [missed, setMissed] = useState(false);
 
+  /* שואלים רק כשהמועד ביומן עבר ואיש עוד לא סימן — meetingStatus, מקור אחד (28.12).
+     סימון של הרכז/ת שמגיע מהשרת מעלים את השאלה בלי לרענן */
   useEffect(() => {
-    try {
-      if (localStorage.getItem(`meeting-${n}-attended`)) return;
-      const at = localStorage.getItem(`meeting-${n}-at`);
-      if (at && Date.now() > new Date(at).getTime() + 60 * 60 * 1000) setShow(true);
-    } catch { /* ignore */ }
+    const read = () => { try { setShow(meetingStatus(n, localStorage) === "awaiting"); } catch { /* ignore */ } };
+    read();
+    window.addEventListener("meetings-synced", read);
+    return () => window.removeEventListener("meetings-synced", read);
   }, [n]);
 
   function answer(result: "yes" | "missed") {

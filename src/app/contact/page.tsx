@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import Cal, { getCalApi } from "@calcom/embed-react";
 import BottomNav from "@/components/ui/BottomNav";
 import Link from "next/link";
-import { currentMeeting, MEETING_META, genderMeetingWhat, type MeetingNum } from "@/data/meetings";
+import { currentMeeting, clearStaleMeetingMarks, MEETING_META, genderMeetingWhat, type MeetingNum } from "@/data/meetings";
 import { logEvent, myCoordinator, cachedCohort } from "@/lib/candidate";
 import { completedTastes, tastesNeeded } from "@/lib/tastes";
 
@@ -163,6 +163,8 @@ export default function ContactPage() {
           localStorage.setItem("meeting-booked", "true");
           localStorage.setItem(`meeting-${meeting}-booked`, "true");
           localStorage.setItem(`meeting-${meeting}-booked-at`, new Date().toISOString());
+          /* קביעה מחדש: "לא הגעתי" מהפגישה הקודמת כבר לא נכון (סריקה #2, 28.12) */
+          clearStaleMeetingMarks(meeting, localStorage);
           // כוכב הצפון: פאנל הפגישות באנליטיקות נבנה מהאירוע הזה
           logEvent("meeting_booked", { n: String(meeting) });
 
@@ -210,6 +212,7 @@ export default function ContactPage() {
     localStorage.setItem("meeting-booked", "true");
     localStorage.setItem(`meeting-${meeting}-booked`, "true");
     localStorage.setItem(`meeting-${meeting}-booked-at`, new Date().toISOString());
+    clearStaleMeetingMarks(meeting, localStorage);
     logEvent("meeting_self_declared", { n: String(meeting) });
     router.push(meeting === 1 ? "/waiting" : `/contact/booked?m=${meeting}`);
   }

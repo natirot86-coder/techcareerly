@@ -320,7 +320,7 @@ export async function GET(req: NextRequest) {
     const checklist = [
       { label: "נרשם/ה לאפליקציה", done: true },
       { label: "קבע/ה פגישת היכרות", done: has("meeting_booked", pr => pr.n === "1") || has("meeting1_checkin") },
-      { label: "הגיע/ה לפגישה 1", done: has("meeting1_checkin", pr => pr.result === "yes") },
+      { label: "הגיע/ה לפגישה 1", done: has("meeting_outcome", pr => pr.n === "1" && pr.outcome === "happened") || has("meeting1_checkin", pr => pr.result === "yes") },
       ...(cohort === "alumni" ? [] : [
         { label: "טעם/ה תחומים", done: tastedDomains > 0, detail: tastedDomains ? `${tastedDomains} תחומים` : undefined },
         { label: "קבע/ה פגישת בחירת תחום", done: has("meeting_booked", pr => pr.n === "2") },
@@ -861,7 +861,7 @@ function linkSentState(r: BoardRow, inApp: boolean, loggedAt: string | undefined
  * לצד 40 האחרונים. אירוע חדש שתחנה נשענת עליו — להוסיף כאן, אחרת הוא ייעלם למי שפעיל.
  */
 const MILESTONE_EVENTS = new Set([
-  "profile", "intro_done", "meeting_open", "meeting_booked", "meeting_self_declared", "meeting1_checkin", "meeting2_checkin",
+  "profile", "intro_done", "meeting_open", "meeting_booked", "meeting_outcome", "meeting_self_declared", "meeting1_checkin", "meeting2_checkin", "meeting3_checkin",
   "sim_start", "scct_done", "taste_done", "fast_track_set", "fast_track_received",
   "paths_domain_gate", "domain_committed", "paths_quiz_done", "track_choice", "track_detail_open",
   "paths_blocker_open", "paths_solution_click", "paths_research_open", "paths_research_done",

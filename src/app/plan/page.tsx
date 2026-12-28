@@ -24,6 +24,7 @@ import Link from "next/link";
 import BottomNav from "@/components/ui/BottomNav";
 import JourneyStrip from "@/components/ui/JourneyStrip";
 import MeetingCheckin from "@/components/ui/MeetingCheckin";
+import { meetingHappened } from "@/data/meetings";
 import EventsList, { useEvents } from "@/components/ui/EventsList";
 import { track as trackEvent } from "@vercel/analytics";
 import { stageCountFor, stageNumFor, type CohortId } from "@/data/journey";
@@ -202,7 +203,11 @@ export default function PlanPage() {
   */
   const [m3Done, setM3Done] = useState(true);
   useEffect(() => {
-    try { setM3Done(localStorage.getItem("meeting-3-attended") === "yes"); } catch { /* ignore */ }
+    /* מקור אחד (28.12): גם הסימון של הרכז/ת ורשת הביטחון, לא רק "היה טוב" */
+    const read = () => { try { setM3Done(meetingHappened(3, localStorage)); } catch { /* ignore */ } };
+    read();
+    window.addEventListener("meetings-synced", read);
+    return () => window.removeEventListener("meetings-synced", read);
   }, []);
 
   const anchor = useMemo(() => {

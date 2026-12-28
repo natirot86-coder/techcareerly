@@ -17,9 +17,10 @@ import { useEffect } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
 import { touchActivity, syncTasteProgress, updateCurrentStage, refreshCohort } from "@/lib/candidate";
 import { pullState, pushState } from "@/lib/stateSync";
+import { syncMyMeetings } from "@/lib/meetingSync";
 import { supabase } from "@/lib/supabase";
 import { isPublicPath, GATE_ACTIVE } from "@/lib/publicPaths";
-import { deriveStage } from "@/components/ui/BottomNav";
+import { deriveStage, stageOfPath, STAGE_LOCATION_KEY } from "@/components/ui/BottomNav";
 
 /* משיכה מהשרת פעם אחת לכל טעינת דף; משם והלאה רק שליחת הפרשים */
 let pulledThisLoad = false;
@@ -29,7 +30,7 @@ let pulledThisLoad = false;
   meta מלפני שהמשיכה סיימה למזג היה יכול לדרוס בחזרה פעולה טרייה
   שהיא עצמה דאגה לשמור. ה-promise חי רק בזמן שהמשיכה בדרך.
 */
-let pullPromise: Promise<number> | null = null;
+let pullPromise: Promise<unknown> | null = null;
 
 /**
  * גזירת השלב — הועברה לכאן מהדשבורד כשהוא בוטל (נתי 25.8): הוא היה
@@ -104,6 +105,9 @@ export default function ResumeTracker() {
       להרשמה — ודחף אותה לשרת, כך שגם המכשיר הישן שלו נשלח לשם.
     */
     if (!["/", "/onboarding"].includes(pathname)) localStorage.setItem(LAST_LOCATION_KEY, qs ? `${pathname}?${qs}` : pathname);
+    /* המסך האחרון **בתוך שלב** — כפתור "להמשיך מאיפה שעצרת" בפס (28.12). last-location לא מתאים:
+       הוא מתעדכן גם במסך המסע עצמו, ומשם בדיוק לוחצים */
+    if (stageOfPath(pathname)) localStorage.setItem(STAGE_LOCATION_KEY, qs ? `${pathname}?${qs}` : pathname);
 
     /*
       השרת הוא מקור ההתקדמות (12.10) — ראה stateSync.ts. כאן כי זה הרכיב
@@ -117,11 +121,16 @@ export default function ResumeTracker() {
         מי שנחת ב-/journey או ב-/waiting לא קיבל את הסימון של הרכז/ת. מרעננים פעם בטעינה, מכאן.
       */
       void refreshCohort().catch(() => {});
-      pullPromise = pullState().finally(() => { pullPromise = null; });
+      /*
+        מועדי הפגישות והסימון של הרכז/ת מ-Cal (28.12) — **אחרי** המשיכה, כדי שמה שהשרת יודע
+        על הפגישות יגבור על עותק ישן מ-candidate_state. מרוסן לחמש דקות בתוך syncMyMeetings.
+      */
+      pullPromise = pullState().then(() => { void syncMyMeetings(); }).finally(() => { pullPromise = null; });
     } else if (pullPromise) {
       void pullPromise.then(() => pushState());
     } else {
       void pushState();
+      void syncMyMeetings();
     }
     } /* track() */
   }, [pathname, search]);

@@ -14,7 +14,7 @@
  * פונקציה טהורה: מקבלת את מה שה-API כבר קרא, ולכן אפשר לבדוק אותה בלי רשת
  * (`npx tsx scripts/test-my-journey.mts`).
  */
-import { clusterPeople, meetingKind, phoneKey } from "@/lib/personIdentity";
+import { clusterPeople, meetingKindAt, phoneKey } from "@/lib/personIdentity";
 import { PROGRAM_START } from "@/data/meetings";
 
 export type JourneyGroup =
@@ -105,13 +105,8 @@ const toMs = (v: unknown) => { const t = v ? Date.parse(String(v)) : NaN; return
 
 type Meet = { booked: boolean; future: string | null; held: string | null; noShow: string | null; unmarked: string | null; bookedAt: string | null };
 
-/*
-  היומן הישן של סיון — "פגישת תוכנית חשיפה (In-Tech) בין…" — שימש גם באוקטובר לפגישה 1 (22.12: 4 הזמנות,
-  3 התקיימו). meetingKind מחזיר לו null בכוונה, כי לפני 1.9 זה סבב אוגוסט שלא נספר. כאן כל ההזמנות
-  כבר אחרי PROGRAM_START, ולכן הוא פגישה 1.
-*/
-const OLD_M1 = /^פגישת תוכנית חשיפה/;
-const kindOf = (b: JBooking) => meetingKind(b.title) ?? (OLD_M1.test(b.title ?? "") ? 1 : null);
+/* היומן הישן כפגישה 1 — meetingKindAt, מקום אחד גם לאפליקציה של המשתתף/ת (28.12) */
+const kindOf = (b: JBooking) => meetingKindAt(b.title, b.start_time);
 
 function meetings(bks: JBooking[], k: 1 | 2 | 3, now: number): Meet {
   const all = bks.filter(b => kindOf(b) === k).sort((a, b) => a.start_time.localeCompare(b.start_time));

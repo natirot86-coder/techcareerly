@@ -1,3 +1,4 @@
+import { PROGRAM_START } from "@/data/meetings";
 /**
  * src/lib/personIdentity.ts — מי הוא אותו אדם, ואיזו פגישה זו (נתי, 29.10).
  *
@@ -60,4 +61,18 @@ export function meetingKind(title: string | null | undefined): 1 | 2 | 3 | null 
   if (/שנייה|פגישה 2/.test(t)) return 2;
   if (/ראשונה|פגישה 1|היכרות|הכרות/.test(t)) return 1;
   return null;
+}
+
+/*
+  היומן הישן של סיון — "פגישת תוכנית חשיפה (In-Tech) בין…" — שימש גם באוקטובר לפגישה 1 (22.12: 4 הזמנות,
+  3 התקיימו). meetingKind מחזיר לו null, כי לפני 1.9 זה סבב אוגוסט שלא נספר. אחרי PROGRAM_START — פגישה 1.
+  28.12: עד היום רק מפת המסע של הרכזים ידעה את זה, והאפליקציה של המשתתף/ת לא (סריקת הכפילויות #10).
+*/
+const OLD_M1 = /^פגישת תוכנית חשיפה/;
+
+/** איזו פגישה זו — הכותרת, ובנוסף היומן הישן כפגישה 1 כשהיא אחרי תחילת התוכנית */
+export function meetingKindAt(title: string | null | undefined, start: string | null | undefined): 1 | 2 | 3 | null {
+  const k = meetingKind(title);
+  if (k) return k;
+  return OLD_M1.test(title ?? "") && !!start && start >= PROGRAM_START ? 1 : null;
 }

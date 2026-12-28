@@ -15,6 +15,7 @@ import { NextRequest, NextResponse, after } from "next/server";
 import { createClient } from "@supabase/supabase-js";
 import { verifyCoordinator, canSeeEveryone } from "@/lib/serverCoordinatorAuth";
 import { syncMeetingCount } from "@/lib/meetingCount";
+import { meetingKindAt, phoneKey } from "@/lib/personIdentity";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 60;
@@ -59,11 +60,32 @@ export async function POST(req: NextRequest) {
     q = q.eq("coordinator_id", auth.coordinatorId);
   }
 
-  const { data, error } = await q.select("id, outcome");
+  const { data, error } = await q.select("id, outcome, title, start_time, candidate_id, attendee_phone");
   if (error) return NextResponse.json({ error: error.message }, { status: 500 });
   if (!data?.length) {
     return NextResponse.json({ error: "הפגישה לא נמצאה או שאינה שלך" }, { status: 404 });
   }
+
+  /*
+   * אירוע אצל המשתתף/ת (28.12). המפה במסך הרכזים נבנית מאירועים, והסימון ב-cal_bookings לא הגיע
+   * אליה — פגישה 2 סומנה ✓ כבר כשנקבעה. ואצל המשתתף/ת השער נפתח מ-my-meetings, לא מכאן.
+   * ההזמנה בלי candidate_id (נקבעה לפני ההרשמה) — לפי הטלפון שבהזמנה.
+   */
+  after(async () => {
+    try {
+      const b = data[0] as { title: string | null; start_time: string | null; candidate_id: string | null; attendee_phone: string | null };
+      const n = meetingKindAt(b.title, b.start_time);
+      if (!n) return;
+      let cid = b.candidate_id;
+      const pk = phoneKey(b.attendee_phone);
+      if (!cid && pk.length >= 9) {
+        const { data: c } = await db.from("candidates").select("id").like("phone", `%${pk.slice(-9)}`).limit(2);
+        if (c?.length === 1) cid = c[0].id;
+      }
+      if (!cid) return;
+      await db.from("funnel_events").insert({ candidate_id: cid, name: "meeting_outcome", props: { n: String(n), outcome: outcome ?? "cleared", by: auth.coordinatorId ?? "manager" } });
+    } catch (e) { console.error("[booking-outcome] event", e); }
+  });
 
   /* "מספר פגישה" בלוח — מיד, לא מחר בבוקר. אחרי התשובה, כדי שהסימון לא יחכה למאנדיי */
   after(() => syncMeetingCount(db, { dry: false }).catch(e => console.error("[booking-outcome] meetingCount", e)));

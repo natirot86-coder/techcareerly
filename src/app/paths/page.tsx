@@ -16,6 +16,8 @@ import { visibleCourses, cohortNote, type Course } from "@/data/courses";
 import { majorsFor, TECH_TO_DEGREE, type Major } from "@/data/majors";
 import { freshness } from "@/lib/freshness";
 import { fastTrackDomain, completedTastes } from "@/lib/tastes";
+import { meetingStatus, meetingHappened } from "@/data/meetings";
+import { syncMyMeetings } from "@/lib/meetingSync";
 
 /*
  * "איפה את/ה נמצא/ת עכשיו" (QA 14.12): המשפט היה קבוע — "טעמת כמה תחומים. נפגשת עם
@@ -25,7 +27,7 @@ function whereYouAre(): string {
   try {
     const ls = localStorage;
     const tasted = completedTastes(ls).length;
-    const met = ls.getItem("meeting-2-attended") === "yes" || cachedCohort() === "alumni";
+    const met = meetingHappened(2, ls) || cachedCohort() === "alumni";
     const hasDir = !!ls.getItem("paths-domains") || !!ls.getItem("fast-track");
     const parts: string[] = [];
     parts.push(tasted >= 2 ? "טעמת כמה תחומים." : tasted === 1 ? "טעמת תחום אחד." : "עוד לא השלמת טעימה.");
@@ -845,6 +847,24 @@ export default function PathsPage() {
   const gateN = gateMeetingFor(cohort, "track") ?? 2;
   /* אצל בוגרים פגישת נעילת המסלול היא השנייה שלהם, לא השלישית */
   const lockN = meetingLabelFor(cohort, 3);
+
+  /*
+   * הסימון של הרכז/ת מגיע מהשרת (28.12). נמשך בכל כניסה למסך — לא מחכים לריסון של חמש דקות —
+   * וכשהוא מגיע, השער מתעדכן בלי לרענן: "התקיימה" פותח, מועד שעבר מעלה את השאלה.
+   * המאזין רק **פותח** ומעדכן את השאלה; הוא לעולם לא נועל מי שכבר בפנים.
+   */
+  useEffect(() => {
+    const onSync = () => {
+      try {
+        const st = meetingStatus(gateMeetingFor(cachedCohort(), "track") ?? 2, localStorage);
+        if (st === "happened") { setPrepMode(false); setAskMeeting2(false); }
+        else setAskMeeting2(st === "awaiting");
+      } catch { /* ignore */ }
+    };
+    window.addEventListener("meetings-synced", onSync);
+    void syncMyMeetings({ force: true });
+    return () => window.removeEventListener("meetings-synced", onSync);
+  }, []);
   /** בוגר שכבר מילא את שאלון הכניסה — ממשיך משם למסכים המשותפים */
   const [alumniDone, setAlumniDone] = useState(false);
   const [demoMode, setDemoMode] = useState(false);
@@ -996,23 +1016,16 @@ export default function PathsPage() {
       const gn = gateMeetingFor(co, "track") ?? 2;
 
       let m2Done = picked.length > 0 || !!savedChoice;
+      /*
+       * השער (28.12): מקור אחד — meetingStatus. נפתח כשהרכז/ת סימן/ה "התקיימה", כשהמשתתף/ת
+       * אישר/ה אחרי מועד שעבר, או ברשת הביטחון. "הפגישה כבר הייתה?" נשאל רק כשיש ביומן
+       * מועד שעבר — עד היום נשאל גם כשלא היה מועד בכלל, ושלב 4 נפתח יום לפני הפגישה.
+       */
       let ask = false;
       try {
-        const attended = localStorage.getItem(`meeting-${gn}-attended`);
-        const at = localStorage.getItem(`meeting-${gn}-at`);
-        const since = at ? Date.now() - new Date(at).getTime() : -1;
-        const HOUR = 3600e3, WEEK = 7 * 24 * HOUR;
-
-        if (attended === "yes") m2Done = true;              // שכבה 2 — אמר שנפגשו
-        else if (attended === "missed") m2Done = false;     // אמר שלא — נשאר סגור
-        else if (since > WEEK) m2Done = true;               // שכבה 3 — רשת ביטחון
-        else if (since > HOUR) ask = true;                  // עברה שעה — שואלים
-        /*
-          ⚠️ אין מועד בכלל (QA 16.10): הפגישה נקבעה מחוץ לאפליקציה — הרכזת קבעה,
-          או קישור מוואטסאפ. בלי זה לא הייתה שאלה ולא רשת ביטחון, והמשתתף נשאר
-          נעול לתמיד. מי שאין לנו מועד שלו — פשוט שואלים.
-        */
-        else if (!at) ask = true;
+        const st = meetingStatus(gn, localStorage);
+        if (st === "happened") m2Done = true;
+        else if (st === "awaiting") ask = true;
       } catch { }
       setAskMeeting2(ask);
       if (params.has("demo")) m2Done = true;
@@ -1263,6 +1276,20 @@ export default function PathsPage() {
             מה שכן פתוח כבר עכשיו: השאלון והיכרות עם שלוש הדרכים — ככה מגיעים
             לפגישה עם תמונה מלאה.
           </div>
+          {(() => {
+            /* 28.12: אומרים מה המצב ומה יפתח את השלב — לא רק "נעול" */
+            const st = meetingStatus(gateN, localStorage);
+            const atRaw = localStorage.getItem(`meeting-${gateN}-at`);
+            const when = atRaw ? new Date(atRaw).toLocaleString("he-IL", { weekday: "long", day: "numeric", month: "numeric", hour: "2-digit", minute: "2-digit", timeZone: "Asia/Jerusalem" }) : null;
+            if (st !== "upcoming" && st !== "booked") return null;
+            return (
+              <div className="rounded-2xl px-4 py-3 mb-5 text-[13px] leading-[1.75]" style={{ background: "rgba(5,150,105,0.08)", color: "#065f46" }}>
+                <b>הפגישה נקבעה{when ? ` — ${when}` : ""}.</b>
+                <br />
+                מיד כשהרכז/ת יסמנו שהיא התקיימה, המשך השלב ייפתח כאן מעצמו.
+              </div>
+            );
+          })()}
           {/*
             ⚠️ באג שנתפס (18.10): המסך הזה הציג כפתור קדימה יחיד — "להכנה",
             שמחזיר לשאלון שכבר מולא — ולינק קביעת-פגישה הופיע **רק** אחרי
@@ -1271,7 +1298,7 @@ export default function PathsPage() {
             בדיוק במובן שהמשתמש תיאר: "אין אפשרות להמשיך מפה". עכשיו קביעת
             הפגישה היא הפעולה הראשית תמיד, לא רק אחרי "פספסתי".
           */}
-          {localStorage.getItem(`meeting-${gateN}-at`) ? (
+          {["upcoming", "booked", "missed", "awaiting"].includes(meetingStatus(gateN, localStorage)) ? (
             <>
               <button
                 onClick={() => goToPhase("intro")}
@@ -1280,7 +1307,7 @@ export default function PathsPage() {
               >
                 להכנה — השאלון ושלוש הדרכים ←
               </button>
-              {localStorage.getItem(`meeting-${gateN}-attended`) === "missed" && (
+              {meetingStatus(gateN, localStorage) === "missed" && (
                 <Link
                   href={`/contact?m=${gateN}`}
                   className="block text-center w-full mt-4 py-3.5 rounded-2xl text-[14px] font-black"

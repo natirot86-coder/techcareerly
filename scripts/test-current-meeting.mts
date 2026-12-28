@@ -14,7 +14,11 @@ const cases: [string, Record<string, string>, number][] = [
   ["טעם + מועד פגישה 1 מהיומן עבר ⇐ 2", { "cyber-experience": "{}", "meeting-1-at": "2026-12-10T13:00:00Z" }, 2],
   ["טעם + מועד פגישה 1 עוד לא הגיע ⇐ 1", { "cyber-experience": "{}", "meeting-1-at": "2026-12-12T13:00:00Z" }, 1],
   ["שאלון מסלולים, אבל רק פגישה 1 הייתה ⇐ 2 (לא 3)", { "paths-journey": "{}", "meeting-1-attended": "yes" }, 2],
-  ["שאלון + 'הרכז/ת כבר קבע/ה' לפגישה 2 בלי מועד ⇐ עדיין 2", { "paths-journey": "{}", "meeting-1-attended": "yes", "meeting-2-booked": "true", "meeting-2-booked-at": "2026-11-22T15:13:47Z" }, 2],
+  ["שאלון + 'הרכז/ת כבר קבע/ה' לפגישה 2 בלי מועד, אתמול ⇐ עדיין 2", { "paths-journey": "{}", "meeting-1-attended": "yes", "meeting-2-booked": "true", "meeting-2-booked-at": "2026-12-10T15:00:00Z" }, 2],
+  /* 28.12: רשת הביטחון של שבוע חלה גם על "כבר קבעתי" בלי מועד */
+  ["שאלון + 'כבר קבעתי' לפגישה 2 לפני 19 ימים, איש לא סימן ⇐ 3 (רשת ביטחון)", { "paths-journey": "{}", "meeting-1-attended": "yes", "meeting-2-booked": "true", "meeting-2-booked-at": "2026-11-22T15:13:47Z" }, 3],
+  ["שאלון + הרכז/ת סימן/ה שפגישה 2 התקיימה ⇐ 3", { "paths-journey": "{}", "meeting-1-attended": "yes", "meeting-2-outcome": "happened" }, 3],
+  ["שאלון + הרכז/ת סימן/ה 'לא הגיע/ה' בפגישה 2 ⇐ 2", { "paths-journey": "{}", "meeting-1-attended": "yes", "meeting-2-at": "2026-12-09T10:00:00Z", "meeting-2-outcome": "no_show" }, 2],
   ["שאלון + פגישות 1 ו-2 התקיימו ⇐ 3", { "paths-journey": "{}", "meeting-1-attended": "yes", "meeting-2-attended": "yes" }, 3],
   ["ערך 'true' ישן בצ'ק-אין נספר (11.10)", { "cyber-experience": "{}", "meeting-1-attended": "true" }, 2],
   /* בוגרים ומסלול מקוצר — אין פגישה 2 במסע שלהם (סקירת קוד 11.12) */

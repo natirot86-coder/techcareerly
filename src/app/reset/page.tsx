@@ -28,7 +28,8 @@ const GROUPS: { label: string; keys: string[] }[] = [
   { label: "פגישות", keys: [
     "meeting-booked", "meeting-1-booked", "meeting-2-booked", "meeting-3-booked",
     "meeting-1-booked-at", "meeting-2-booked-at", "meeting-3-booked-at",
-    "meeting-1-at", "meeting-2-at", "meeting-3-at", "meeting-1-attended", "at-risk",
+    "meeting-1-at", "meeting-2-at", "meeting-3-at", "meeting-1-attended", "meeting-2-attended", "meeting-3-attended",
+    "meeting-1-outcome", "meeting-2-outcome", "meeting-3-outcome", "at-risk", "last-stage-location",
   ] },
   { label: "מרחב ההמתנה", keys: ["waiting-taste"] },
   { label: "שלב 3 — חשיפה", keys: [
