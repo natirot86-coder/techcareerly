@@ -2,6 +2,7 @@
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import BottomNav from "@/components/ui/BottomNav";
+import { fastTrackDomain } from "@/lib/tastes";
 
 const HEEBO = { fontFamily: "'Heebo', sans-serif", fontWeight: 900 };
 const NAVY = "#023e8a";
@@ -82,6 +83,10 @@ function getSoftLean(results: DomainResult[]): DomainResult | null {
 export default function ResultsPage() {
   const [results, setResults] = useState<DomainResult[]>([]);
   const [ready, setReady]     = useState(false);
+  // הכפתור אומר לאיזו פגישה הוא שייך — לא משאירים למסך הקביעה לנחש (נתפס 28.12:
+  // '/contact' בלי מספר + ניחוש שגוי = יומן פגישה 1). מסלול מקוצר: אין פגישה 2.
+  const [meetingHref, setMeetingHref] = useState("/contact?m=2");
+  useEffect(() => { if (fastTrackDomain(localStorage)) setMeetingHref("/contact?m=3"); }, []);
 
   useEffect(() => {
     const collected: DomainResult[] = [];
@@ -322,7 +327,7 @@ export default function ResultsPage() {
         </div>
 
         {/* ── CTAs ── */}
-        <Link href="/contact"
+        <Link href={meetingHref}
           className="block w-full py-4 rounded-2xl text-center text-[15px] font-black mb-3 transition-all active:scale-[0.98]"
           style={{ background: ORANGE, color: "#fff", ...HEEBO }}>
           לתיאום פגישה עם הרכזת ←

@@ -3002,7 +3002,7 @@ export default function PathsPage() {
         ) : (
           <>
             <Link
-              href="/contact"
+              href="/contact?m=3"
               className="block w-full py-4 text-center text-white text-[15px] font-black rounded-2xl mb-2.5 active:scale-[0.98] transition-transform"
               style={{ background: ORANGE, ...HEEBO }}
             >
