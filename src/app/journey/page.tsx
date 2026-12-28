@@ -16,13 +16,13 @@
 
 import { useState, useEffect } from "react";
 import Link from "next/link";
-import BottomNav from "@/components/ui/BottomNav";
+import BottomNav, { deriveStage } from "@/components/ui/BottomNav";
 import EventsList, { useEvents } from "@/components/ui/EventsList";
 import { useRouter } from "next/navigation";
-import { JOURNEY, journeyFor, type CohortId } from "@/data/journey";
+import { JOURNEY, journeyFor, stageNumFor, type CohortId } from "@/data/journey";
 import { cachedCohort, signOutCandidate } from "@/lib/candidate";
 import { supabase } from "@/lib/supabase";
-import { completedTastes, startedTastes, tastesNeeded } from "@/lib/tastes";
+import { completedTastes, startedTastes, tastesNeeded, fastTrackDomain } from "@/lib/tastes";
 
 const NAVY = "#023e8a";
 const ORANGE = "#fb8500";
@@ -93,6 +93,8 @@ function buildStages(): { stages: Stage[]; current: number } {
           ? [{ label: tastesNeeded(localStorage) - tasted.length === 1 ? "עוד טעימה שלמה אחת והפגישה נפתחת" : `עוד ${tastesNeeded(localStorage) - tasted.length} טעימות שלמות והפגישה נפתחת`, done: false, href: "/explore" }]
           : []),
         { label: "סיכמת את הטעימות", done: has("explore-results"), href: "/explore/results" },
+        /* 28.12: לשלב 2 הייתה תחנת "קבעת את פגישת ההיכרות" ולשלב 3 לא — מי שקבע/ה פגישה 2 לא ראה/תה את זה */
+        ...(fastTrackDomain(localStorage) ? [] : [{ label: "קבעת את פגישה 2", done: flag("meeting-2-booked"), href: "/contact?m=2" }]),
       ],
     },
     {
@@ -128,8 +130,16 @@ function buildStages(): { stages: Stage[]; current: number } {
     return found ? [{ n: js.n, title: js.candidate, stops: found.stops }] : [];
   });
 
-  // השלב הנוכחי = הראשון שלא הושלם במלואו
-  const current = stages.find(s => s.stops.some(t => !t.done))?.n ?? stages.length;
+  /*
+    השלב הנוכחי — 🐛 28.12: היה "הראשון שלא הושלם במלואו", ולכן תחנת רשות אחת שלא נעשתה
+    (המבוא להייטק) עצרה את המסע בשלב 2 ונעלה טעימות שכבר נעשו. עכשיו: הגזירה המשותפת
+    (deriveStage — אותה כמו הפס הצדי ודף הבית), ואם כל התחנות של שלב מאוחר יותר כבר
+    הושלמו — הגבוה מבין השניים. תחנה שלא נעשתה בשלב שעבר נשארת פתוחה, לא נעולה.
+  */
+  const firstOpen = stages.find(s => s.stops.some(t => !t.done))?.n ?? stages.length;
+  let derived = 1;
+  try { derived = stageNumFor(cohort, deriveStage()) || deriveStage(); } catch { /* ignore */ }
+  const current = Math.max(firstOpen, derived);
   return { stages, current };
 }
 
