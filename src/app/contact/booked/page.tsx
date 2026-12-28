@@ -17,6 +17,7 @@ const DOMAINS = [
   { id: "ux",        label: "עיצוב UX/UI",        color: "#db2777" },
   { id: "marketing", label: "שיווק דיגיטלי",     color: "#f97316" },
   { id: "hardware",  label: "חומרה ואלקטרוניקה", color: "#7c2d12" },
+  { id: "qa",        label: "בדיקות תוכנה (QA)",  color: "#0891b2" }, /* חסר עד 28.12 */
 ];
 
 /**

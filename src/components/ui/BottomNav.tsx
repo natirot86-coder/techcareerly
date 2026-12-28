@@ -74,15 +74,14 @@ export default function BottomNav() {
     // בלבד — פגישה 2. מאז הוא נדלק גם לפגישה 1, ולכן **אסור להסתמך עליו כאן**:
     // מי שקבע פגישת היכרות היה מגיע לשלב 4 לפני שדיבר עם אדם אחד.
     // הדגלים הממוספרים הם המקור היחיד.
-    const ls = (k: string) => localStorage.getItem(k) === "true";
-    const inPlan = !!localStorage.getItem("plan-intro-seen") || !!localStorage.getItem("plan-tasks");
-    const inPaths = !!localStorage.getItem("paths-quiz") || !!localStorage.getItem("paths-journey");
-    const met2 = ls("meeting-2-booked") || ls("meeting-3-booked");
-    const met1 = ls("meeting-1-booked");
-
-    if (inPlan) setExploreHref("/plan");
-    else if (inPaths || met2) setExploreHref("/paths");
-    else if (met1) setExploreHref("/waiting");
+    /*
+     * 🐛 28.12: הטאב חישב שלב משלו — "נקבעה פגישה 1" ⇐ /waiting, ושם הטאב **מוסתר**.
+     * מי שבאמצע הטעימות (שלב 3) נשאר בלי דרך חזרה אליהן. עכשיו מאותה גזירה כמו הכל.
+     */
+    const st = deriveStage();
+    if (st >= 5) setExploreHref("/plan");
+    else if (st === 4) setExploreHref("/paths");
+    else if (st === 2) setExploreHref("/waiting");
   }, []);
 
   /* התווית מתחלפת עם היעד (נתי 25.8): "חקר" שמוביל לתוכנית שלב 5 היא

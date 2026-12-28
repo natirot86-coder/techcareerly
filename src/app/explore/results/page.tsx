@@ -17,6 +17,8 @@ const DOMAINS = [
   { id: "ux",        badge: "UX", label: "עיצוב UX/UI",        color: "#db2777" },
   { id: "marketing", badge: "ש",  label: "שיווק דיגיטלי",     color: "#f97316" },
   { id: "hardware",  badge: "ח",  label: "חומרה ואלקטרוניקה", color: "#7c2d12" },
+  /* 🐛 28.12: QA חסר — מי שהשלים/ה רק QA קיבל/ה "עוד לא ניסית תחום" */
+  { id: "qa",        badge: "QA", label: "בדיקות תוכנה (QA)",  color: "#0891b2" },
 ];
 
 type DomainResult = {
