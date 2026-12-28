@@ -96,6 +96,16 @@ export default function ContactPage() {
 
   useEffect(() => {
     if (!meeting || tastesMissing !== null) return;
+    /*
+     * 🐛 28.12: ה-namespace של Cal חי לכל אורך הסשן, ו-cal("on") רק מוסיף מאזינים.
+     * ביקור ביומן פגישה 1 ואחריו ביומן פגישה 2 השאירו את המאזין של פגישה 1 חי —
+     * קביעת פגישה 2 הפעילה את שניהם: נרשם meeting_booked גם ל-1 וגם ל-2, נכתב
+     * meeting-1-booked-at, והמאזין הישן שלח למרחב ההמתנה. כל מאזין נרשם כאן
+     * ומוסר ביציאה מהמסך או כשמספר הפגישה משתנה.
+     */
+    let cancelled = false;
+    const registered: { action: string; callback: (e: unknown) => void }[] = [];
+    let calRef: ((...args: unknown[]) => void) | null = null;
     (async () => {
       /*
        * מדידת מסך התיאום — עד היום נרשמה רק ההצלחה.
@@ -111,7 +121,13 @@ export default function ContactPage() {
       // המקור המדויק למועד, אם Cal שלח אותו. משמש כברירה ראשונה על פני החיטוט
       let startFromV2: string | null = null;
 
-      const cal = await getCalApi({ namespace: "contact" });
+      const calApi = await getCalApi({ namespace: "contact" });
+      if (cancelled) return;
+      calRef = calApi as unknown as (...args: unknown[]) => void;
+      const cal = ((cmd: string, arg: { action?: string; callback?: (e: unknown) => void } & Record<string, unknown>) => {
+        if (cmd === "on" && arg.action && arg.callback) registered.push({ action: arg.action, callback: arg.callback });
+        (calApi as unknown as (...args: unknown[]) => void)(cmd, arg);
+      });
       cal("ui", { hideEventTypeDetails: false, layout: "month_view", theme: "light" });
       cal("on", {
         action: "linkReady",
@@ -170,6 +186,10 @@ export default function ContactPage() {
         },
       });
     })();
+    return () => {
+      cancelled = true;
+      for (const r of registered) calRef?.("off", r);
+    };
   }, [router, meeting, tastesMissing]);
 
   /**
@@ -218,7 +238,7 @@ export default function ContactPage() {
       {/* Header */}
       <div className="bg-navy text-white px-[22px] md:px-12 pt-[26px] pb-[30px] shrink-0">
         <div className="max-w-[900px] mx-auto">
-          <Link href="/dashboard" className="text-[12px] font-bold block mb-5" style={{ opacity: 0.6 }}>
+          <Link href="/journey" className="text-[12px] font-bold block mb-5" style={{ opacity: 0.6 }}>
             ← חזרה למסע
           </Link>
           <div className="text-[12px] font-bold mb-1.5" style={{ color: "#fb8500" }}>

@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { JOURNEY, journeyFor, stageNumFor, type CohortId } from "@/data/journey";
 import { cachedCohort } from "@/lib/candidate";
 import { useEvents, whenText } from "@/components/ui/EventsList";
+import { completedTastes } from "@/lib/tastes";
 
 /**
  * מגירת המסע (נתי 25.8) — טאב "המסע" פותח מגירת שלבים במקום לנווט לדשבורד:
@@ -30,7 +31,13 @@ export function deriveStage(): number {
   return has("enrollment-doc-path") ? 6
     : has("plan-tasks") || has("plan-intro-seen") ? 5
     : has("paths-quiz") || has("paths-journey") || has("fast-track") ? 4 /* מסלול מקוצר = ישר לשלב 4 (9.12) */
-    : has("waiting-taste") && attended() ? 3
+    /*
+     * 🐛 28.12: היה `has("waiting-taste") && attended()` — המבוא להייטק הוא הכנה רשות,
+     * ומי שדילג/ה עליו נשאר/ה בשלב 2 לתמיד: הפס הציג "היכרות", הטעימות שעשה/תה ננעלו,
+     * ודף הבית החזיר למרחב ההמתנה. שלב 3 מתחיל כשפגישה 1 התקיימה — או כשיש עדות
+     * שהוא כבר בעיצומו (טעימה שלמה, לפי ההגדרה היחידה ב-tastes.ts).
+     */
+    : attended() || completedTastes(localStorage).length > 0 ? 3
     : flag("meeting-1-booked") ? 2
     : 1;
 }

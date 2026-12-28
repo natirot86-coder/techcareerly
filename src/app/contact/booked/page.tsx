@@ -134,7 +134,7 @@ export default function BookedPage() {
       {/* Header */}
       <div className="text-white px-[22px] pt-[26px] pb-[30px] shrink-0" style={{ background: NAVY }}>
         <div className="max-w-[720px] mx-auto">
-          <Link href="/dashboard" className="text-[12px] font-bold block mb-5" style={{ opacity: 0.6 }}>
+          <Link href="/journey" className="text-[12px] font-bold block mb-5" style={{ opacity: 0.6 }}>
             ← חזרה למסע
           </Link>
           <div className="text-[12px] font-bold mb-1.5" style={{ color: ORANGE }}>
@@ -306,7 +306,7 @@ export default function BookedPage() {
           </Link>
         ) : (
           <Link
-            href="/dashboard"
+            href="/journey"
             className="block w-full py-3.5 text-center font-bold text-[13.5px] rounded-2xl active:scale-[0.98] transition-transform"
             style={{ background: "rgba(2,62,138,0.06)", color: NAVY }}
           >

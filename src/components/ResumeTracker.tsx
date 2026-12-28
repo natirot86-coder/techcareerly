@@ -19,6 +19,7 @@ import { touchActivity, syncTasteProgress, updateCurrentStage, refreshCohort } f
 import { pullState, pushState } from "@/lib/stateSync";
 import { supabase } from "@/lib/supabase";
 import { isPublicPath, GATE_ACTIVE } from "@/lib/publicPaths";
+import { deriveStage } from "@/components/ui/BottomNav";
 
 /* משיכה מהשרת פעם אחת לכל טעינת דף; משם והלאה רק שליחת הפרשים */
 let pulledThisLoad = false;
@@ -35,20 +36,9 @@ let pullPromise: Promise<number> | null = null;
  * המקום היחיד שסנכרן את השלב ל-DB, ומסך הרכזת היה מפסיק להתעדכן בלעדיו.
  * מונוטוני עולה בלבד, ונשלח רק כשהשלב באמת השתנה.
  */
-function deriveStage(): number {
-  const flag = (k: string) => localStorage.getItem(k) === "true";
-  const has = (k: string) => !!localStorage.getItem(k);
-  /* waiting כותב "yes"/"missed" ולא "true" — הבדיקה הישנה לא התאימה אף פעם (11.10) */
-  const attended = () => ["yes", "true"].includes(localStorage.getItem("meeting-1-attended") ?? "");
-  return has("enrollment-doc-path") ? 6
-    : has("plan-tasks") || has("plan-intro-seen") ? 5
-    : has("paths-quiz") || has("paths-journey") || has("fast-track") ? 4 /* מסלול מקוצר = ישר לשלב 4 (9.12) */
-    : has("waiting-taste") && attended() ? 3
-    : flag("meeting-1-booked") ? 2
-    : 1;
-}
+/* ⚠️ אין כאן עותק משלו (28.12) — שני עותקים של אותה גזירה הם איך שהיא נשברת בשקט */
 
-const SKIP = ["/admin", "/map", "/reset", "/login", "/api", "/how-it-works", "/digest"];
+const SKIP = ["/admin", "/map", "/reset", "/login", "/api", "/how-it-works", "/digest", "/calendar"];
 export const LAST_LOCATION_KEY = "last-location";
 
 export default function ResumeTracker() {

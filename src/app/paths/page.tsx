@@ -1185,7 +1185,7 @@ export default function PathsPage() {
     <div className="text-white px-[22px] pt-[26px] pb-[30px] shrink-0" style={{ background: NAVY }}>
       <div className="max-w-[720px] mx-auto">
         <div className="flex items-center justify-between mb-5">
-          <Link href="/dashboard" className="text-[12px] font-bold" style={{ opacity: 0.6 }}>← חזרה למסע</Link>
+          <Link href="/journey" className="text-[12px] font-bold" style={{ opacity: 0.6 }}>← חזרה למסע</Link>
           {EDITABLE_PHASES.includes(phase) && (
             <button
               onClick={() => { setQIndex(0); goToPhase("quiz"); }}
@@ -3045,7 +3045,7 @@ export default function PathsPage() {
         <button onClick={() => goToPhase("institutions")} className="w-full py-3 text-center text-[12.5px] font-bold rounded-2xl mb-2" style={{ background: "transparent", color: "rgba(0,0,0,0.4)" }}>
           לעדכן את הרשימה
         </button>
-        <Link href="/dashboard" className="block w-full py-3 text-center text-[12.5px] font-bold rounded-2xl" style={{ color: "rgba(0,0,0,0.4)" }}>
+        <Link href="/journey" className="block w-full py-3 text-center text-[12.5px] font-bold rounded-2xl" style={{ color: "rgba(0,0,0,0.4)" }}>
           חזרה למסע
         </Link>
       </div>

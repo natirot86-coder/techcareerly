@@ -150,7 +150,7 @@ export default function ExplorePage() {
       {/* Header */}
       <div className="bg-navy text-white px-[22px] md:px-12 pt-[26px] pb-[30px] shrink-0">
         <div className="max-w-[900px] mx-auto">
-          <Link href="/dashboard" className="text-[12px] font-bold block mb-5" style={{ opacity: 0.6 }}>
+          <Link href="/journey" className="text-[12px] font-bold block mb-5" style={{ opacity: 0.6 }}>
             ← חזרה למסע
           </Link>
           <div className="text-[30px] md:text-[36px] leading-tight" style={HEEBO}>טעימות הייטק</div>
