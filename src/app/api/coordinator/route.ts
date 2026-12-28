@@ -20,6 +20,7 @@ import { clusterPeople, meetingKind, phoneKey } from "@/lib/personIdentity";
 import { findDuplicates, type DupGroup } from "@/lib/duplicates";
 import { fetchAll } from "@/lib/fetchAll";
 import { SELF_ANSWER_UNTIL } from "@/data/meetings";
+import { liveBookings } from "@/lib/bookings";
 import { buildJourney, type JBooking, type JourneyPerson } from "@/lib/myJourney";
 
 export const dynamic = "force-dynamic";
@@ -471,9 +472,10 @@ export async function GET(req: NextRequest) {
         (candidates.data ?? []).map(c => String(c.phone ?? "").replace(/\D/g, "")).filter(Boolean)
       );
       const nextBy = new Map<string, string>();
-      for (const b of (myBookings as { attendee_phone?: string; start_time?: string; trigger?: string }[])) {
+      /* 28.12: הזמנה תקפה מ-bookings.ts — פגישה שבוטלה הוצגה כ"פגישה הבאה" */
+      for (const b of liveBookings(myBookings as { attendee_phone?: string; start_time?: string; trigger?: string }[])) {
         const ph = (b.attendee_phone ?? "").replace(/\D/g, "");
-        if (!ph || !b.start_time || b.trigger === "BOOKING_CANCELLED") continue;
+        if (!ph || !b.start_time) continue;
         if (b.start_time < new Date().toISOString()) continue;
         const cur = nextBy.get(ph);
         if (!cur || b.start_time < cur) nextBy.set(ph, b.start_time);
@@ -790,9 +792,8 @@ async function withPersonContext(mine: Booking[], board: BoardRow[], allBookings
   if (!mine.length) return mine;
   /* נקראו פעם אחת ב-GET (22.12) */
   if (!allBookings) throw new Error("cal_bookings read failed");
-  const raw = (allBookings as unknown as AllBooking[]).filter(b => b.trigger !== "BOOKING_CANCELLED");
-  const moved = new Set(raw.map(b => b.movedFrom).filter(Boolean));
-  const all = raw.filter(b => !moved.has(b.uid ?? b.puid ?? ""));
+  /* הקשר על אדם (ניסיון N, "כבר נפגשתם") — רק מהזמנות תקפות; פגישה שבוטלה אינה "ניסיון" */
+  const all = liveBookings(allBookings as unknown as AllBooking[]);
 
   /* פגישות ושורות לוח באותו אשכול — השורה בלוח נותנת את השם הקנוני */
   const ids = clusterPeople([

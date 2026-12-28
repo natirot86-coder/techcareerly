@@ -19,6 +19,8 @@
  */
 import { NextRequest, NextResponse } from "next/server";
 import { SELF_ANSWER_UNTIL, SAID_YES } from "@/data/meetings";
+import { liveBookings, BOOKING_UID_COLS } from "@/lib/bookings";
+import { meetingKindAt } from "@/lib/personIdentity";
 import { createClient } from "@supabase/supabase-js";
 
 export const dynamic = "force-dynamic";
@@ -89,9 +91,13 @@ export async function GET(req: NextRequest) {
   }
 
   /* פגישה 1: נקבעה — מהאירוע או מ-Cal; ומועדה מ-Cal, כי ממנו נגזר "איך היה?" */
-  const { data: books } = await db.from("cal_bookings")
-    .select("start_time, trigger").eq("candidate_id", user.id)
-    .neq("trigger", "BOOKING_CANCELLED").order("start_time", { ascending: true }).limit(5);
+  /* 28.12: רק פגישה 1 תקפה — עד היום כל הזמנה (גם פגישה 2, גם שבוטלה) שוחזרה כמועד פגישה 1 */
+  // row-cap-ok: הזמנות של אדם אחד
+  const { data: allBooks } = await db.from("cal_bookings")
+    .select("title, start_time, trigger, outcome, " + BOOKING_UID_COLS).eq("candidate_id", user.id)
+    .order("start_time", { ascending: true });
+  const books = liveBookings((allBooks ?? []) as unknown as { title: string | null; start_time: string | null; trigger: string | null; outcome: string | null }[])
+    .filter(b => meetingKindAt(b.title, b.start_time) === 1);
   const booked = events.some(e => e.name === "meeting_booked" && p(e, "n") !== "2" && p(e, "n") !== "3")
     || (books?.length ?? 0) > 0;
   if (booked) { keys["meeting-1-booked"] = "true"; keys["meeting-booked"] = "true"; }

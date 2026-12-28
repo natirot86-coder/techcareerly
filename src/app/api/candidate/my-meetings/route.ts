@@ -18,6 +18,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
 import { meetingKindAt, phoneKey } from "@/lib/personIdentity";
+import { liveBookings } from "@/lib/bookings";
 import { meetingsFor } from "@/data/journey";
 
 export const dynamic = "force-dynamic";
@@ -53,12 +54,8 @@ export async function GET(req: NextRequest) {
   if (error) return NextResponse.json({ error: error.message }, { status: 500 });
 
   const mine = ((data ?? []) as Row[]).filter(b => b.candidate_id === user.id || (!!phone && phoneKey(b.attendee_phone) === phone));
-  const uidOf = (b: Row) => b.puid ?? b.uid ?? null;
-  /* בוטלה, או הוזזה (שורת המועד הישן נשארת עם rescheduleUid בשורה החדשה) — לא פגישה */
-  const cancelled = new Set(mine.filter(b => b.trigger === "BOOKING_CANCELLED").map(uidOf).filter(Boolean));
-  const superseded = new Set(mine.map(b => b.movedFrom).filter(Boolean));
-  const valid = mine.filter(b => b.trigger !== "BOOKING_CANCELLED" && b.start_time &&
-    !cancelled.has(uidOf(b) ?? "") && !superseded.has(uidOf(b) ?? ""));
+  /* בוטלה, הוזזה, או שהרכז/ת סימן/ה "בוטלה" — לא פגישה (bookings.ts, מקום אחד) */
+  const valid = liveBookings(mine).filter(b => b.start_time);
 
   /*
    * בוגרים ומסלול מקוצר — אין פגישה 2 במסע שלהם (meetingsFor, 28.12). הזמנה ביומן של "פגישה 2"

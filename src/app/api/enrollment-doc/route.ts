@@ -74,6 +74,15 @@ export async function POST(req: NextRequest) {
 
   const by = auth.name ?? auth.coordinatorId ?? "רכז/ת";
   await db.from("funnel_events").insert({ candidate_id: candidateId, name: "enrollment_doc_uploaded", props: { by, source: "coordinator" } });
+  /*
+   * (28.12, סריקה #13) גם המסך של המשתתף/ת יודע: אותו מפתח שההעלאה שלו/ה כותבת (enrollment-doc-path),
+   * ישר ל-candidate_state — pullState מביא אותו בכניסה הבאה, ו-deriveStage מעביר לשלב 6. עד היום
+   * אישור שהרכז/ת העלה/תה עדכן את הלוח, והמשתתף/ת נשאר/ה ב"מלגות והרשמה".
+   */
+  await db.from("candidate_state").upsert(
+    { candidate_id: candidateId, key: "enrollment-doc-path", value: path, updated_at: new Date().toISOString() },
+    { onConflict: "candidate_id,key" },
+  );
   const { data: { user } } = await db.auth.admin.getUserById(candidateId);
   const res = c.is_test ? null : await mondayMarkEnrolled({ phone: user?.phone ?? c.phone, email: user?.email });
   const dates = await recordEnrollment(db, candidateId, { itemId: res?.item ?? null });

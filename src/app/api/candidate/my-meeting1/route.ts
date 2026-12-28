@@ -11,7 +11,8 @@
  */
 import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
-import { meetingKind, phoneKey } from "@/lib/personIdentity";
+import { liveBookings } from "@/lib/bookings";
+import { meetingKindAt, phoneKey } from "@/lib/personIdentity";
 
 export const dynamic = "force-dynamic";
 
@@ -38,12 +39,9 @@ export async function GET(req: NextRequest) {
   if (error) return NextResponse.json({ error: error.message }, { status: 500 });
 
   const mine = (data ?? []).filter(b => b.candidate_id === user.id || (!!phone && phoneKey(b.attendee_phone) === phone));
-  const uidOf = (b: { uid?: string | null; puid?: string | null }) => b.puid ?? b.uid ?? null;
-  const cancelled = new Set(mine.filter(b => b.trigger === "BOOKING_CANCELLED").map(uidOf).filter(Boolean));
-  const superseded = new Set(mine.map(b => b.movedFrom).filter(Boolean));
-  const m1 = mine
-    .filter(b => b.trigger !== "BOOKING_CANCELLED" && b.start_time && meetingKind(b.title) === 1 &&
-      !cancelled.has(uidOf(b) ?? "") && !superseded.has(uidOf(b) ?? ""))
+  /* ⚠️ מוחלף ב-my-meetings (28.12) — נשאר לדפדפנים עם גרסה ישנה פתוחה. הזמנה תקפה מ-bookings.ts */
+  const m1 = liveBookings(mine)
+    .filter(b => b.start_time && meetingKindAt(b.title, b.start_time) === 1)
     .sort((a, b) => Date.parse(b.start_time as string) - Date.parse(a.start_time as string))[0];
 
   return NextResponse.json(m1 ? { at: new Date(m1.start_time as string).toISOString(), outcome: m1.outcome ?? null } : { at: null });

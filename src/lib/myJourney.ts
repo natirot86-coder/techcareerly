@@ -15,6 +15,7 @@
  * (`npx tsx scripts/test-my-journey.mts`).
  */
 import { clusterPeople, meetingKindAt, phoneKey } from "@/lib/personIdentity";
+import { liveBookings } from "@/lib/bookings";
 import { PROGRAM_START } from "@/data/meetings";
 
 export type JourneyGroup =
@@ -150,12 +151,8 @@ export function buildJourney(input: {
   const now = input.now ?? Date.now();
 
   /* הזמנות תקפות: בלי ביטולים, בלי מועד ישן של פגישה שהוזזה, בלי מה שקדם לתוכנית */
-  const uidOf = (b: JBooking) => b.puid ?? b.uid ?? null;
-  const cancelled = new Set(input.bookings.filter(b => b.trigger === "BOOKING_CANCELLED").map(uidOf).filter(Boolean));
-  const moved = new Set(input.bookings.map(b => b.movedFrom).filter(Boolean));
-  const valid = input.bookings.filter(b =>
-    b.trigger !== "BOOKING_CANCELLED" && !cancelled.has(uidOf(b) ?? "") && !moved.has(uidOf(b) ?? "")
-    && b.start_time >= PROGRAM_START && (b.attendee_phone || b.attendee_email));
+  const valid = liveBookings(input.bookings).filter(b =>
+    b.start_time >= PROGRAM_START && (b.attendee_phone || b.attendee_email));
 
   /* אדם = טלפון או מייל, גם בשרשרת (personIdentity) — הזמנה עם מייל בלבד עדיין מתחברת לשורה */
   const ids = clusterPeople([

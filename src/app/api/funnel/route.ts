@@ -20,7 +20,8 @@ import { NextRequest, NextResponse } from "next/server";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { verifyCoordinator, isOwner } from "@/lib/serverCoordinatorAuth";
 import { mondayBoard } from "@/lib/monday";
-import { clusterPeople, meetingKind } from "@/lib/personIdentity";
+import { clusterPeople, meetingKindAt } from "@/lib/personIdentity";
+import { liveBookings } from "@/lib/bookings";
 import { fetchAll } from "@/lib/fetchAll";
 
 const ALUMNI_TRACK = "בוגרים — תואר בלבד";
@@ -41,12 +42,11 @@ async function programFunnel(db: SupabaseClient, cohort: string) {
     .select("phone, cohort, phone_verified, is_test").eq("phone_verified", true).order("id"));
   const registered = (cands ?? []).filter(c => !c.is_test && String(c.cohort ?? "main") === cohort);
   const { data: raw } = await fetchAll(() => db.from("cal_bookings")
-    .select("title, attendee_phone, attendee_email, trigger, uid:raw->>uid, puid:raw->payload->>uid, movedFrom:raw->payload->>rescheduleUid")
-    .neq("trigger", "BOOKING_CANCELLED").order("id"));
-  type B = { title: string | null; attendee_phone: string | null; attendee_email: string | null; uid?: string | null; puid?: string | null; movedFrom?: string | null };
-  const rows = (raw ?? []) as B[];
-  const moved = new Set(rows.map(b => b.movedFrom).filter(Boolean));
-  const bookings = rows.filter(b => !moved.has(b.uid ?? b.puid ?? ""));
+    .select("title, start_time, outcome, attendee_phone, attendee_email, trigger, uid:raw->>uid, puid:raw->payload->>uid, movedFrom:raw->payload->>rescheduleUid")
+    .order("id"));
+  type B = { title: string | null; start_time: string | null; trigger: string | null; outcome: string | null; attendee_phone: string | null; attendee_email: string | null; uid?: string | null; puid?: string | null; movedFrom?: string | null };
+  /* 28.12: פגישה שבוטלה נספרה כ"קבעו" — שורת הקביעה שלה נשארה (bookings.ts) */
+  const bookings = liveBookings((raw ?? []) as B[]);
 
   /* אשכול אחד לכולם: מי מהלוח/מהנרשמים קבע איזו פגישה — גם בשם אחר */
   const items = [
@@ -57,7 +57,7 @@ async function programFunnel(db: SupabaseClient, cohort: string) {
   const ids = clusterPeople(items);
   const members = new Set(ids.slice(0, board.length + registered.length));
   const met = (k: 1 | 2 | 3) => new Set(bookings
-    .map((b, i) => (meetingKind(b.title) === k ? ids[board.length + registered.length + i] : null))
+    .map((b, i) => (meetingKindAt(b.title, b.start_time) === k ? ids[board.length + registered.length + i] : null))
     .filter((p): p is string => !!p && members.has(p))).size;
 
   return {

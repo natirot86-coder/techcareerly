@@ -29,6 +29,7 @@ import { runDuplicateMarks } from "@/app/api/cron/duplicates/route";
 import { syncAdminLinks } from "@/lib/adminLinks";
 import { syncMeetingCount } from "@/lib/meetingCount";
 import { syncEnrollments } from "@/app/api/candidate/enrollment-uploaded/route";
+import { liveBookings, BOOKING_UID_COLS } from "@/lib/bookings";
 import { fetchAll } from "@/lib/fetchAll";
 
 export const dynamic = "force-dynamic";
@@ -211,7 +212,7 @@ async function mirrorAppToBoard(dry: boolean) {
     .select("id, candidate_id, name, props, created_at")
     .in("name", ["taste_done", "scct_done", "track_choice"]).in("candidate_id", ids).order("created_at").order("id")) : { data: [] };
   const { data: bookings } = ids.length ? await fetchAll(() => db.from("cal_bookings")
-    .select("id, candidate_id, start_time, title, outcome, trigger")
+    .select("id, candidate_id, start_time, title, outcome, trigger, " + BOOKING_UID_COLS)
     .in("candidate_id", ids).gte("start_time", new Date().toISOString()).order("start_time").order("id")) : { data: [] };
   const tasted = new Map<string, Set<string>>(), track = new Map<string, string>(), nextMeet = new Map<string, { when: string; title: string }>();
   for (const e of (evs ?? []) as { candidate_id: string; name: string; props: Record<string, unknown> | null }[]) {
@@ -222,8 +223,9 @@ async function mirrorAppToBoard(dry: boolean) {
     }
     if (e.name === "track_choice" && p.track) track.set(e.candidate_id, String(p.track));
   }
-  for (const b of (bookings ?? []) as { candidate_id: string; start_time: string; title: string; trigger: string }[]) {
-    if (/cancel/i.test(b.trigger ?? "") || nextMeet.has(b.candidate_id)) continue;
+  /* 28.12: פגישה שבוטלה הוצגה בלוח כ"פגישה הבאה" — שורת הקביעה שלה נשארה (bookings.ts) */
+  for (const b of liveBookings((bookings ?? []) as { candidate_id: string; start_time: string; title: string; trigger: string; outcome: string | null }[])) {
+    if (nextMeet.has(b.candidate_id)) continue;
     nextMeet.set(b.candidate_id, { when: b.start_time, title: b.title });
   }
   /*
