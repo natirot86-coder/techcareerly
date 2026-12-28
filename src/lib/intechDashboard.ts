@@ -33,6 +33,8 @@ import { normPhone } from "@/lib/monday";
 import { clusterPeople } from "@/lib/personIdentity";
 import { matchCoordinator, type CoordinatorRow } from "@/lib/coordinatorLookup";
 import { BEFORE_FIRST_CALL, COL_FIRST_CALL, COL_STATUS, COL_COORD, ilDate } from "@/lib/intechHistory";
+import { liveBookings } from "@/lib/bookings";
+import { PROGRAM_START } from "@/data/meetings";
 import { fetchAll } from "@/lib/fetchAll";
 
 const INTECH_BOARD = process.env.MONDAY_INTECH_BOARD ?? "18433888639";
@@ -147,23 +149,20 @@ async function boardItems(): Promise<BoardItem[] | null> {
 
 /*
  * "התחיל/ה" = המוקדם מבין שניים (נתי, 31.10):
- *   1. פגישה ראשונה ב-Cal שכבר קרתה (נזקפת לבעל/ת היומן);
+ *   1. פגישה ב-Cal שהרכז/ת סימן/ה "התקיימה" (נזקפת לבעל/ת היומן; 28.12 — עד אז: שהמועד שלה עבר);
  *   2. הפעם הראשונה שהסטטוס בלוח הגיע ל"בתהליך פעיל" או הלאה (מההיסטוריה,
  *      נזקפת לרכז/ת בשורה) — 3 פעילים נפגשו מחוץ ל-Cal ולא נספרו לעולם.
  *   3. כל מי שנספר/ת כנרשם/ה (כולל "דיווח בלבד") — ביום ההרשמה, אם אין מוקדם יותר.
  */
 async function starts(db: SupabaseClient, now: Date, items: BoardItem[], coords: Coord[], enrolled: Enrolled[]): Promise<{ events: Event[]; undated: number }> {
   const { data } = await fetchAll(() => db.from("cal_bookings")
-    .select("trigger, title, start_time, coordinator_id, attendee_name, attendee_phone, attendee_email, organizer_email, uid:raw->>uid, puid:raw->payload->>uid, movedFrom:raw->payload->>rescheduleUid").order("id"));
+    .select("trigger, title, start_time, outcome, coordinator_id, attendee_name, attendee_phone, attendee_email, organizer_email, uid:raw->>uid, puid:raw->payload->>uid, movedFrom:raw->payload->>rescheduleUid").order("id"));
   /*
    * (16.12) שלושה סוגי שורות שנספרו בטעות כ"התחיל/ה":
    * • פגישה שבוטלה — שורת הביטול סוננה, אבל שורת הקביעה של אותה פגישה נשארה;
    * • פגישה שהוזזה — המועד הישן נשאר כשורה ונספר כאילו התקיים;
    * • פגישת בדיקה של הצוות — מוזמן/ת = בעל/ת היומן, או מייל של איש/אשת סגל.
    */
-  const uidOf = (b: { uid?: string | null; puid?: string | null }) => b.puid ?? b.uid ?? null;
-  const cancelled = new Set((data ?? []).filter(b => b.trigger === "BOOKING_CANCELLED").map(uidOf).filter(Boolean));
-  const superseded = new Set((data ?? []).map(b => b.movedFrom).filter(Boolean));
   const staffEmails = new Set(coords.map(c => (c as { email?: string }).email?.trim().toLowerCase()).filter(Boolean));
   /* יומן של מי שלא מלווה משתתפים (נתי, ישראל) — אף פגישה בו לא התקיימה (נתי, 16.12).
      הזמנות שנחתו שם היו מתקופת יומן ברירת המחדל (עד 11.10), לא פגישות תוכנית */
@@ -178,9 +177,14 @@ async function starts(db: SupabaseClient, now: Date, items: BoardItem[], coords:
     const nm = squash(b.attendee_name ?? "");
     return nonStaffCalendars.has(o) || (!!a && (a === o || staffEmails.has(a))) || staffNames.some(sn => nm.startsWith(sn));
   };
-  const valid = (data ?? []).filter(b =>
-    b.trigger !== "BOOKING_CANCELLED" && b.start_time &&
-    !cancelled.has(uidOf(b) ?? "") && !superseded.has(uidOf(b) ?? "") && !isTest(b) &&
+  /*
+   * (28.12, נתי) **רק פגישה שהרכז/ת סימן/ה "התקיימה"** היא התחלה — אותו כלל כמו שער שלב 4 באפליקציה.
+   * עד היום נספרה כל פגישה שהמועד שלה עבר (ההגדרה מ-31.10, לפני שהיה איפה לסמן), כולל 12 אנשים
+   * שסומנו רק "לא הגיע/ה". חריג: סבב אוגוסט של סיון (לפני PROGRAM_START) — נספר בהחלטת נתי, ואיש לא
+   * יסמן אותו (הוא מוסתר במכוון מ"ממתינות לסימון"). הזמנה תקפה מ-bookings.ts.
+   */
+  const valid = liveBookings(data ?? []).filter(b =>
+    b.start_time && (b.outcome === "happened" || b.start_time < PROGRAM_START) && !isTest(b) &&
     !(b.title ?? "").includes("ראיון קורס") &&
     Date.parse(b.start_time) <= now.getTime() &&
     (b.attendee_phone || b.attendee_email));
