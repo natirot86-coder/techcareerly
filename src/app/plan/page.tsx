@@ -513,7 +513,9 @@ function InstGate({ onCommit }: { onCommit: (main: string, backup: string | null
   const [main, setMain] = useState<string | null>(null);
   const [backup, setBackup] = useState<string | null>(null);
   const [pickingBackup, setPickingBackup] = useState(false);
-  const [q, setQ] = useState("");
+  /* חיפוש נפרד לכל רשימה (30.12): חיפוש משותף הופיע בשתיהן כשהיו פתוחות יחד */
+  const [qMain, setQMain] = useState("");
+  const [qBackup, setQBackup] = useState("");
 
   useEffect(() => {
     logEvent("plan_inst_gate", {});
@@ -524,19 +526,24 @@ function InstGate({ onCommit }: { onCommit: (main: string, backup: string | null
   }, []);
 
   const allNames = INSTITUTIONS.filter(i => i.status !== "hidden").map(i => i.name);
-  const hits = q.trim().length >= 2
+  const hitsFor = (q: string) => q.trim().length >= 2
     ? allNames.filter(n => n.includes(q.trim()) && n !== main && n !== backup).slice(0, 6)
     : [];
 
-  const choose = (name: string) => {
-    if (pickingBackup) { setBackup(name); setPickingBackup(false); }
-    else setMain(name);
-    setQ("");
+  /*
+   * הלחיצה יודעת לאיזו רשימה היא שייכת (30.12, באג שנתי מצא): עד היום היא נקבעה לפי
+   * "האם אנחנו באמצע בחירת גיבוי" — ואחרי "החלפה" של הראשי, כל לחיצה ברשימה העליונה
+   * נרשמה כגיבוי והראשי נשאר ריק.
+   */
+  type Role = "main" | "backup";
+  const choose = (name: string, role: Role) => {
+    if (role === "backup") { setBackup(name); setPickingBackup(false); setQBackup(""); }
+    else { setMain(name); setQMain(""); if (name === backup) setBackup(null); }
   };
 
-  const Chip = ({ name, fromList }: { name: string; fromList?: boolean }) => (
+  const Chip = ({ name, fromList, role }: { name: string; fromList?: boolean; role: Role }) => (
     <button
-      onClick={() => choose(name)}
+      onClick={() => choose(name, role)}
       className="w-full rounded-xl px-4 py-3 text-right"
       style={{ background: "#fff", border: "1px solid rgba(2,62,138,0.14)" }}
     >
@@ -549,9 +556,12 @@ function InstGate({ onCommit }: { onCommit: (main: string, backup: string | null
     </button>
   );
 
-  const options = (exclude: (string | null)[]) => (
+  const options = (exclude: (string | null)[], role: Role) => {
+    const q = role === "main" ? qMain : qBackup;
+    const setQ = role === "main" ? setQMain : setQBackup;
+    return (
     <>
-      {shortnames.filter(n => !exclude.includes(n)).map(n => <Chip key={n} name={n} fromList />)}
+      {shortnames.filter(n => !exclude.includes(n)).map(n => <Chip key={n} name={n} fromList role={role} />)}
       <input
         value={q}
         onChange={e => setQ(e.target.value)}
@@ -559,9 +569,10 @@ function InstGate({ onCommit }: { onCommit: (main: string, backup: string | null
         className="w-full rounded-xl px-4 py-3 text-[13.5px]"
         style={{ background: "#fff", border: "1px solid rgba(0,0,0,0.12)" }}
       />
-      {hits.map(n => <Chip key={n} name={n} />)}
+      {hitsFor(q).map(n => <Chip key={n} name={n} role={role} />)}
     </>
-  );
+    );
+  };
 
   return (
     <div className="pt-4 px-4 pb-6 flex flex-col gap-4">
@@ -574,13 +585,13 @@ function InstGate({ onCommit }: { onCommit: (main: string, backup: string | null
       </div>
 
       {!main ? (
-        <div className="flex flex-col gap-2.5">{options([])}</div>
+        <div className="flex flex-col gap-2.5">{options([backup], "main")}</div>
       ) : (
         <div className="p-4 rounded-[14px]" style={{ background: "rgba(2,62,138,0.05)", border: "1.5px solid rgba(2,62,138,0.2)" }}>
           <div className="text-[11px] font-black mb-1" style={{ color: "#8a8377" }}>המוסד שלי</div>
           <div className="flex items-center justify-between gap-2">
             <span className="text-[15px] font-extrabold" style={{ color: NAVY }}>{main}</span>
-            <button onClick={() => { setMain(null); setBackup(null); }} className="text-[11.5px] font-bold" style={{ color: "rgba(0,0,0,0.4)" }}>החלפה</button>
+            <button onClick={() => { setMain(null); setPickingBackup(false); setQBackup(""); }} className="text-[11.5px] font-bold" style={{ color: "rgba(0,0,0,0.4)" }}>החלפה</button>
           </div>
         </div>
       )}
@@ -590,10 +601,10 @@ function InstGate({ onCommit }: { onCommit: (main: string, backup: string | null
           + יש גם מוסד גיבוי? (לא חובה — יקבל רק את משימת ההרשמה)
         </button>
       )}
-      {pickingBackup && (
+      {main && pickingBackup && (
         <div className="flex flex-col gap-2.5">
           <div className="text-[12px] font-bold px-1" style={{ color: "#8a8377" }}>גיבוי — אם משהו לא מסתדר עם הראשון</div>
-          {options([main])}
+          {options([main], "backup")}
           <button onClick={() => setPickingBackup(false)} className="text-[12px] font-bold" style={{ color: "rgba(0,0,0,0.4)" }}>בעצם לא צריך</button>
         </div>
       )}
