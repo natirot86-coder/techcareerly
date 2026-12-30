@@ -120,12 +120,11 @@ export async function POST(req: NextRequest) {
   }
 
   /*
-   * קביעת פגישה ⇒ "בתהליך פעיל" בלוח אינטק. זה הסטטוס היחיד שאפשר לגזור
-   * מעובדה ולא מהערכה, ולכן הוא היחיד שנכתב אוטומטית — "נשלח קישור" ו"לא
-   * מעוניין/ת" נשארים ביד של הרכזת, כי רק היא יודעת מה נאמר בשיחה.
+   * קביעת פגישה ⇒ **שורה בלוח אינטק אם אין, בלי לשנות סטטוס** (נתי, 30.12).
+   * "בתהליך פעיל" נכתב רק כשהרכז/ת מסמן/ת "התקיימה" (booking-outcome) — קביעה
+   * אינה פגישה. עד 30.12 הקביעה עצמה העבירה ל"בתהליך פעיל".
    *
-   * ⚠️ **רק על קביעה.** ביטול או הזזה לא משנים סטטוס: מי שהזיז פגישה הוא
-   * עדיין בתהליך, ומי שביטל צריך טלפון — לא הורדת דרגה בשקט בלוח.
+   * ⚠️ **רק על קביעה.** ביטול או הזזה לא נוגעים בלוח.
    *
    * ⚠️ **אחרי ה-insert ולעולם לא במקומו.** Supabase הוא מקור האמת; מאנדיי
    * הוא העותק לרכזת. כישלון כאן לא מפיל את ה-webhook ולא מאבד את ההזמנה.
@@ -135,7 +134,7 @@ export async function POST(req: NextRequest) {
   if (isNew && !isSelfTest) {
     const res = await mondayMarkActive({
       phone, email: attendee.email, name: attendee.name,
-      coordinatorName, when: p.startTime,
+      coordinatorName, when: p.startTime, ensureOnly: true,
     });
     if (res) console.log(`[cal-webhook] monday: ${res}`);
   }

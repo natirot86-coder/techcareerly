@@ -15,6 +15,7 @@ import { NextRequest, NextResponse, after } from "next/server";
 import { createClient } from "@supabase/supabase-js";
 import { verifyCoordinator, canSeeEveryone } from "@/lib/serverCoordinatorAuth";
 import { syncMeetingCount } from "@/lib/meetingCount";
+import { mondayMarkActive } from "@/lib/monday";
 import { meetingKindAt, phoneKey } from "@/lib/personIdentity";
 
 export const dynamic = "force-dynamic";
@@ -60,7 +61,7 @@ export async function POST(req: NextRequest) {
     q = q.eq("coordinator_id", auth.coordinatorId);
   }
 
-  const { data, error } = await q.select("id, outcome, title, start_time, candidate_id, attendee_phone");
+  const { data, error } = await q.select("id, outcome, title, start_time, candidate_id, attendee_phone, attendee_email, attendee_name, coordinator_id");
   if (error) return NextResponse.json({ error: error.message }, { status: 500 });
   if (!data?.length) {
     return NextResponse.json({ error: "הפגישה לא נמצאה או שאינה שלך" }, { status: 404 });
@@ -85,6 +86,24 @@ export async function POST(req: NextRequest) {
       if (!cid) return;
       await db.from("funnel_events").insert({ candidate_id: cid, name: "meeting_outcome", props: { n: String(n), outcome: outcome ?? "cleared", by: auth.coordinatorId ?? "manager" } });
     } catch (e) { console.error("[booking-outcome] event", e); }
+  });
+
+  /*
+   * "התקיימה" ⇒ "בתהליך פעיל" בלוח (נתי, 30.12) — ההגדרה: בתהליך פעיל = הרכז/ת סימן/ה שפגישה התקיימה.
+   * לא לאחור (סיים/ה, נרשמ/ה נשארים), ו"לא הגיע/ה" או ביטול סימון לא מורידים סטטוס.
+   */
+  if (outcome === "happened") after(async () => {
+    try {
+      const b = data[0] as { attendee_phone: string | null; attendee_email: string | null; attendee_name: string | null; coordinator_id: string | null; start_time: string | null };
+      const { data: co } = b.coordinator_id
+        ? await db.from("coordinators").select("name").eq("id", b.coordinator_id).maybeSingle()
+        : { data: null };
+      const res = await mondayMarkActive({
+        phone: b.attendee_phone ?? undefined, email: b.attendee_email ?? undefined, name: b.attendee_name ?? undefined,
+        coordinatorName: (co as { name?: string } | null)?.name ?? null, when: b.start_time ?? undefined,
+      });
+      console.log(`[booking-outcome] monday active: ${res}`);
+    } catch (e) { console.error("[booking-outcome] monday active", e); }
   });
 
   /* "מספר פגישה" בלוח — מיד, לא מחר בבוקר. אחרי התשובה, כדי שהסימון לא יחכה למאנדיי */

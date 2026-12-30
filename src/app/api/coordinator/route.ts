@@ -489,9 +489,12 @@ export async function GET(req: NextRequest) {
       const [sentAt, stoppedAt, statusLog, allBookings] = await Promise.all([
         linkSentDates(db, sentIds), registrationStops(db, allIds), statusHistory(db, allIds), allBookingsP,
       ]);
+      /* 30.12: קביעה כבר לא מעבירה ל"בתהליך פעיל" (רק סימון "התקיימה") — מי שקבע/ה נשאר/ת ב"נשלח קישור" ואינו/ה תקוע/ה */
+      const bookedPhones = new Set(liveBookings(allBookings ?? []).map(b => phoneKey(b.attendee_phone).slice(-9)).filter(k => k.length === 9));
       board = rows.map(r => {
         const inApp = !!r.phone && appPhones.has(r.phone);
-        const ls = linkSentState(r, inApp, sentAt.get(r.id));
+        const booked = bookedPhones.has(phoneKey(r.phone).slice(-9));
+        const ls = booked ? null : linkSentState(r, inApp, sentAt.get(r.id));
         const where = inApp ? null : stoppedAt.get(r.id) ?? null;
         /* אירוע הרשמה עם מזהה השורה = אדם הגיע לאפליקציה (31.10). לחיצה בלבד
            יכולה להיות סורק מייל או תצוגה מקדימה של וואטסאפ */
@@ -825,8 +828,8 @@ async function withPersonContext(mine: Booking[], board: BoardRow[], allBookings
 }
 
 /* ── תקועים ב"נשלח קישור" (נתי, 31.10) ─────────────────────────────────────
- * מי שקבע פגישה עובר ל"בתהליך פעיל" מעצמו (webhook של Cal), ולכן כל מי
- * שנשאר ב"נשלח קישור" לא קבע. השאלה היא **איפה** נתקע — וכל שלב דורש פעולה
+ * מי שקבע/ה פגישה מסונן/ת לפני הקריאה לכאן (bookedPhones) — מ-30.12 קביעה כבר
+ * לא מעבירה ל"בתהליך פעיל", רק סימון "התקיימה" של הרכז/ת. השאלה היא **איפה** נתקע — וכל שלב דורש פעולה
  * אחרת: לא לחץ (ההודעה לא נראתה/לא נשלחה) · לחץ ולא נרשם (חסם בהרשמה) ·
  * נרשם ולא קבע (חסם ביומן). ⚠️ נרשם גובר על "לא לחץ": הלחיצה נמדדת רק
  * מ-8.10 ורק בקישורים המתועדים. ספים (נתי): יום כדי להופיע, 4 לכתום.

@@ -8,7 +8,8 @@
  *
  *   לפני שיחה ראשונה  — ברירת המחדל לכל שורה חדשה (יבוא או דף נחיתה)
  *   נשלח קישור        — ✋ הרכזת. דיברה, הוא מעוניין, המייל יצא
- *   בתהליך פעיל       — 🤖 נגזר: ברגע שנקבעה פגישה ב-Cal
+ *   בתהליך פעיל       — 🤖 נגזר: ברגע שהרכז/ת סימן/ה פגישה "התקיימה" (נתי, 30.12 —
+ *                       עד אז: ברגע הקביעה ב-Cal. קביעה אינה פגישה)
  *   לא מעוניין/ת      — ✋ הרכזת. סירב בשיחה
  *
  * **"נשלח קישור" הוא כל העניין.** בלעדיו הקפיצה הייתה מ"לפני שיחה" ישר
@@ -165,12 +166,6 @@ async function resolveCoordLabel(name: string | null | undefined): Promise<strin
 }
 
 /**
- * נקבעה פגישה ⇒ "בתהליך פעיל". מי שאינו בלוח — נוצר, כי זו בדיוק הדרך
- * שבה מגיעים מהקישור הישיר של הרכזת בלי לעבור באף טופס.
- *
- * מחזיר `"updated" | "created" | "skipped" | null` (null = האינטגרציה כבויה).
- */
-/**
  * אישור לימודים הועלה באפליקציה ⇐ "נרשמ/ה ללימודים" בלוח (נתי, 23.11).
  * לפי טלפון או מייל. לא נוגע במי שכבר "נרשמ/ה" או "דיווח בלבד". גובר על
  * כל סטטוס אחר — אישור לימודים הוא עובדה, לא הצהרה. לא יוצר שורה: מי
@@ -202,12 +197,22 @@ export async function mondayMarkEnrolled(p: { phone?: string | null; email?: str
   return ok ? { result: "updated", item: hit.id, from: now } : null;
 }
 
+/**
+ * הרכז/ת סימן/ה פגישה "התקיימה" ⇒ "בתהליך פעיל" (נתי, 30.12). מי שאינו בלוח — נוצר/ת.
+ *
+ * `ensureOnly` — קביעה ב-Cal: **לא משנה סטטוס.** רק מוודא שיש שורה (מי שהגיע/ה מקישור ישיר
+ * בלי לעבור באף טופס), ושורה חדשה נולדת ב"לפני שיחה ראשונה" — כמו מי שנרשם/ה ישירות.
+ * ⚠️ לא "נשלח קישור": שורה כזאת נכנסת לשחרור מיילי הפתיחה הממתינים בבדיקת הבוקר.
+ *
+ * מחזיר `"updated" | "created" | "skipped" | null` (null = האינטגרציה כבויה).
+ */
 export async function mondayMarkActive(p: {
   phone?: string;
   email?: string;
   name?: string;
   coordinatorName?: string | null;
   when?: string;
+  ensureOnly?: boolean;
 }): Promise<"updated" | "created" | "skipped" | null> {
   const phone = normPhone(p.phone);
   const email = (p.email ?? "").trim().toLowerCase();
@@ -215,8 +220,9 @@ export async function mondayMarkActive(p: {
 
   const data = await gql<{ boards: { items_page: { items: Item[] } }[] }>(
     `{ boards(ids: ${BOARD}) { items_page(limit: 500) { items { id name
-       column_values(ids: ["${COL.phone}","${COL.email}","${COL.status}"]) { id text } } } } }`
+       column_values(ids: ["${COL.phone}","${COL.email}","${COL.status}","${COL.coord}"]) { id text } } } } }`
   );
+  /* ⚠️ COL.coord בשאילתה (30.12) — בלעדיו "אם הרכז/ת ריק/ה" היה תמיד כן, וכל קביעה דרסה את השיוך בבעל/ת היומן */
   if (!data) return null;
 
   const items = data.boards?.[0]?.items_page?.items ?? [];
@@ -227,9 +233,10 @@ export async function mondayMarkActive(p: {
 
   if (hit) {
     const now = cv(hit, COL.status);
-    if (TERMINAL.includes(now) || now === STATUS.active) return "skipped";
-    const vals: Record<string, unknown> = { [COL.status]: { label: STATUS.active } };
+    const vals: Record<string, unknown> = {};
+    if (!p.ensureOnly && !TERMINAL.includes(now) && now !== STATUS.active) vals[COL.status] = { label: STATUS.active };
     if (coord && !cv(hit, COL.coord)) vals[COL.coord] = { label: coord };
+    if (!Object.keys(vals).length) return "skipped";
     const ok = await gql(
       `mutation ($b: ID!, $i: ID!, $v: JSON!) { change_multiple_column_values(board_id: $b,
          item_id: $i, column_values: $v, create_labels_if_missing: true) { id } }`,
@@ -248,7 +255,7 @@ export async function mondayMarkActive(p: {
    * נראה כמו משימה.
    */
   const vals: Record<string, unknown> = {
-    [COL.status]: { label: STATUS.active },
+    [COL.status]: { label: p.ensureOnly ? STATUS.beforeCall : STATUS.active },
     [COL.channel]: { label: "לא ידוע עדיין" },
     [COL.source]: `קבע/ה פגישה ביומן${coord ? " של " + coord : ""}${p.when ? " · " + p.when.slice(0, 10) : ""}`,
   };
