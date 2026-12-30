@@ -123,7 +123,8 @@ function buildStages(): { stages: Stage[]; current: number } {
       id: "plan", n: 5, title: JOURNEY[4].candidate,
       stops: [
         { label: "בחרת מוסד לימודים", done: has("plan-inst-main"), href: "/plan" },
-        { label: "ראית כמה זה עולה ואילו מלגות מגיעות לך", done: has("plan-picked"), href: "/plan?view=money" },
+        /* 30.12: "ראית" נבדק לפי "בחרת מלגה" — מי שפתח/ה את החשבון ולא בחר/ה ראה/תה תחנה פתוחה. השם אומר עכשיו מה נבדק */
+        { label: "בחרת אילו מלגות להכניס לחשבון", done: ((json("plan-picked") ?? []) as unknown[]).length > 0, href: "/plan?view=money" },
         { label: "נרשמת ללימודים", done: enrolled, href: "/enroll" },
       ],
     },
@@ -282,7 +283,8 @@ export default function JourneyPage() {
 
   if (!data) return <div style={{ minHeight: "100vh", background: "#fbf9f5" }} />;
 
-  const allStops = data.stages.flatMap(s => s.stops);
+  /* תחנת רשות שלא נעשתה לא נספרת במכנה (30.12) — אחרת מי שדילג/ה עליה לא מגיע/ה ל-100% לעולם */
+  const allStops = data.stages.flatMap(s => s.stops).filter(s => !s.optional || s.done);
   const doneCount = allStops.filter(s => s.done).length;
 
   return (
