@@ -18,7 +18,8 @@ import { useState, useEffect } from "react";
 import Link from "next/link";
 import BottomNav, { deriveStage, prepStage } from "@/components/ui/BottomNav";
 import { meetingHappened } from "@/data/meetings";
-import EventsList, { useEvents } from "@/components/ui/EventsList";
+import EventsList, { useEvents, type AppEvent } from "@/components/ui/EventsList";
+import { INSTITUTIONS } from "@/data/institutions";
 import { useRouter } from "next/navigation";
 import { JOURNEY, journeyFor, stageNumFor, meetingsFor, type CohortId } from "@/data/journey";
 import { cachedCohort, signOutCandidate } from "@/lib/candidate";
@@ -36,6 +37,8 @@ const DOMAIN_HE: Record<string, string> = {
 
 type Stop = {
   label: string; done: boolean; href?: string;
+  /** שורה שנייה, קטנה — "גיבוי: הטכניון", תאריך (30.12). השם עצמו נחתך אחרי שתי שורות במחשב, אז לא מאריכים אותו */
+  sub?: string;
   /** פגישה = תחנת מעבר (עיגול כפול) */ meeting?: boolean;
   /** רשות — לא עשה/תה אותה, וזה בסדר; לא עוצרת את המסע ולא נראית כצעד חסר (28.12) */ optional?: boolean;
   /** פתוחה להכנה בשלב שעוד לא הגיע (שאלון המסלולים לפני פגישה 2, 20.8) */ open?: boolean;
@@ -51,8 +54,24 @@ function reader() {
   return { get, has, flag, json };
 }
 
-function buildStages(): { stages: Stage[]; current: number } {
+function buildStages(events: AppEvent[] = []): { stages: Stage[]; current: number } {
   const { get, has, flag, json } = reader();
+
+  /*
+    מה נבחר — ולא רק שנבחר (נתי 30.12). "בחרת את הכיוון שלך" עם ✓ לא אמר מה; מי שחוזר/ת אחרי שבוע
+    היה/הייתה צריך/ה לזכור לבד. תמיד הבחירה הנוכחית (מי שהחליף/ה מוסד רואה את החדש), והגיבוי מסומן כגיבוי.
+  */
+  const short = (n: string | null) => (n ? n.split(" — ")[0] : "");
+  const doms = ((json("paths-domains") ?? []) as string[]).filter(d => DOMAIN_HE[d]);
+  const instMain = get("plan-inst-main"), instBackup = get("plan-inst-backup");
+  const planTasks = (json("plan-tasks") ?? []) as { id: string; status: string }[];
+  const regDone = !!instMain && planTasks.some(t => t.id === `r-register-${instMain}` && t.status === "done");
+  const instId = instMain ? INSTITUTIONS.find(i => i.name === instMain)?.id : undefined;
+  const openDay = instId
+    ? events.filter(e => e.institution_id === instId && +new Date(e.starts_at) > Date.now())
+        .sort((a, b) => (a.starts_at < b.starts_at ? -1 : 1))[0]
+    : undefined;
+  const dayOf = (iso: string) => { const d = new Date(iso); return `${d.getDate()}.${d.getMonth() + 1}`; };
 
   // אילו תחומים באמת נגע בהם — התחנות האישיות של שלב 3
   /* טעימה נספרת רק כשהגיע/ה לשאלון החוויה — אותה הגדרה כמו נעילת פגישה 2 (22.11) */
@@ -112,7 +131,9 @@ function buildStages(): { stages: Stage[]; current: number } {
         ...(!meetingsFor(cohort, !!fastTrackDomain(localStorage)).includes(2)
           ? []
           : [{ label: "נפגשת עם הרכז/ת — פגישה 2", done: m2, meeting: true }]),
-        { label: "בחרת את הכיוון שלך", done: has("paths-domains"), href: "/paths" },
+        doms.length
+          ? { label: `הכיוון שלך: ${DOMAIN_HE[doms[0]]}`, sub: doms[1] ? `גיבוי: ${DOMAIN_HE[doms[1]]}` : undefined, done: true, href: `/explore/${doms[0]}` }
+          : { label: "עוד לא בחרת כיוון", done: false, href: "/paths" },
         /* לפני פגישה 2 השאלון פתוח להכנה (20.8) — ועד 28.12 המסע הציג אותו נעול ובלי דרך אליו */
         { label: prep && !has("paths-quiz") ? "הכנה לפגישה: שאלון המסלולים ושלוש הדרכים" : "ענית על שאלון המסלולים", done: has("paths-quiz"), href: "/paths", open: prep },
         { label: "חקרת מוסדות ושמרת רשימה", done: has("paths-shortlist"), href: "/paths" },
@@ -122,10 +143,24 @@ function buildStages(): { stages: Stage[]; current: number } {
     {
       id: "plan", n: 5, title: JOURNEY[4].candidate,
       stops: [
-        { label: "בחרת מוסד לימודים", done: has("plan-inst-main"), href: "/plan" },
+        instMain
+          ? { label: `המוסד שלך: ${short(instMain)}`, sub: instBackup ? `גיבוי: ${short(instBackup)}` : undefined, done: true, href: "/plan" }
+          : { label: "עוד לא בחרת מוסד", done: false, href: "/plan" },
         /* 30.12: "ראית" נבדק לפי "בחרת מלגה" — מי שפתח/ה את החשבון ולא בחר/ה ראה/תה תחנה פתוחה. השם אומר עכשיו מה נבדק */
         { label: "בחרת אילו מלגות להכניס לחשבון", done: ((json("plan-picked") ?? []) as unknown[]).length > 0, href: "/plan?view=money" },
-        { label: "נרשמת ללימודים", done: enrolled, href: "/enroll" },
+        /* יום פתוח במוסד שנבחר — רשות: לא נספר בפס, ונעלם כשעבר */
+        ...(openDay && instMain
+          ? [{ label: `יום פתוח ב${short(instMain)}`, sub: dayOf(openDay.starts_at), done: false, optional: true, href: "/plan" }]
+          : []),
+        /* משימת ההרשמה למוסד שנבחר: "סיימתי" בתוכנית עוד אינו אישור — נשאר להעלות אותו */
+        {
+          label: enrolled ? `נרשמת ל${short(instMain) || "לימודים"}`
+            : regDone ? `נרשמת ל${short(instMain)}`
+            : instMain ? `להירשם ל${short(instMain)}` : "נרשמת ללימודים",
+          sub: !enrolled && regDone ? "נשאר להעלות את האישור" : undefined,
+          done: enrolled,
+          href: enrolled || regDone || !instMain ? "/enroll" : "/plan",
+        },
       ],
     },
     {
@@ -221,18 +256,31 @@ function Serpentine({ stages, current }: { stages: Stage[]; current: number }) {
             {stop.meeting && (
               <circle cx={x} cy={y} r="4.5" fill={ring} />
             )}
-            {stop.label.split(" ").reduce((lines: string[], w) => {
-              const last = lines[lines.length - 1];
-              if (last && (last + " " + w).length <= 16) lines[lines.length - 1] = last + " " + w;
-              else lines.push(w);
-              return lines;
-            }, []).slice(0, 2).map((line, li) => (
-              <text key={li} x={x} y={y + 30 + li * 13} fontSize="10.5" fontWeight="600"
-                textDecoration={stop.href && !stop.locked ? "underline" : undefined}
-                fill={stop.locked ? "#c9c4ba" : stop.done ? "#5c6473" : NAVY} textAnchor="middle">
-                {line}
-              </text>
-            ))}
+            {(() => {
+              const lines = stop.label.split(" ").reduce((acc: string[], w) => {
+                const last = acc[acc.length - 1];
+                if (last && (last + " " + w).length <= 18) acc[acc.length - 1] = last + " " + w;
+                else acc.push(w);
+                return acc;
+              }, []).slice(0, 2);
+              return (
+                <>
+                  {lines.map((line, li) => (
+                    <text key={li} x={x} y={y + 30 + li * 13} fontSize="10.5" fontWeight="600"
+                      textDecoration={stop.href && !stop.locked ? "underline" : undefined}
+                      fill={stop.locked ? "#c9c4ba" : stop.done ? "#5c6473" : NAVY} textAnchor="middle">
+                      {line}
+                    </text>
+                  ))}
+                  {stop.sub && (
+                    <text x={x} y={y + 30 + lines.length * 13} fontSize="9.5" fontWeight="600"
+                      fill={stop.locked ? "#c9c4ba" : "#8a8377"} textAnchor="middle">
+                      {stop.sub}
+                    </text>
+                  )}
+                </>
+              );
+            })()}
           </g>
         );
       })}
@@ -269,10 +317,13 @@ export default function JourneyPage() {
     })();
   }, []);
 
+  /* היום הפתוח בשלב 5 נשען על האירועים, שמגיעים אחרי הטעינה (30.12) */
+  useEffect(() => { if (events.length) setData(buildStages(events)); }, [events]);
+
   useEffect(() => {
-    setData(buildStages());
+    setData(buildStages(events));
     /* מועדי הפגישות והסימון של הרכז/ת מגיעים מהשרת אחרי הטעינה (28.12) */
-    const onSync = () => setData(buildStages());
+    const onSync = () => setData(buildStages(events));
     window.addEventListener("meetings-synced", onSync);
     try {
       const ob = JSON.parse(localStorage.getItem("onboarding") || "{}");
@@ -359,8 +410,13 @@ export default function JourneyPage() {
                         <span className="text-[13px] shrink-0" style={{ color: lockedStop || skipped ? "#c9c4ba" : stop.done ? GREEN : ORANGE }}>
                           {lockedStop ? "🔒" : stop.done ? "✓" : skipped ? "◌" : "○"}
                         </span>
-                        <span className="text-[13.5px] leading-snug" style={{ color: lockedStop ? "#a8a195" : stop.done ? "#1b1f27" : "#5c6473" }}>
-                          {stop.label}
+                        <span className="flex flex-col min-w-0">
+                          <span className="text-[13.5px] leading-snug" style={{ color: lockedStop ? "#a8a195" : stop.done ? "#1b1f27" : "#5c6473" }}>
+                            {stop.label}
+                          </span>
+                          {stop.sub && (
+                            <span className="text-[12px] leading-snug" style={{ color: "#8a8377" }}>{stop.sub}</span>
+                          )}
                         </span>
                         {stop.done && stop.href && (
                           <span className="text-[12px] mr-auto shrink-0" style={{ color: NAVY }}>←</span>

@@ -710,7 +710,9 @@ function buildStations(p: Person): Station[] {
     { done: !!committed, only: ["main"] as const, id: "domain", stage: "", title: "בחירת כיוון", emoji: "🧭",
       date: committed?.at ?? null,
       chips: committed
-        ? [{ text: "בחר/ה: " + S((committed.props as Record<string, unknown>)?.domains).split(",").map(dom).join(" + "), kind: "info" as const }]
+        /* 30.12: ראשי וגיבוי — כמו שהמשתתף/ת רואה במסע שלו/ה */
+        ? S((committed.props as Record<string, unknown>)?.domains).split(",").filter(Boolean).map((d, i) =>
+            ({ text: `${i === 0 ? "ראשי" : "גיבוי"}: ${dom(d)}`, kind: "info" as const }))
         : [],
       events: [...by("paths_domain_gate"), ...by("domain_committed")] },
     { done: !!quizDone, id: "quiz", stage: "", title: "שאלון אילוצים", emoji: "📋",
@@ -750,7 +752,13 @@ function buildStations(p: Person): Station[] {
     { done: !!instCommitted, id: "inst", stage: "", title: "בחירת מוסד + גיבוי", emoji: "🏛",
       date: instCommitted?.at ?? null,
       chips: instCommitted
-        ? [{ text: S((instCommitted.props as Record<string, unknown>)?.main).split(" — ")[0], kind: "info" as const }]
+        ? [
+            { text: `ראשי: ${S((instCommitted.props as Record<string, unknown>)?.main).split(" — ")[0]}`, kind: "info" as const },
+            ...(S((instCommitted.props as Record<string, unknown>)?.backup)
+              ? [{ text: `גיבוי: ${S((instCommitted.props as Record<string, unknown>)?.backup).split(" — ")[0]}`, kind: "info" as const }] : []),
+            ...(S((instCommitted.props as Record<string, unknown>)?.from_main)
+              ? [{ text: `החליף/ה מ-${S((instCommitted.props as Record<string, unknown>)?.from_main).split(" — ")[0]}`, kind: "talk" as const }] : []),
+          ]
         : [],
       events: [...by("plan_inst_gate"), ...by("institution_committed")] },
     { done: picks.length > 0, id: "scholarships", stage: "", title: "בחירת מלגות", emoji: "💰",
