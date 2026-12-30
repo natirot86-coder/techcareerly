@@ -14,6 +14,7 @@ const NAVY = "#023e8a";
 const ORANGE = "#fb8500";
 
 import { useEffect, useState } from "react";
+import Link from "next/link";
 import { JOURNEY, journeyFor, stageNumFor, type CohortId } from "@/data/journey";
 import { cachedCohort, refreshCohort } from "@/lib/candidate";
 import { deriveStage } from "@/components/ui/BottomNav";
@@ -86,13 +87,14 @@ export default function JourneyStrip({
           <div className="text-[11.5px] font-black" style={{ color: "#92400e" }}>
             {doneCount > 0 ? `${doneCount} שלבים מאחוריך` : "יוצאים לדרך"}
           </div>
-          <div className="text-[10.5px] font-bold" style={{ color: "rgba(0,0,0,0.32)" }}>
-            {leftCount > 0 ? `עוד ${leftCount} אחרי זה` : "השלב האחרון"}
-          </div>
+          {/* הפס הוא גם הדרך למסע (נתי 30.12): בשלב 5 לא היה שום קישור למסך המסע חוץ מהלשונית */}
+          <Link href="/journey" className="text-[11.5px] font-black" style={{ color: NAVY }}>
+            המסע שלי ←
+          </Link>
         </div>
 
         {/* The track */}
-        <div className="flex items-start" style={{ gap: 0 }}>
+        <Link href="/journey" aria-label={leftCount > 0 ? `למסע שלי · עוד ${leftCount} שלבים` : "למסע שלי"} className="flex items-start" style={{ gap: 0 }}>
           {stages.map((s, i) => {
             const done = s.n < reached;
             const active = s.n === cur;
@@ -163,7 +165,7 @@ export default function JourneyStrip({
               </div>
             );
           })}
-        </div>
+        </Link>
 
         {/* Where you are right now, in words */}
         {phaseLabel && (
