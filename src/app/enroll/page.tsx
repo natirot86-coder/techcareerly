@@ -13,18 +13,36 @@ import Link from "next/link";
 import BottomNav from "@/components/ui/BottomNav";
 import { StudentCheckin } from "@/components/ui/MeetingCheckin";
 import { uploadEnrollmentDoc, enrollmentDocUrl, logEvent, saveStudyDates } from "@/lib/candidate";
+import { SCHOLARSHIPS, type PlanTask } from "@/data/plan";
+
+/**
+ * מלגות פתוחות בתוכנית שדורשות אישור לימודים (30.12) — הרגע שבו האישור הועלה הוא הרגע שבו אפשר
+ * להגיש אותן. 20 מלגות מונות את "אישור לימודים" במסמכים, והמסך הזה אמר "זה הסוף" בלי לכוון לשם.
+ */
+function scholarshipsAwaitingEnrollment(): number {
+  try {
+    const tasks = JSON.parse(localStorage.getItem("plan-tasks") ?? "[]") as PlanTask[];
+    const ids = new Set(tasks.filter(t => t.status === "open")
+      .map(t => t.id.match(/^s-(?:open|close|sign)-(.+)$/)?.[1]).filter(Boolean) as string[]);
+    return SCHOLARSHIPS.filter(f => ids.has(f.id) && f.docs.includes("enrollment")).length;
+  } catch { return 0; }
+}
 
 const NAVY = "#023e8a";
 const ORANGE = "#fb8500";
 const GREEN = "#059669";
-const todayIso = () => new Date().toLocaleDateString("sv-SE");
 
 export default function EnrollPage() {
   const [state, setState] = useState<"none" | "uploading" | "done" | "error">("none");
   const [justDone, setJustDone] = useState(false);
-  /* תאריכים לדיווח למשרד העבודה (15.12): התאריך שעל האישור ומתי מתחילים. ברירת מחדל היום; הרכז/ת יכול/ה לתקן */
-  const [enrollDate, setEnrollDate] = useState(todayIso());
-  const [startDate, setStartDate] = useState(todayIso());
+  /*
+    תאריכים לדיווח למשרד העבודה (15.12): התאריך שעל האישור ומתי מתחילים.
+    30.12: ריקים ולא "היום" — מי שלחץ "שמירה" בלי לקרוא דיווח שהלימודים מתחילים היום. חובה את שניהם לפני שמירה;
+    בלי תאריכים השרת נופל לתאריך ההעלאה, והרכז/ת יכול/ה להשלים ב"עריכת פרטים".
+  */
+  const [enrollDate, setEnrollDate] = useState("");
+  const [startDate, setStartDate] = useState("");
+  const [awaiting, setAwaiting] = useState(0);
   const [datesState, setDatesState] = useState<"edit" | "saving" | "saved">("edit");
 
   useEffect(() => {
@@ -34,6 +52,7 @@ export default function EnrollPage() {
       if (e) setEnrollDate(e);
       if (s) setStartDate(s);
       if (e && s) setDatesState("saved");
+      setAwaiting(scholarshipsAwaitingEnrollment());
     } catch { /* ignore */ }
   }, []);
 
@@ -94,11 +113,27 @@ export default function EnrollPage() {
               <input type="date" value={startDate} onChange={e => { setStartDate(e.target.value); setDatesState("edit"); }} dir="ltr"
                 className="block w-full mt-1 rounded-xl px-3 py-2 text-[15px]" style={{ color: "#1c1a16", background: "#fff" }} />
             </label>
-            <button onClick={saveDates} disabled={datesState !== "edit"} className="w-full mt-3 py-2.5 rounded-xl text-[14px] font-black"
-              style={{ background: datesState === "saved" ? GREEN : ORANGE, color: "#fff", opacity: datesState === "saving" ? 0.7 : 1 }}>
+            <button onClick={saveDates} disabled={datesState !== "edit" || !enrollDate || !startDate} className="w-full mt-3 py-2.5 rounded-xl text-[14px] font-black"
+              style={{ background: datesState === "saved" ? GREEN : ORANGE, color: "#fff", opacity: datesState === "saving" || (datesState === "edit" && (!enrollDate || !startDate)) ? 0.5 : 1 }}>
               {datesState === "saved" ? "נשמר ✓" : datesState === "saving" ? "שומר…" : "שמירת התאריכים"}
             </button>
+            {datesState === "edit" && (!enrollDate || !startDate) && (
+              <div className="text-[12px] mt-2" style={{ opacity: 0.8 }}>ממלאים את שני התאריכים ואז שומרים. מועד תחילת הלימודים כתוב בדרך כלל על האישור.</div>
+            )}
           </div>
+          {awaiting > 0 && (
+            <Link
+              href="/plan"
+              onClick={() => logEvent("enroll_scholarships_click", { n: String(awaiting) })}
+              className="mt-4 flex items-center justify-between gap-3 rounded-2xl p-4 text-start"
+              style={{ background: "#fff", color: NAVY }}
+            >
+              <span className="text-[14px] font-bold leading-snug">
+                {awaiting === 1 ? "מלגה אחת בתוכנית שלך מחכה" : `${awaiting} מלגות בתוכנית שלך מחכות`} לאישור הלימודים — עכשיו אפשר להגיש
+              </span>
+              <span className="text-[16px] shrink-0" style={{ color: ORANGE }}>←</span>
+            </Link>
+          )}
           <div className="flex flex-col gap-3 mt-6">
             <button onClick={view} className="w-full py-3.5 rounded-2xl text-[15px] font-black" style={{ background: "rgba(255,255,255,0.15)", color: "#fff" }}>
               לפתוח את האישור
