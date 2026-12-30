@@ -87,10 +87,9 @@ export default function JourneyStrip({
           <div className="text-[11.5px] font-black" style={{ color: "#92400e" }}>
             {doneCount > 0 ? `${doneCount} שלבים מאחוריך` : "יוצאים לדרך"}
           </div>
-          {/* הפס הוא גם הדרך למסע (נתי 30.12): בשלב 5 לא היה שום קישור למסך המסע חוץ מהלשונית */}
-          <Link href="/journey" className="text-[11.5px] font-black" style={{ color: NAVY }}>
-            המסע שלי ←
-          </Link>
+          <div className="text-[10.5px] font-bold" style={{ color: "rgba(0,0,0,0.32)" }}>
+            {leftCount > 0 ? `עוד ${leftCount} אחרי זה` : "השלב האחרון"}
+          </div>
         </div>
 
         {/* The track */}

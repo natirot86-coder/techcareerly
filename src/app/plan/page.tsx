@@ -301,6 +301,14 @@ export default function PlanPage() {
 
   return (
     <div className="min-h-screen flex flex-col" style={{ background: SURFACE }} dir="rtl">
+      {/* אותה כותרת כמו בשלבים 3–4 (נתי 30.12) — עד היום לשלב 5 לא היה "חזרה למסע" */}
+      <div className="text-white px-[22px] pt-[26px] pb-[30px] shrink-0" style={{ background: NAVY }}>
+        <div className="max-w-[720px] mx-auto">
+          <Link href="/journey" className="text-[12px] font-bold block mb-5" style={{ opacity: 0.6 }}>← חזרה למסע</Link>
+          <div className="text-[28px] leading-tight" style={{ fontFamily: "'Heebo', sans-serif", fontWeight: 900 }}>מלגות והרשמה</div>
+          <div className="text-[13px] mt-[6px]" style={{ opacity: 0.72 }}>ההרשמה, המלגות והחשבון — צעד אחרי צעד</div>
+        </div>
+      </div>
       <JourneyStrip current={5} phaseLabel={VIEW_LABEL[view] ?? "לוגיסטיקה ומלגות"} />
       <div className="px-4 pt-3"><MeetingCheckin n={3} title="פגישת בחירת המסלול" /></div>
 
