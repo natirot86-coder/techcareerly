@@ -270,12 +270,19 @@ export default function PlanPage() {
     return dated[0] ?? live[0] ?? null;
   }, [open, instMain]);
 
-  const toggle = (id: string) =>
-    saveTasks(tasks.map(t => {
-      if (t.id !== id) return t;
-      const nowDone = t.status !== "done";
-      return { ...t, status: nowDone ? "done" : "open", doneAt: nowDone ? new Date().toISOString() : null };
-    }));
+  /* "סומן כבוצע · ביטול" (30.12) — לחיצה בטעות היא המקרה הנפוץ, והמשימה נעלמה לתחתית בלי דרך ברורה חזרה */
+  const [undo, setUndo] = useState<{ id: string; title: string } | null>(null);
+  const undoTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const toggle = (id: string) => {
+    const cur = tasks.find(t => t.id === id);
+    const nowDone = cur?.status !== "done";
+    saveTasks(tasks.map(t => (t.id !== id ? t : { ...t, status: nowDone ? "done" : "open", doneAt: nowDone ? new Date().toISOString() : null })));
+    if (undoTimer.current) clearTimeout(undoTimer.current);
+    if (nowDone && cur) {
+      setUndo({ id, title: cur.title });
+      undoTimer.current = setTimeout(() => setUndo(null), 7000);
+    } else setUndo(null);
+  };
 
   /**
    * פתיחת משימה — האות ההתנהגותי של שלב 5.
@@ -507,6 +514,17 @@ export default function PlanPage() {
             setSheet(false);
           }}
         />
+      )}
+
+      {undo && (
+        <div
+          role="status"
+          className="fixed bottom-[150px] left-4 right-4 max-w-[460px] mx-auto z-50 flex items-center justify-between gap-3 rounded-2xl px-4 py-3"
+          style={{ background: "#1c1a16", color: "#fff", boxShadow: "0 8px 24px rgba(0,0,0,0.25)" }}
+        >
+          <span className="text-[13.5px] truncate">✓ סומן כבוצע: {undo.title}</span>
+          <button onClick={() => toggle(undo.id)} className="shrink-0 text-[13.5px] font-black" style={{ color: "#ffb259" }}>ביטול</button>
+        </div>
       )}
 
       {instMain && !changingInst && typeof window !== "undefined" && !localStorage.getItem("enrollment-doc-path") && (
@@ -1055,18 +1073,22 @@ function PlanView({
           </button>
           {showDone && (
             <div className="flex flex-col gap-2 mt-2.5">
+              {/* "להחזיר" גלוי (30.12) — עד היום לחיצה על השורה החזירה אותה, בלי שום רמז שזה אפשרי */}
+              <div className="text-[12px] px-1" style={{ color: "#8a8377" }}>סימנת בטעות? ״להחזיר״ מחזיר את המשימה לתוכנית.</div>
               {done.map(t => (
-                <button
+                <div
                   key={t.id}
-                  onClick={() => onToggle(t.id)}
-                  className="p-3 rounded-xl text-right flex items-center gap-2.5"
+                  className="p-3 rounded-xl flex items-center gap-2.5"
                   style={{ background: "#fff", border: `1px solid ${BORDER}` }}
                 >
                   <span style={{ color: GREEN }}>✓</span>
-                  <span className="text-[14px]" style={{ color: "#7a746a", textDecoration: "line-through" }}>
+                  <span className="flex-1 text-[14px]" style={{ color: "#7a746a", textDecoration: "line-through" }}>
                     {t.title}
                   </span>
-                </button>
+                  <button onClick={() => onToggle(t.id)} className="shrink-0 text-[12.5px] font-bold px-2.5 py-1.5 rounded-lg" style={{ background: "rgba(2,62,138,0.07)", color: NAVY }}>
+                    ↩ להחזיר
+                  </button>
+                </div>
               ))}
             </div>
           )}
