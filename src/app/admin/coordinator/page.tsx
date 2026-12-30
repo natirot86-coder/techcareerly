@@ -266,7 +266,7 @@ function describe(e: Ev): string {
     case "domain_committed":       return `בחר/ה כיוון: ${s(p.domains).split(",").map(dom).join(" + ")}`;
     case "domain_switch":          return `החליף/ה תחום פעיל ל${dom(p.to)}`;
     case "plan_inst_gate":         return "הגיע/ה לשער בחירת המוסד";
-    case "institution_committed":  return `בחר/ה מוסד: ${s(p.main).split(" — ")[0]}${p.backup ? ` · גיבוי: ${s(p.backup).split(" — ")[0]}` : ""}`;
+    case "institution_committed":  return `${p.from_main ? "החליף/ה מוסד" : "בחר/ה מוסד"}: ${s(p.main).split(" — ")[0]}${p.backup ? ` · גיבוי: ${s(p.backup).split(" — ")[0]}` : ""}${p.from_main ? ` (קודם: ${s(p.from_main).split(" — ")[0]}${p.from_backup ? ` · גיבוי: ${s(p.from_backup).split(" — ")[0]}` : ""})` : ""}`;
     case "plan_scholarship_pick":  return s(p.on) === "true" ? `הוסיף/ה לחשבון את ${fundName(s(p.id))}` : `הסיר/ה מהחשבון את ${fundName(s(p.id))}`;
     case "paths_solution_open":    return `התעניין/ה בפתרון: ${s(p.solution)}`;
     case "taste_done":             return `השלים/ה ${TASTE_STEP_HE[s(p.step)] ?? s(p.step)} ב${dom(p.domain)}`;

@@ -52,7 +52,7 @@ const VIEW_LABEL: Record<string, string> = {
   plan: "התוכנית שלי",
   money: "החשבון",
   docs: "המסמכים",
-  coord: "לרכזת",
+  coord: "לרכז/ת",
 };
 
 type PlanDoc = { id: string; name: string; have: boolean; locations: string[] };
@@ -95,14 +95,26 @@ export default function PlanPage() {
       if (m0) setTimeout(() => ensureAnchorTasks(m0, localStorage.getItem("plan-inst-backup")), 0);
     } catch { /* ignore */ }
   }, []);
+  /* "להחליף מוסד" (נתי 30.12) — השער נפתח שוב עם הבחירה הקיימת */
+  const [changingInst, setChangingInst] = useState(false);
   function commitInstitution(main: string, backup: string | null) {
+    const prevMain = instMain, prevBackup = instBackup;
     setInstMain(main);
     setInstBackup(backup);
+    setChangingInst(false);
     localStorage.setItem("plan-inst-main", main);
     if (backup) localStorage.setItem("plan-inst-backup", backup);
     else localStorage.removeItem("plan-inst-backup");
-    logEvent("institution_committed", backup ? { main, backup } : { main });
-    ensureAnchorTasks(main, backup);
+    /* החלפה נרשמת באותו אירוע, עם "מה היה" — מפת הרכז/ת קוראת את האחרון ומציגה את ההחלפה */
+    const props: Record<string, string> = backup ? { main, backup } : { main };
+    if (prevMain && (prevMain !== main || (prevBackup ?? null) !== (backup ?? null))) {
+      props.from_main = prevMain;
+      if (prevBackup) props.from_backup = prevBackup;
+    }
+    logEvent("institution_committed", props);
+    /* משימת ההרשמה של מוסד שירד (או שהחליף תפקיד) יורדת — אלא אם כבר בוצעה */
+    const drop = [prevMain !== main ? prevMain : null, prevBackup !== backup ? prevBackup : null].filter((x): x is string => !!x);
+    ensureAnchorTasks(main, backup, drop);
   }
 
   /*
@@ -110,9 +122,9 @@ export default function PlanPage() {
    * מהשורטליסט של שלב 4 — מי שבחר בשער מוסד אחר נשאר בלי משימת הרשמה,
    * והעוגן נפל לדדליין של מלגה. הבחירה בשער מולידה את המשימה.
    */
-  function ensureAnchorTasks(main: string, backup: string | null) {
+  function ensureAnchorTasks(main: string, backup: string | null, drop: string[] = []) {
     setTasks(prev => {
-      const next = [...prev];
+      const next = prev.filter(t => !(t.status !== "done" && drop.some(d => t.id === `r-register-${d}`)));
       const shortOf = (n: string) => n.split(" — ")[0];
       const addIfMissing = (inst: string, isBackup: boolean) => {
         const short = shortOf(inst);
@@ -313,8 +325,29 @@ export default function PlanPage() {
       </div>
 
       <div className="max-w-[560px] w-full mx-auto flex-1 pb-28">
-        {view === "plan" && !instMain && <InstGate onCommit={commitInstitution} />}
-        {view === "plan" && instMain && (
+        {view === "plan" && (!instMain || changingInst) && (
+          <InstGate
+            onCommit={commitInstitution}
+            initialMain={changingInst ? instMain : null}
+            initialBackup={changingInst ? instBackup : null}
+            onCancel={changingInst ? () => setChangingInst(false) : undefined}
+          />
+        )}
+        {view === "plan" && instMain && !changingInst && (
+          <div className="px-4 pt-4">
+            <div className="flex items-center justify-between gap-3 px-4 py-3 rounded-[14px]" style={{ background: "#fff", border: "1px solid rgba(2,62,138,0.14)" }}>
+              <div className="min-w-0">
+                <div className="text-[11px] font-black" style={{ color: "#8a8377" }}>המוסד שלי</div>
+                <div className="text-[14px] font-extrabold truncate" style={{ color: NAVY }}>{instMain.split(" — ")[0]}</div>
+                {instBackup && <div className="text-[12px] truncate" style={{ color: "#6b6558" }}>גיבוי: {instBackup.split(" — ")[0]}</div>}
+              </div>
+              <button onClick={() => setChangingInst(true)} className="shrink-0 text-[12.5px] font-bold px-3 py-2 rounded-xl" style={{ background: "rgba(2,62,138,0.06)", color: NAVY }}>
+                להחליף מוסד
+              </button>
+            </div>
+          </div>
+        )}
+        {view === "plan" && instMain && !changingInst && (
           <PlanView
             m3Done={m3Done}
             anchor={anchor}
@@ -340,7 +373,7 @@ export default function PlanPage() {
         )}
 
         {/* ימים פתוחים — של המוסד שנבחר (מודגש) ושל התוכנית */}
-        {view === "plan" && instMain && <PlanEvents instMain={instMain} />}
+        {view === "plan" && instMain && !changingInst && <PlanEvents instMain={instMain} />}
 
         {view === "money" && <MoneyOnce />}
 
@@ -508,17 +541,23 @@ function Intro({ onStart }: { onStart: () => void }) {
  * החלטה נמדד (plan_inst_gate בלי institution_committed) ועולה לרכזת:
  * יציאה מפגישת נעילה בלי מוסד היא אולי הסיגנל החזק במערכת.
  */
-function InstGate({ onCommit }: { onCommit: (main: string, backup: string | null) => void }) {
+function InstGate({ onCommit, initialMain = null, initialBackup = null, onCancel }: {
+  onCommit: (main: string, backup: string | null) => void;
+  initialMain?: string | null;
+  initialBackup?: string | null;
+  /** במצב "להחליף מוסד" — חזרה בלי שינוי */
+  onCancel?: () => void;
+}) {
   const [shortnames, setShortnames] = useState<string[]>([]);
-  const [main, setMain] = useState<string | null>(null);
-  const [backup, setBackup] = useState<string | null>(null);
+  const [main, setMain] = useState<string | null>(initialMain);
+  const [backup, setBackup] = useState<string | null>(initialBackup);
   const [pickingBackup, setPickingBackup] = useState(false);
   /* חיפוש נפרד לכל רשימה (30.12): חיפוש משותף הופיע בשתיהן כשהיו פתוחות יחד */
   const [qMain, setQMain] = useState("");
   const [qBackup, setQBackup] = useState("");
 
   useEffect(() => {
-    logEvent("plan_inst_gate", {});
+    if (!initialMain) logEvent("plan_inst_gate", {});
     try {
       const sl = JSON.parse(localStorage.getItem("paths-shortlist") ?? "[]") as { name: string }[];
       setShortnames(sl.map(x => x.name));
@@ -544,9 +583,11 @@ function InstGate({ onCommit }: { onCommit: (main: string, backup: string | null
   const Chip = ({ name, fromList, role }: { name: string; fromList?: boolean; role: Role }) => (
     <button
       onClick={() => choose(name, role)}
-      className="w-full rounded-xl px-4 py-3 text-right"
-      style={{ background: "#fff", border: "1px solid rgba(2,62,138,0.14)" }}
+      className="w-full rounded-xl px-4 py-3 text-right flex items-center gap-3 active:scale-[0.99] transition-transform"
+      style={{ background: "#fff", border: "1px solid rgba(2,62,138,0.22)" }}
     >
+      {/* עיגול בחירה — שהשורה תיראה כאפשרות ולא כשורת מידע (30.12) */}
+      <span aria-hidden className="shrink-0 w-[18px] h-[18px] rounded-full" style={{ border: "2px solid rgba(2,62,138,0.35)" }} />
       <span className="text-[13.5px] font-bold" style={{ color: NAVY }}>{name}</span>
       {fromList && (
         <span className="text-[10.5px] font-bold mr-2 px-2 py-0.5 rounded-full" style={{ background: "rgba(251,133,0,0.12)", color: "#92400e" }}>
@@ -584,39 +625,51 @@ function InstGate({ onCommit }: { onCommit: (main: string, backup: string | null
         </p>
       </div>
 
-      {!main ? (
-        <div className="flex flex-col gap-2.5">{options([backup], "main")}</div>
-      ) : (
-        <div className="p-4 rounded-[14px]" style={{ background: "rgba(2,62,138,0.05)", border: "1.5px solid rgba(2,62,138,0.2)" }}>
-          <div className="text-[11px] font-black mb-1" style={{ color: "#8a8377" }}>המוסד שלי</div>
-          <div className="flex items-center justify-between gap-2">
-            <span className="text-[15px] font-extrabold" style={{ color: NAVY }}>{main}</span>
-            <button onClick={() => { setMain(null); setPickingBackup(false); setQBackup(""); }} className="text-[11.5px] font-bold" style={{ color: "rgba(0,0,0,0.4)" }}>החלפה</button>
+      {/* שני חלקים גלויים מההתחלה (30.12): הגיבוי היה מוסתר עד שנבחר ראשי, ואיש לא ידע שהוא קיים */}
+      <section className="flex flex-col gap-2.5">
+        <div className="text-[13px] font-black px-1" style={{ color: NAVY }}>מוסד ראשי</div>
+        {!main ? options([backup], "main") : (
+          <div className="p-4 rounded-[14px]" style={{ background: "rgba(2,62,138,0.05)", border: "1.5px solid rgba(2,62,138,0.2)" }}>
+            <div className="flex items-center justify-between gap-2">
+              <span className="flex items-center gap-3">
+                <span aria-hidden className="shrink-0 w-[18px] h-[18px] rounded-full" style={{ border: `5px solid ${NAVY}` }} />
+                <span className="text-[15px] font-extrabold" style={{ color: NAVY }}>{main}</span>
+              </span>
+              <button onClick={() => { setMain(null); setPickingBackup(false); setQBackup(""); }} className="text-[11.5px] font-bold" style={{ color: "rgba(0,0,0,0.45)" }}>החלפה</button>
+            </div>
           </div>
-        </div>
-      )}
+        )}
+      </section>
 
-      {main && !backup && !pickingBackup && (
-        <button onClick={() => setPickingBackup(true)} className="text-[12.5px] font-bold text-right px-1" style={{ color: NAVY, opacity: 0.75 }}>
-          + יש גם מוסד גיבוי? (לא חובה — יקבל רק את משימת ההרשמה)
-        </button>
-      )}
-      {main && pickingBackup && (
-        <div className="flex flex-col gap-2.5">
-          <div className="text-[12px] font-bold px-1" style={{ color: "#8a8377" }}>גיבוי — אם משהו לא מסתדר עם הראשון</div>
-          {options([main], "backup")}
-          <button onClick={() => setPickingBackup(false)} className="text-[12px] font-bold" style={{ color: "rgba(0,0,0,0.4)" }}>בעצם לא צריך</button>
+      <section className="flex flex-col gap-2.5">
+        <div className="text-[13px] font-black px-1" style={{ color: main ? NAVY : "rgba(0,0,0,0.35)" }}>
+          מוסד גיבוי <span className="font-bold" style={{ color: "#8a8377" }}>· רשות</span>
         </div>
-      )}
-      {backup && (
-        <div className="p-4 rounded-[14px]" style={{ background: "#fff", border: "1px dashed rgba(0,0,0,0.18)" }}>
-          <div className="text-[11px] font-black mb-1" style={{ color: "#8a8377" }}>גיבוי</div>
-          <div className="flex items-center justify-between gap-2">
-            <span className="text-[14px] font-bold" style={{ color: "#5c574e" }}>{backup}</span>
-            <button onClick={() => setBackup(null)} className="text-[11.5px] font-bold" style={{ color: "rgba(0,0,0,0.4)" }}>הסרה</button>
+        {!main ? (
+          <div className="px-4 py-3 rounded-[14px] text-[12.5px]" style={{ background: "rgba(0,0,0,0.03)", border: "1px dashed rgba(0,0,0,0.14)", color: "#8a8377", lineHeight: 1.6 }}>
+            נפתח אחרי שבוחרים מוסד ראשי. אם משהו לא מסתדר עם הראשון — הגיבוי מקבל משימת הרשמה משלו.
           </div>
-        </div>
-      )}
+        ) : backup ? (
+          <div className="p-4 rounded-[14px]" style={{ background: "#fff", border: "1px dashed rgba(0,0,0,0.18)" }}>
+            <div className="flex items-center justify-between gap-2">
+              <span className="flex items-center gap-3">
+                <span aria-hidden className="shrink-0 w-[18px] h-[18px] rounded-full" style={{ border: "5px solid #8a8377" }} />
+                <span className="text-[14px] font-bold" style={{ color: "#5c574e" }}>{backup}</span>
+              </span>
+              <button onClick={() => setBackup(null)} className="text-[11.5px] font-bold" style={{ color: "rgba(0,0,0,0.45)" }}>הסרה</button>
+            </div>
+          </div>
+        ) : pickingBackup ? (
+          <>
+            {options([main], "backup")}
+            <button onClick={() => { setPickingBackup(false); setQBackup(""); }} className="text-[12px] font-bold" style={{ color: "rgba(0,0,0,0.45)" }}>בעצם לא צריך</button>
+          </>
+        ) : (
+          <button onClick={() => setPickingBackup(true)} className="w-full rounded-xl px-4 py-3 text-right text-[13px] font-bold" style={{ background: "#fff", border: "1px dashed rgba(2,62,138,0.3)", color: NAVY }}>
+            + להוסיף מוסד גיבוי
+          </button>
+        )}
+      </section>
 
       <button
         onClick={() => main && onCommit(main, backup)}
@@ -624,8 +677,14 @@ function InstGate({ onCommit }: { onCommit: (main: string, backup: string | null
         className="w-full py-4 rounded-2xl text-white text-[15px] font-black active:scale-[0.98] transition-transform"
         style={{ background: main ? ORANGE : "rgba(0,0,0,0.15)" }}
       >
-        נבנה את התוכנית סביב זה ←
+        {onCancel ? "לשמור את השינוי ←" : "נבנה את התוכנית סביב זה ←"}
       </button>
+      {!main && (
+        <div className="text-[12.5px] text-center -mt-2" style={{ color: "#8a4d00" }}>קודם בוחרים מוסד ראשי, ואז ממשיכים</div>
+      )}
+      {onCancel && (
+        <button onClick={onCancel} className="text-[12.5px] font-bold" style={{ color: "rgba(0,0,0,0.45)" }}>ביטול — להשאיר כמו שהיה</button>
+      )}
       <div className="text-[12px] text-center" style={{ color: "rgba(0,0,0,0.4)" }}>
         הדדליינים של המלגות לא מחכים — טאב ״החשבון״ פתוח גם עכשיו
       </div>
@@ -1278,7 +1337,7 @@ function MoneyView() {
             {inst && inst.tuition && !inst.tuition.includes("מתוקצב") && (
               <div className="text-[12.5px] mt-2.5 p-2.5 rounded-lg" style={{ background: "#fff7ec", color: "#8a4d00", lineHeight: 1.6 }}>
                 שים/י לב: {inst.name.split(" — ")[0]} אינה מוסד מתוקצב — שכר הלימוד בפועל
-                גבוה מהמספר המפוקח שמוצג כאן. המספר המדויק בכרטיס המוסד, וזו שאלה לרכזת.
+                גבוה מהמספר המפוקח שמוצג כאן. המספר המדויק בכרטיס המוסד, וזו שאלה לרכז/ת.
               </div>
             )}
           </>
@@ -1372,7 +1431,7 @@ function HousingCard({ inst, monthly, onMonthly }: {
       <div className="text-[16px] font-extrabold mb-1" style={{ color: NAVY }}>🏠 מגורים — ההחלטה השנייה בגודלה</div>
       <p className="text-[13.5px] mb-3" style={{ color: "#5c574e", lineHeight: 1.65 }}>
         {short} ב{inst.city}{homeCity ? `, ואת/ה מ${homeCity}` : ""} — אז מגורים הם חלק מהחשבון.
-        אין לנו מחיר מעונות מאומת ל{short}, ולכן זו <b>שאלה מצוינת לרכזת וליום הפתוח</b>:
+        אין לנו מחיר מעונות מאומת ל{short}, ולכן זו <b>שאלה מצוינת לרכז/ת וליום הפתוח</b>:
         כמה עולים המעונות, ומה עדיפות הקבלה אליהם. חלק מהמלגות (כמו יואל בבר-אילן) כוללות סיוע במגורים.
       </p>
       <div className="text-[12.5px] font-bold mb-2" style={{ color: "#8a8377" }}>מה התכנון שלך? (אפשר לשנות בכל רגע)</div>
@@ -1983,7 +2042,7 @@ function RejectedView({ id, onUndo, onBack }: { id: string; onUndo: () => void; 
       </div>
 
       <div className="p-4 rounded-2xl" style={{ background: "#eef8f3", border: "1px solid #cfe9dd" }}>
-        <div className="text-[15px] font-extrabold mb-1" style={{ color: "#08694c" }}>שווה לספר לרכזת</div>
+        <div className="text-[15px] font-extrabold mb-1" style={{ color: "#08694c" }}>שווה לספר לרכז/ת</div>
         <div className="text-[14px]" style={{ color: "#17614a", lineHeight: 1.55 }}>
           לפעמים יש מסלול נוסף שלא מפורסם, או הגשה מחדש במחזור הבא. היא תדע.
         </div>
