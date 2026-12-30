@@ -825,6 +825,8 @@ export default function PathsPage() {
   const [meetingBooked, setMeetingBooked] = useState(false);
   /** ציוני העניין מכלי עיבוד החוויה בשלב 3 */
   const [domainInterest, setDomainInterest] = useState<Partial<Record<Domain, number>>>({});
+  /* הטעימות שהושלמו (הגיע/ה לשאלון החוויה) — גם בלי ציון עניין. אותה הגדרה כמו נעילת פגישה 2 */
+  const [tastedDomains, setTastedDomains] = useState<Domain[]>([]);
   const [domainChoice, setDomainChoice] = useState<"one" | "two" | "open" | null>(null);
   const [chosenDomain, setChosenDomain] = useState<Domain | null>(null);
   // הבחירה המפורשת מהשער — עד שניים. מקור האמת החדש; השדות הוותיקים נשמרים כגישור
@@ -983,6 +985,7 @@ export default function PathsPage() {
         } catch { /* ignore */ }
       });
       setDomainInterest(interest);
+      setTastedDomains(completedTastes(localStorage).filter(d => d in DOMAIN_LABEL) as Domain[]);
 
       const savedChoice = localStorage.getItem("paths-domain-choice");
       if (savedChoice === "one" || savedChoice === "two" || savedChoice === "open") setDomainChoice(savedChoice);
@@ -1172,11 +1175,16 @@ export default function PathsPage() {
     if (domainChoice === "one" && chosenDomain) {
       return [{ id: chosenDomain, interest: domainInterest[chosenDomain] ?? 0 }];
     }
-    const scored = (Object.keys(DOMAIN_LABEL) as Domain[])
-      .filter(d => domainInterest[d] !== undefined)
+    /*
+      30.12 (נתי): רק תחום עם ציון עניין נכנס — וטעימה נספרת שלמה כבר כשמגיעים לשאלון החוויה, גם בלי
+      לענות. מי שטעם/ה שניים וענה/תה על אחד ראה/תה רק אותו, כאילו האפליקציה בחרה בשבילו/ה.
+      עכשיו: כל טעימה שהושלמה + כל תחום עם ציון, ממוינים לפי העניין (בלי ציון = בסוף).
+    */
+    const ids = [...new Set([...(Object.keys(DOMAIN_LABEL) as Domain[]).filter(d => domainInterest[d] !== undefined), ...tastedDomains])];
+    const scored = ids
       .map(d => ({ id: d, interest: domainInterest[d] ?? 0 }))
       .sort((a, b) => b.interest - a.interest);
-    return scored.slice(0, domainChoice === "two" ? 2 : 3);
+    return scored.slice(0, domainChoice === "two" ? 2 : Math.max(3, tastedDomains.length));
   })();
 
   /** התחום המוצג — הנבחר, או המעניין ביותר כברירת מחדל */
@@ -2031,6 +2039,15 @@ export default function PathsPage() {
             />
           ) : shown ? (
             <div className="mb-8 mx-auto w-full max-w-[390px] md:max-w-[640px]">
+              {/* לפני שנבחר כיוון — אומרים שזו תצוגה ולא בחירה (30.12): "בחר לי את QA" */}
+              {pickedDomains.length === 0 && !chosenDomain && (
+                <div className="text-[12.5px] mb-3 leading-[1.7]" style={{ color: "rgba(0,0,0,0.55)" }}>
+                  {topDomains.length > 1
+                    ? "לפי הטעימות שלך — אפשר לעבור בין התחומים."
+                    : "לפי הטעימה שלך."}
+                  {prepMode ? " את הכיוון עצמו בוחרים יחד בפגישה 2." : ""}
+                </div>
+              )}
               {/* Switcher — one domain on screen at a time, the others a tap away */}
               {topDomains.length > 1 && (
                 <div className="flex gap-2 mb-4 overflow-x-auto pb-1">
