@@ -753,13 +753,13 @@ function PlanView({
       {/*
         המסך אומר מה פתוח ומה נסגר בפגישה, במקום להיראות כאילו
         הכל פתוח. זה ההפך מ-"אתה עוד לא מוכן": הדחוף נמסר לו עכשיו,
-        ומה שקובע נשמר לרכזת.
+        ומה שקובע נשמר לרכז/ת.
       */}
       {!m3Done && (
         <div className="mx-4 mb-3 px-4 py-3 rounded-2xl text-[13px] leading-[1.7]"
           style={{ background: "rgba(251,133,0,0.08)", border: "1px solid rgba(251,133,0,0.25)", color: "#8a4d00" }}>
           <span className="font-black">המלגות פתוחות עכשיו</span> — לחלקן יש תאריך אחרון, ולא כדאי לחכות לפגישה.
-          {" "}את ההרשמה עצמה סוגרים יחד עם הרכזת בפגישה — רישום למוסד הלא נכון עולה כסף וזמן לתקן.
+          {" "}את ההרשמה עצמה סוגרים יחד עם הרכז/ת בפגישה — רישום למוסד הלא נכון עולה כסף וזמן לתקן.
         </div>
       )}
 
@@ -785,7 +785,7 @@ function PlanView({
           )}
           {!m3Done && anchor.area === "registration" && (
             <div className="text-[13px] px-3 py-2 rounded-lg" style={{ background: "rgba(255,255,255,0.12)", color: "#ffd9a8", lineHeight: 1.6 }}>
-              את זה סוגרים בפגישה עם הרכזת. עד אז — שווה לבדוק מה צריך להביא ומה מועדי ההרשמה, אבל לא להירשם לבד.
+              את זה סוגרים בפגישה עם הרכז/ת. עד אז — שווה לבדוק מה צריך להביא ומה מועדי ההרשמה, אבל לא להירשם לבד.
             </div>
           )}
           <div className="flex gap-2.5">
@@ -1121,7 +1121,7 @@ function HoursAccount({ picked }: { picked: string[] }) {
       {tight && (
         <div className="mt-3 p-3 rounded-xl text-[12.5px]" style={{ background: "rgba(220,38,38,0.05)", color: "#991b1b", lineHeight: 1.7 }}>
           <b>שים/י לב:</b> אמרת שיש לך כ-{freeHours} שעות בשבוע ללימודים, וההתחייבויות
-          האלה לוקחות כ-{weekly}. זה אפשרי — אבל כדאי לדבר על זה עם הרכזת לפני שמגישים,
+          האלה לוקחות כ-{weekly}. זה אפשרי — אבל כדאי לדבר על זה עם הרכז/ת לפני שמגישים,
           ולא באמצע השנה.
         </div>
       )}
@@ -1272,7 +1272,7 @@ function MoneyView() {
           </div>
         )}
         {f.status === "needs-check" && (
-          <div className="text-[12.5px] mt-2" style={{ color: "#8a8377" }}>⚠︎ הפרטים לא אומתו מול הגוף עצמו — לשאול את הרכזת</div>
+          <div className="text-[12.5px] mt-2" style={{ color: "#8a8377" }}>⚠︎ הפרטים לא אומתו מול הגוף עצמו — לשאול את הרכז/ת</div>
         )}
         {!on && !dimmed && (
           <div className="text-[11.5px] mt-2 font-bold" style={{ color: NAVY, opacity: 0.6 }}>לחיצה מוסיפה לחשבון +</div>
@@ -1406,7 +1406,7 @@ function MoneyView() {
 
       <div className="p-4 rounded-[14px] text-[13px]" style={{ background: "#f6f3ec", border: `1px solid ${BORDER}`, color: "#5c574e", lineHeight: 1.6 }}>
         הרשימה הזו חלקית — יש מלגות שלא מצאנו, ותנאים משתנים משנה לשנה. אם שמעת על
-        מלגה שלא מופיעה כאן, זה לא אומר שהיא לא קיימת. שווה לשאול את הרכזת.
+        מלגה שלא מופיעה כאן, זה לא אומר שהיא לא קיימת. שווה לשאול את הרכז/ת.
       </div>
     </div>
   );
@@ -1526,7 +1526,7 @@ function MonthSim({ gap, track, housing }: { gap: number; track: string; housing
         <Row label={net < 0 ? "הפער החודשי לכסות" : "נשאר ביד"} value={`${Math.abs(net).toLocaleString("he-IL")} ₪`} bold tone={net < 0 ? "#b91c1c" : GREEN} />
         <div className="text-[12.5px] p-2.5 rounded-lg" style={{ background: "#fff7ec", color: "#8a4d00", lineHeight: 1.65 }}>
           פער זה לא סוף הדרך — זו רשימת השאלות לפגישה: אילו מלגות קיום קיימות,
-          מה מותר לממן מהפיקדון האישי, ואיזו עבודה מסתדרת עם המערכת. הרכזת עוברת על זה כל יום.
+          מה מותר לממן מהפיקדון האישי, ואיזו עבודה מסתדרת עם המערכת. הרכז/ת עובר/ת על זה כל יום.
         </div>
       </div>
     </div>
