@@ -540,10 +540,10 @@ function EnrollNudge({ short }: { short: string }) {
         {open && (
           <Link
             href="/enroll"
-            className="rounded-full px-4 py-3 text-[13px] font-bold"
-            style={{ background: NAVY, color: "#fff", boxShadow: "0 6px 20px rgba(2,62,138,0.35)" }}
+            className="rounded-2xl px-4 py-2.5 text-[13px] font-bold leading-snug"
+            style={{ background: "#fff", color: NAVY, border: `1.5px solid ${NAVY}`, boxShadow: "0 6px 20px rgba(0,0,0,0.2)", maxWidth: "calc(100vw - 96px)" }}
           >
-            נרשמת ל{short}? לשלב האחרון ←
+            נרשמת ל{short}? <span style={{ color: ORANGE }}>לשלב האחרון ←</span>
           </Link>
         )}
         <button
