@@ -77,7 +77,7 @@ export default function EnrollPage() {
             מהודעת SMS ראשונה ועד אישור לימודים ביד — עברת את כל הדרך,
             ועכשיו מתחיל החלק שבשבילו עשינו את הכל.
             <br /><br />
-            <b>וחשוב שתדע/י: זה לא שלום.</b> הרכזת נשארת איתך גם בלימודים,
+            <b>וחשוב שתדע/י: זה לא שלום.</b> הרכז/ת נשאר/ת איתך גם בלימודים,
             כל מה שפתחת באפליקציה נשאר פתוח — המלגות, החשבון, המשימות —
             ואפשר לחזור ולהיעזר בכל שלב, מתי שתרצה/י.
           </p>
@@ -107,8 +107,9 @@ export default function EnrollPage() {
               להחליף בגרסה עדכנית
               <input type="file" accept="image/*,.pdf" onChange={onFile} className="hidden" />
             </label>
-            <Link href="/" className="w-full py-3.5 rounded-2xl text-[15px] font-black" style={{ background: ORANGE, color: "#fff" }}>
-              למסע — שלב 6 ✓
+            {/* 30.12: היה href="/" — ודף הבית מחזיר למיקום האחרון, כלומר למסך הזה עצמו. המסע המלא, עם כל השלבים ✓ */}
+            <Link href="/journey" className="w-full py-3.5 rounded-2xl text-[15px] font-black" style={{ background: ORANGE, color: "#fff" }}>
+              לראות את כל המסע שעברת ←
             </Link>
           </div>
           <StudentCheckin />
@@ -133,7 +134,7 @@ export default function EnrollPage() {
           </label>
           {state === "error" && (
             <div className="text-[12.5px] mt-3 font-bold text-center" style={{ color: "#b91c1c" }}>
-              ההעלאה נכשלה — נסה/י שוב, ואם זה חוזר ספר/י לרכזת. המסמך לא אבד לך.
+              ההעלאה נכשלה — נסה/י שוב, ואם זה חוזר ספר/י לרכז/ת. המסמך לא אבד לך.
             </div>
           )}
           <div className="text-[12.5px] leading-[1.7] mt-6 text-center" style={{ color: "rgba(0,0,0,0.4)" }}>
