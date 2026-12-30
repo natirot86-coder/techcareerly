@@ -395,7 +395,7 @@ export default function PlanPage() {
         </div>
       </div>
 
-      <div className="max-w-[560px] w-full mx-auto flex-1 pb-28">
+      <div className="max-w-[560px] w-full mx-auto flex-1 pb-40">
         {view === "plan" && (!instMain || changingInst) && (
           <InstGate
             onCommit={commitInstitution}
@@ -1230,13 +1230,14 @@ function TaskDetails({ task, showNote, canDelete, onRemove, onSetDate, onLink }:
 
   return (
     <div className="mt-1.5 p-3 rounded-xl flex flex-col gap-2" style={{ background: "#faf8f3", border: `1px solid ${BORDER}` }}>
-      {showNote && task.note && (
+      {/* ההערה של משימת מלגה היא בדרך כלל "מה זה" או "שימו לב" — לא מציגים פעמיים */}
+      {showNote && task.note && task.note !== f?.what && task.note !== f?.catch && (
         <div className="text-[13px]" style={{ color: "#5c574e", lineHeight: 1.6 }}>{task.note}</div>
       )}
 
       {f && (
         <>
-          {f.what && <DetailLine label="מה זה">{f.what}</DetailLine>}
+          {f.what && (showNote || task.note !== f.what) && <DetailLine label="מה זה">{f.what}</DetailLine>}
           {f.who && <DetailLine label="למי">{f.who}</DetailLine>}
           {(f.amount || f.amountNote) && (
             <DetailLine label="סכום">
@@ -1246,8 +1247,13 @@ function TaskDetails({ task, showNote, canDelete, onRemove, onSetDate, onLink }:
           {f.covers && f.covers.length > 0 && <DetailLine label="מה מכסה">{f.covers.join(" · ")}</DetailLine>}
           {f.windowNote && <DetailLine label="מתי">{f.windowNote}</DetailLine>}
           {f.annualHours ? <DetailLine label="התחייבות">{f.annualHours} שעות התנדבות בשנה</DetailLine> : null}
-          {f.docs.length > 0 && <DetailLine label="מה צריך להגיש">{f.docs.join(" · ")}</DetailLine>}
-          {f.catch && <DetailLine label="שימו לב">{f.catch}</DetailLine>}
+          {f.docs.length > 0 && (
+            <DetailLine label="מה צריך להגיש">
+              {/* הקודים מתורגמים מ-DOC_CATALOG — עד 30.12 הוצגו "id · discharge" */}
+              {f.docs.map(d => DOC_CATALOG.find(c => c.id === d)?.name ?? d).join(" · ")}
+            </DetailLine>
+          )}
+          {f.catch && (showNote || task.note !== f.catch) && <DetailLine label="שימו לב">{f.catch}</DetailLine>}
         </>
       )}
 
