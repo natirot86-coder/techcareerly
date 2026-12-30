@@ -239,9 +239,9 @@ function JourneyRail() {
       className="journey-rail hidden min-[1200px]:flex fixed right-0 top-14 bottom-0 w-[225px] flex-col gap-1.5 p-5 overflow-y-auto z-40"
       style={{ background: "linear-gradient(180deg, #023e8a 0%, #03318f 100%)", fontFamily: "'Heebo', sans-serif" }}
     >
-      <Link href="/journey" className="flex items-baseline justify-between gap-2 text-[11px] font-black tracking-wide mb-1" style={{ color: "rgba(255,255,255,0.6)" }}>
+      <Link href="/journey" className="flex flex-col gap-0.5 text-[11px] font-black tracking-wide mb-1" style={{ color: "rgba(255,255,255,0.6)" }}>
         <span>המסע שלך · {railNow > 1 ? `${railNow - 1} מתוך ${railStages.length} מאחוריך` : `${railStages.length} שלבים`}</span>
-        <span style={{ color: "#fff" }}>למסע ←</span>
+        <span style={{ color: "#fff", textDecoration: "underline", textUnderlineOffset: 3 }}>לכל המסע ←</span>
       </Link>
       {railStages.map(st => {
         const done = st.n < railNow;
