@@ -150,7 +150,7 @@ function buildStages(events: AppEvent[] = []): { stages: Stage[]; current: numbe
         { label: "בחרת אילו מלגות להכניס לחשבון", done: ((json("plan-picked") ?? []) as unknown[]).length > 0, href: "/plan?view=money" },
         /* יום פתוח במוסד שנבחר — רשות: לא נספר בפס, ונעלם כשעבר */
         ...(openDay && instMain
-          ? [{ label: `יום פתוח ב${short(instMain)}`, sub: dayOf(openDay.starts_at), done: false, optional: true, href: "/plan" }]
+          ? [{ label: "יום פתוח במוסד שלך", sub: dayOf(openDay.starts_at), done: false, optional: true, href: "/plan" }]
           : []),
         /* משימת ההרשמה למוסד שנבחר: "סיימתי" בתוכנית עוד אינו אישור — נשאר להעלות אותו */
         {
