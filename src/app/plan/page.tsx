@@ -128,7 +128,17 @@ export default function PlanPage() {
       const shortOf = (n: string) => n.split(" — ")[0];
       const addIfMissing = (inst: string, isBackup: boolean) => {
         const short = shortOf(inst);
-        if (next.some(t => t.area === "registration" && t.title.includes(short))) return;
+        const existing = next.find(t => t.area === "registration" && t.title.includes(short));
+        /*
+          30.12: למוסד הראשי — משימת "לבדוק תאריך אחרון" מהרשימה הקצרה של שלב 4 מוחלפת במשימת
+          "להירשם". עד היום היא חסמה את יצירת העוגן, ודווקא המוסד הראשי קיבל את הנוסח של הגיבוי.
+        */
+        let carry: Partial<PlanTask> = {};
+        if (existing) {
+          if (isBackup || existing.status === "done" || existing.id === `r-register-${inst}`) return;
+          carry = { openCount: existing.openCount, due: existing.due };
+          next.splice(next.indexOf(existing), 1);
+        }
         next.unshift({
           id: `r-register-${inst}`,
           title: isBackup ? `${short} (גיבוי) — לבדוק תאריך אחרון להרשמה` : `להירשם ל${short} — זו המשימה שהכול תלוי בה`,
@@ -138,6 +148,7 @@ export default function PlanPage() {
           status: "open",
           openCount: 0,
           doneAt: null,
+          ...carry,
         } as PlanTask);
       };
       if (backup) addIfMissing(backup, true);
@@ -339,6 +350,7 @@ export default function PlanPage() {
             initialMain={changingInst ? instMain : null}
             initialBackup={changingInst ? instBackup : null}
             onCancel={changingInst ? () => setChangingInst(false) : undefined}
+            m3Done={m3Done}
           />
         )}
         {view === "plan" && instMain && !changingInst && (
@@ -547,8 +559,10 @@ function Intro({ onStart }: { onStart: () => void }) {
  * החלטה נמדד (plan_inst_gate בלי institution_committed) ועולה לרכזת:
  * יציאה מפגישת נעילה בלי מוסד היא אולי הסיגנל החזק במערכת.
  */
-function InstGate({ onCommit, initialMain = null, initialBackup = null, onCancel }: {
+function InstGate({ onCommit, initialMain = null, initialBackup = null, onCancel, m3Done = true }: {
   onCommit: (main: string, backup: string | null) => void;
+  /** לפני פגישה 3 השער מנוסח ככיוון ולא כהחלטה (30.12) — "יצאת מפגישת הנעילה" נאמר למי שעוד לא היה בה */
+  m3Done?: boolean;
   initialMain?: string | null;
   initialBackup?: string | null;
   /** במצב "להחליף מוסד" — חזרה בלי שינוי */
@@ -624,10 +638,11 @@ function InstGate({ onCommit, initialMain = null, initialBackup = null, onCancel
   return (
     <div className="pt-4 px-4 pb-6 flex flex-col gap-4">
       <div className="px-1">
-        <h1 className="text-[22px] font-extrabold" style={{ color: NAVY }}>עם מה יוצאים לדרך?</h1>
+        <h1 className="text-[22px] font-extrabold" style={{ color: NAVY }}>{m3Done ? "עם מה יוצאים לדרך?" : "לאיזה מוסד הכי קרוב לך עכשיו?"}</h1>
         <p className="text-[15px] mt-1.5" style={{ color: "#5c574e", lineHeight: 1.6 }}>
-          יצאת מפגישת הנעילה עם מוסד — נסמן אותו, וכל התוכנית תיבנה סביבו:
-          ההרשמה, המלגות והחשבון.
+          {m3Done
+            ? "יצאת מפגישת הנעילה עם מוסד — נסמן אותו, וכל התוכנית תיבנה סביבו: ההרשמה, המלגות והחשבון."
+            : "מסמנים כיוון, כדי שהמלגות והחשבון יתאימו לו כבר עכשיו. את הבחירה הסופית סוגרים בפגישה עם הרכז/ת, ואפשר להחליף מוסד בכל רגע."}
         </p>
       </div>
 
