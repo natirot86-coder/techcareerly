@@ -353,6 +353,20 @@ export default function PlanPage() {
                 להחליף מוסד
               </button>
             </div>
+            {/*
+              קו הסיום (נתי 25.8) — רק אחרי שער המוסד ורק כל עוד האישור לא הועלה.
+              30.12: היה צף (fixed) וכיסה את התוכן בגלילה — עכשיו בתוך הדף, צמוד למוסד שהוא שייך אליו.
+            */}
+            {typeof window !== "undefined" && !localStorage.getItem("enrollment-doc-path") && (
+              <Link
+                href="/enroll"
+                className="mt-2 flex items-center justify-between gap-3 rounded-[14px] px-4 py-3"
+                style={{ background: "rgba(2,62,138,0.06)", border: "1px solid rgba(2,62,138,0.14)", color: NAVY }}
+              >
+                <span className="text-[13px] font-bold leading-snug">🎓 נרשמת ל{instMain.split(" — ")[0]}? עדכן/י אותנו — ועבור/י לשלב 6</span>
+                <span className="text-[15px] shrink-0">←</span>
+              </Link>
+            )}
           </div>
         )}
         {view === "plan" && instMain && !changingInst && (
@@ -441,22 +455,6 @@ export default function PlanPage() {
             setSheet(false);
           }}
         />
-      )}
-
-      {/*
-        קו הסיום — נוכחות קבועה אבל מודעת-שלב (נתי 25.8): מופיע רק אחרי
-        שער המוסד ורק כל עוד האישור לא הועלה. לא צועקים על מי שזה עוד
-        לא רלוונטי לו — פעולה אחת לכל מסך.
-      */}
-      {instMain && typeof window !== "undefined" && !localStorage.getItem("enrollment-doc-path") && (
-        <Link
-          href="/enroll"
-          className="fixed bottom-[76px] right-4 left-4 max-w-[560px] mx-auto flex items-center justify-between gap-3 rounded-2xl px-4 py-3 z-40"
-          style={{ background: NAVY, color: "#fff", boxShadow: "0 6px 24px rgba(2,62,138,0.35)" }}
-        >
-          <span className="text-[13.5px] font-bold leading-snug">נרשמת ללימודים? עדכן/י אותנו — ועבור/י לשלב 6 🎓</span>
-          <span className="text-[16px] shrink-0">←</span>
-        </Link>
       )}
 
       <BottomNav />
