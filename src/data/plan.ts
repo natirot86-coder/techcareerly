@@ -81,13 +81,15 @@ export const DOC_CATALOG: DocDef[] = [
 
 // ─── משימות ───────────────────────────────────────────────────────────────────
 
-export type TaskArea = "scholarship" | "registration" | "housing" | "money";
+/* personal (30.12) — משימה שהמשתתף/ת הוסיף/ה. עד היום היא נשמרה כ"הרשמה" ונדחפה לעוגן */
+export type TaskArea = "scholarship" | "registration" | "housing" | "money" | "personal";
 
 export const AREA_LABEL: Record<TaskArea, string> = {
   scholarship: "מלגות",
   registration: "הרשמה",
   housing: "מגורים",
   money: "כסף",
+  personal: "שלי",
 };
 
 export type PlanTask = {
@@ -96,8 +98,13 @@ export type PlanTask = {
   /** ההקשר. למה זה חשוב, או מה המלכודת */
   note?: string;
   area: TaskArea;
-  /** ISO. null = אין דדליין */
+  /** ISO. null = אין דדליין. במשימה שנוצרה ממועד רשמי (s-*) — נעול: לא משתנה מהמסך */
   due: string | null;
+  /**
+   * "מתי אני עושה את זה" (30.12) — תאריך אישי, לצד המועד הרשמי ולא במקומו. קובע את החודש
+   * שבו המשימה מוצגת. נשמר בתוך plan-tasks, שמסתנכרן ל-candidate_state — עובר בין מכשירים.
+   */
+  plannedAt?: string | null;
   source: "generated" | "user";
   status: "open" | "done";
   /**

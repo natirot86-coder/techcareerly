@@ -220,6 +220,7 @@ function taskName(id: string): string {
   if (id.startsWith("s-close-")) return "להגיש ל" + fundName(id.slice(8));
   if (id.startsWith("s-open-")) return "ההרשמה ל" + fundName(id.slice(7)) + " נפתחת";
   if (id.startsWith("r-check-")) return "בירור הרשמה מול " + id.slice(8).split(" — ")[0];
+  if (id.startsWith("r-register-")) return "להירשם ל" + id.slice(11).split(" — ")[0];
   if (id === "m-math") return "לראות את החשבון";
   if (id === "h-commute") return "לבדוק את הנסיעה";
   return id;
@@ -262,6 +263,15 @@ function describe(e: Ev): string {
       : `סיים/ה את שלב המסלולים — אחרי שבירר/ה ${s(p.researched)} מוסדות`;
     case "plan_money_opened":      return "פתח/ה את מסך החשבון";
     case "plan_task_open":         return `חזר/ה למשימה "${taskName(s(p.task))}" — פעם ${s(p.count)}`;
+    /* 30.12 — מחיקה, תאריך וקישור במשימות שלב 5 */
+    case "plan_task_removed":      return `${s(p.reason) === "irrelevant" ? "סימן/ה כ״כבר לא רלוונטית״" : "מחק/ה"} את המשימה "${s(p.title) || taskName(s(p.task))}"${Number(p.opens) >= 2 ? ` — אחרי ${s(p.opens)} פתיחות` : ""}`;
+    case "plan_task_date": {
+      const d = s(p.date) ? s(p.date).split("-").reverse().slice(0, 2).map(Number).join(".") : "";
+      const name = s(p.title) || taskName(s(p.task));
+      if (!d) return `הסיר/ה את התאריך מהמשימה "${name}"`;
+      return s(p.kind) === "planned" ? `קבע/ה מתי לעשות את "${name}": ${d}` : `שינה/תה תאריך למשימה "${name}": ${d}`;
+    }
+    case "plan_task_link":         return `פתח/ה את הקישור במשימה "${s(p.title) || taskName(s(p.task))}"`;
     case "paths_domain_gate":      return "הגיע/ה לשער בחירת הכיוון";
     case "domain_committed":       return `בחר/ה כיוון: ${s(p.domains).split(",").map(dom).join(" + ")}`;
     case "domain_switch":          return `החליף/ה תחום פעיל ל${dom(p.to)}`;

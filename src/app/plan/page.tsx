@@ -37,6 +37,7 @@ import {
   nextOccurrence, windowOpenNow, MONTHS, EXCLUSIONS, type PlanTask, type TaskArea, type Scholarship,
 } from "@/data/plan";
 import { INSTITUTIONS } from "@/data/institutions";
+import { freshness } from "@/lib/freshness";
 
 
 const NAVY = "#023e8a";
@@ -65,6 +66,25 @@ const LS = {
   intro: "plan-intro-seen",
   sent: "plan-last-sent",
 };
+
+/* ── משימות: מועד רשמי, תאריך אישי, עבר המועד (30.12) ─────────────────────── */
+const ymd = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+const isoDay = (iso: string) => ymd(new Date(iso));
+const fmtDay = (iso: string) => { const d = new Date(iso); return `${d.getDate()}.${d.getMonth() + 1}`; };
+/** משימה שנוצרה ממועד רשמי של מלגה — התאריך שלה נעול */
+const isOfficial = (t: PlanTask) => t.source === "generated" && !!t.due && t.id.startsWith("s-");
+/** התאריך שקובע את מקום המשימה: האישי אם נקבע, אחרת המועד */
+const whenOf = (t: PlanTask) => t.plannedAt || t.due;
+const isOverdue = (t: PlanTask) => { const w = whenOf(t); return !!w && isoDay(w) < ymd(); };
+function fundingOf(t: PlanTask): Scholarship | null {
+  const m = t.id.match(/^s-(?:open|close|sign)-(.+)$/);
+  return m ? SCHOLARSHIPS.find(f => f.id === m[1]) ?? null : null;
+}
+function instOf(t: PlanTask) {
+  if (t.area !== "registration") return null;
+  const name = t.id.replace(/^r-(?:register|check)-/, "");
+  return INSTITUTIONS.find(i => i.name === name) ?? null;
+}
 
 function read<T>(key: string, fallback: T): T {
   try {
@@ -182,6 +202,11 @@ export default function PlanPage() {
       t = buildPlan(quiz, shortlist);
       localStorage.setItem(LS.tasks, JSON.stringify(t));
     }
+    /* משימות שהמשתתף/ת הוסיף/ה נשמרו כ"הרשמה" ונדחפו לעוגן (עד 30.12) — "להוציא: X" מהמסמכים כן שייכות להרשמה */
+    if (t.some(x => x.source === "user" && x.area === "registration" && !x.title.startsWith("להוציא:"))) {
+      t = t.map(x => (x.source === "user" && x.area === "registration" && !x.title.startsWith("להוציא:") ? { ...x, area: "personal" as TaskArea } : x));
+      localStorage.setItem(LS.tasks, JSON.stringify(t));
+    }
     setTasks(t);
     setDocs(read<PlanDoc[]>(LS.docs, []));
     setApps(read<Record<string, AppStatus>>(LS.apps, {}));
@@ -239,8 +264,10 @@ export default function PlanPage() {
       const reg = open.find(t => t.area === "registration" && t.title.includes(short));
       if (reg) return reg;
     }
-    const withDue = open.filter(t => t.due).sort((a, b) => (a.due! < b.due! ? -1 : 1));
-    return withDue[0] ?? open[0] ?? null;
+    /* משימה שעבר המועד שלה לא הופכת ל"הכי דחוף" — היא מחכה להחלטה בקבוצה שלה */
+    const live = open.filter(t => !isOverdue(t));
+    const dated = live.filter(t => whenOf(t)).sort((a, b) => (whenOf(a)! < whenOf(b)! ? -1 : 1));
+    return dated[0] ?? live[0] ?? null;
   }, [open, instMain]);
 
   const toggle = (id: string) =>
@@ -286,15 +313,40 @@ export default function PlanPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ready, anchor]);
 
-  const remove = (id: string) => saveTasks(tasks.filter(t => t.id !== id));
+  /*
+    מחיקה אינה שקטה (נתי 30.12): המשימה המפחידה היא זו שהכי קל למחוק, ומחיקה שקטה הייתה
+    מעלימה בדיוק את הסיגנל. נרשמת עם מספר הפתיחות, והרכז/ת רואה אותה בציר.
+  */
+  const remove = (id: string, reason: "deleted" | "irrelevant" = "deleted") => {
+    const t = tasks.find(x => x.id === id);
+    if (t) logEvent("plan_task_removed", { task: id, title: t.title.slice(0, 80), area: t.area, reason, opens: String(t.openCount ?? 0) });
+    saveTasks(tasks.filter(x => x.id !== id));
+  };
 
-  /** "אחר כך" — דוחה את המשימה ליום הבא, והעוגן עובר לבאה בתור */
+  /** במועד רשמי — רק "מתי אני עושה את זה"; במשימה אחרת — התאריך עצמו */
+  const setTaskDate = (id: string, date: string | null) => {
+    const t = tasks.find(x => x.id === id);
+    if (!t) return;
+    const iso = date ? new Date(`${date}T12:00:00`).toISOString() : null;
+    const official = isOfficial(t);
+    saveTasks(tasks.map(x => (x.id !== id ? x : official ? { ...x, plannedAt: iso } : { ...x, due: iso, plannedAt: null })));
+    logEvent("plan_task_date", { task: id, title: t.title.slice(0, 80), kind: official ? "planned" : "due", date: date ?? "" });
+  };
+
+  /* לחיצה על קישור אינה ביצוע — "פתח/ה את האתר ולא סימן/ה" הוא משפט לרכז/ת */
+  const linkClick = (t: PlanTask) => logEvent("plan_task_link", { task: t.id, title: t.title.slice(0, 80), area: t.area });
+
+  /**
+   * "אחר כך" — דוחה את המשימה ביום, והעוגן עובר לבאה בתור.
+   * ⚠️ 30.12: עד היום זה הזיז את **המועד הרשמי** עצמו. עכשיו רק את התאריך האישי, ולא אחרי המועד.
+   */
   const snooze = (id: string) => {
     const t = tasks.find(x => x.id === id);
     if (!t) return;
-    const base = t.due ? new Date(t.due) : new Date();
+    const base = new Date(Math.max(Date.now(), t.plannedAt ? +new Date(t.plannedAt) : 0));
     base.setDate(base.getDate() + 1);
-    saveTasks(tasks.map(x => (x.id === id ? { ...x, due: base.toISOString() } : x)));
+    if (t.due && isOfficial(t) && base > new Date(t.due)) base.setTime(+new Date(t.due));
+    saveTasks(tasks.map(x => (x.id === id ? { ...x, plannedAt: base.toISOString() } : x)));
   };
 
   if (!ready) return <div style={{ background: SURFACE, minHeight: "100vh" }} />;
@@ -365,20 +417,6 @@ export default function PlanPage() {
                 להחליף מוסד
               </button>
             </div>
-            {/*
-              קו הסיום (נתי 25.8) — רק אחרי שער המוסד ורק כל עוד האישור לא הועלה.
-              30.12: היה צף (fixed) וכיסה את התוכן בגלילה — עכשיו בתוך הדף, צמוד למוסד שהוא שייך אליו.
-            */}
-            {typeof window !== "undefined" && !localStorage.getItem("enrollment-doc-path") && (
-              <Link
-                href="/enroll"
-                className="mt-2 flex items-center justify-between gap-3 rounded-[14px] px-4 py-3"
-                style={{ background: "rgba(2,62,138,0.06)", border: "1px solid rgba(2,62,138,0.14)", color: NAVY }}
-              >
-                <span className="text-[13px] font-bold leading-snug">🎓 נרשמת ל{instMain.split(" — ")[0]}? עדכן/י אותנו — ועבור/י לשלב 6</span>
-                <span className="text-[15px] shrink-0">←</span>
-              </Link>
-            )}
           </div>
         )}
         {view === "plan" && instMain && !changingInst && (
@@ -395,11 +433,13 @@ export default function PlanPage() {
             onOpen={noteOpen}
             onRemove={remove}
             onSnooze={snooze}
+            onSetDate={setTaskDate}
+            onLink={linkClick}
             onMoney={() => setView("money")}
-            onAdd={(title, area) =>
+            onAdd={(title, date) =>
               saveTasks([
                 ...tasks,
-                { id: `u-${Date.now()}`, title, area, due: null, source: "user", status: "open" },
+                { id: `u-${Date.now()}`, title, area: "personal", due: date ? new Date(`${date}T12:00:00`).toISOString() : null, source: "user", status: "open" },
               ])
             }
             onIntro={() => setView("intro")}
@@ -469,8 +509,54 @@ export default function PlanPage() {
         />
       )}
 
+      {instMain && !changingInst && typeof window !== "undefined" && !localStorage.getItem("enrollment-doc-path") && (
+        <EnrollNudge short={instMain.split(" — ")[0]} />
+      )}
+
       <BottomNav />
     </div>
+  );
+}
+
+/*
+  קו הסיום (נתי 25.8 · 30.12) — רק אחרי שער המוסד ורק כל עוד האישור לא הועלה.
+  היה פס צף שכיסה טקסט בגלילה. עכשיו: בטלפון כפתור עגול בפינה שנפתח בלחיצה (כמו וואטסאפ),
+  ובמחשב רחב — כרטיס בשוליים הריקים, מחוץ לעמודת התוכן.
+*/
+function EnrollNudge({ short }: { short: string }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      <Link
+        href="/enroll"
+        className="hidden min-[1320px]:flex fixed left-6 bottom-8 w-[220px] flex-col gap-1.5 p-4 rounded-2xl z-30"
+        style={{ background: "#fff", border: "1px solid rgba(2,62,138,0.16)", boxShadow: "0 6px 24px rgba(2,62,138,0.12)" }}
+      >
+        <span className="text-[14px] font-black" style={{ color: NAVY }}>🎓 נרשמת ל{short}?</span>
+        <span className="text-[12.5px]" style={{ color: "#5c574e", lineHeight: 1.5 }}>עדכן/י אותנו — ועבור/י לשלב האחרון</span>
+        <span className="text-[13px] font-bold" style={{ color: ORANGE }}>לשלב 6 ←</span>
+      </Link>
+      <div className="min-[1320px]:hidden fixed left-4 bottom-[88px] z-40 flex items-center gap-2">
+        {open && (
+          <Link
+            href="/enroll"
+            className="rounded-full px-4 py-3 text-[13px] font-bold"
+            style={{ background: NAVY, color: "#fff", boxShadow: "0 6px 20px rgba(2,62,138,0.35)" }}
+          >
+            נרשמת ל{short}? לשלב האחרון ←
+          </Link>
+        )}
+        <button
+          onClick={() => setOpen(!open)}
+          aria-label={open ? "לסגור" : "נרשמת ללימודים? לשלב האחרון"}
+          aria-expanded={open}
+          className="w-[52px] h-[52px] rounded-full text-[22px] flex items-center justify-center shrink-0"
+          style={{ background: open ? "#fff" : NAVY, color: open ? NAVY : "#fff", border: open ? `1.5px solid ${NAVY}` : "none", boxShadow: "0 6px 20px rgba(2,62,138,0.35)" }}
+        >
+          {open ? "✕" : "🎓"}
+        </button>
+      </div>
+    </>
   );
 }
 
@@ -715,7 +801,7 @@ function InstGate({ onCommit, initialMain = null, initialBackup = null, onCancel
 
 function PlanView({
   m3Done, anchor, open, done, openMonths, setOpenMonths, showDone, setShowDone,
-  onToggle, onOpen, onRemove, onSnooze, onMoney, onAdd, onIntro,
+  onToggle, onOpen, onRemove, onSnooze, onSetDate, onLink, onMoney, onAdd, onIntro,
 }: {
   m3Done: boolean;
   anchor: PlanTask | null;
@@ -726,26 +812,33 @@ function PlanView({
   showDone: boolean;
   setShowDone: (v: boolean) => void;
   onToggle: (id: string) => void;
-  onRemove: (id: string) => void;
+  onRemove: (id: string, reason?: "deleted" | "irrelevant") => void;
   onOpen: (id: string) => void;
   onSnooze: (id: string) => void;
+  onSetDate: (id: string, date: string | null) => void;
+  onLink: (t: PlanTask) => void;
   onMoney: () => void;
-  onAdd: (title: string, area: TaskArea) => void;
+  onAdd: (title: string, date: string | null) => void;
   onIntro: () => void;
 }) {
   const [adding, setAdding] = useState(false);
   const [draft, setDraft] = useState("");
+  const [draftDate, setDraftDate] = useState("");
+  const [showOverdue, setShowOverdue] = useState(false);
+  const [movingId, setMovingId] = useState<string | null>(null);
+  /* עבר המועד — קבוצה נפרדת שמחכה להחלטה (30.12), לא חלק מהחודשים */
+  const overdue = useMemo(() => open.filter(t => t.area !== "registration" && isOverdue(t)), [open]);
 
   /** קיבוץ לפי חודש, ולא לפי תחום — כדי שתחום בלי משימות החודש לא יופיע כשורה ריקה */
   const groups = useMemo(() => {
     /* ההרשמה תמיד למעלה: תנאי מקדים, לא "משימה בלי תאריך" (נתי 20.8) */
     const pinned = open.filter(t => t.area === "registration");
-    const rest = open.filter(t => t.area !== "registration");
-    const withDue = rest.filter(t => t.due);
-    const noDue = rest.filter(t => !t.due);
+    const rest = open.filter(t => t.area !== "registration" && !isOverdue(t));
+    const withDue = rest.filter(t => whenOf(t)).sort((a, b) => (whenOf(a)! < whenOf(b)! ? -1 : 1));
+    const noDue = rest.filter(t => !whenOf(t));
     const map = new Map<string, PlanTask[]>();
     for (const t of withDue) {
-      const k = monthKey(t.due!);
+      const k = monthKey(whenOf(t)!);
       map.set(k, [...(map.get(k) ?? []), t]);
     }
     const sorted = [...map.entries()].sort((a, b) => (a[0] < b[0] ? -1 : 1));
@@ -830,6 +923,59 @@ function PlanView({
         </div>
       )}
 
+      {/*
+        עבר המועד (נתי 30.12). שורה אחת מקופלת למעלה ולא קבוצה בתחתית: למטה איש לא מחליט עליהן,
+        והן נשארות סיגנל "דדליין שעבר" אצל הרכז/ת לנצח. כאן הן לא תופסות מקום — אבל מבקשות החלטה אחת.
+      */}
+      {overdue.length > 0 && (
+        <div className="mx-4 mt-4">
+          <button
+            onClick={() => setShowOverdue(!showOverdue)}
+            className="w-full p-3.5 rounded-2xl flex items-center justify-between gap-3 text-right"
+            style={{ background: "#fdf3f3", border: "1px solid #f0d5d5" }}
+          >
+            <span className="text-[14px] font-bold" style={{ color: "#9b2c2c" }}>
+              {overdue.length === 1 ? "משימה אחת שהמועד שלה עבר" : `${overdue.length} משימות שהמועד שלהן עבר`} — מה איתן?
+            </span>
+            <span className="text-[13px] font-bold shrink-0" style={{ color: "#9b2c2c" }}>{showOverdue ? "לסגור" : "לפתוח"}</span>
+          </button>
+          {showOverdue && (
+            <div className="flex flex-col gap-2.5 mt-2.5">
+              {overdue.map(t => (
+                <div key={t.id} className="p-3.5 rounded-[14px] flex flex-col gap-2" style={{ background: "#fff", border: "1px solid #f0d5d5" }}>
+                  <div className="text-[15px] font-bold" style={{ color: "#1c1a16" }}>{t.title}</div>
+                  <div className="text-[12.5px]" style={{ color: RED }}>
+                    {t.plannedAt && t.due && isoDay(t.plannedAt) !== isoDay(t.due)
+                      ? `תכננת ל-${fmtDay(t.plannedAt)}${isOfficial(t) ? ` · המועד הרשמי ${fmtDay(t.due)}` : ""}`
+                      : `המועד היה ${fmtDay(whenOf(t)!)}`}
+                  </div>
+                  {movingId === t.id ? (
+                    <label className="flex items-center gap-2 text-[13px]" style={{ color: "#5c574e" }}>
+                      תאריך חדש:
+                      <input
+                        type="date"
+                        min={ymd()}
+                        autoFocus
+                        onChange={e => { if (e.target.value) { onSetDate(t.id, e.target.value); setMovingId(null); } }}
+                        className="p-2 rounded-lg text-[14px]"
+                        style={{ border: "1px solid #d8d2c6" }}
+                      />
+                      <button onClick={() => setMovingId(null)} className="text-[12px]" style={{ color: "#a8a196" }}>ביטול</button>
+                    </label>
+                  ) : (
+                    <div className="flex flex-wrap gap-2">
+                      <button onClick={() => onToggle(t.id)} className="px-3 py-2 rounded-xl text-[13px] font-bold text-white" style={{ background: GREEN }}>סיימתי</button>
+                      <button onClick={() => onRemove(t.id, "irrelevant")} className="px-3 py-2 rounded-xl text-[13px] font-bold" style={{ background: "#f4f1ea", color: "#5c574e" }}>כבר לא רלוונטי</button>
+                      <button onClick={() => setMovingId(t.id)} className="px-3 py-2 rounded-xl text-[13px] font-bold" style={{ background: "rgba(2,62,138,0.07)", color: NAVY }}>להזיז</button>
+                    </div>
+                  )}
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
+
       <div className="px-5 pt-6 pb-2.5 text-[13px] font-bold" style={{ color: "#8a8377", letterSpacing: "0.04em" }}>
         כל התוכנית
       </div>
@@ -878,7 +1024,11 @@ function PlanView({
                   }}
                 >
                   {items.map(t => (
-                    <TaskRow key={t.id} task={t} compact={!isNow && !isNone} onToggle={onToggle} onOpen={onOpen} onRemove={onRemove} />
+                    <TaskRow
+                      key={t.id} task={t} compact={!isNow && !isNone}
+                      canDelete={t.id !== anchor?.id || t.area !== "registration"}
+                      onToggle={onToggle} onOpen={onOpen} onRemove={onRemove} onSetDate={onSetDate} onLink={onLink}
+                    />
                   ))}
                 </div>
               )}
@@ -934,11 +1084,22 @@ function PlanView({
               className="w-full p-3 rounded-xl text-[15px] outline-none"
               style={{ border: "1px solid #d8d2c6" }}
             />
+            <label className="flex items-center gap-2.5 text-[13.5px]" style={{ color: "#5c574e" }}>
+              עד מתי? <span style={{ color: "#a8a196" }}>(לא חובה)</span>
+              <input
+                type="date"
+                value={draftDate}
+                onChange={e => setDraftDate(e.target.value)}
+                className="flex-1 p-2.5 rounded-xl text-[14px]"
+                style={{ border: "1px solid #d8d2c6" }}
+              />
+            </label>
             <div className="flex gap-2.5">
               <button
                 onClick={() => {
-                  if (draft.trim()) onAdd(draft.trim(), "registration");
+                  if (draft.trim()) onAdd(draft.trim(), draftDate || null);
                   setDraft("");
+                  setDraftDate("");
                   setAdding(false);
                 }}
                 className="flex-1 py-3 rounded-xl text-[15px] font-bold text-white"
@@ -965,17 +1126,26 @@ function PlanView({
   );
 }
 
+/*
+  שורת משימה — אחת לכל החודשים (30.12). עד היום בחודשים הבאים לא הייתה תיבת סימון ולא מחיקה:
+  אבל דדליין אומר "עד", לא "בחודש הזה". "פרטים" פותח את כל מה שידוע: על המלגה, קישור, תאריך, מחיקה.
+*/
 function TaskRow({
-  task, compact, onToggle, onOpen, onRemove,
+  task, compact, canDelete, onToggle, onOpen, onRemove, onSetDate, onLink,
 }: {
   task: PlanTask;
   compact: boolean;
+  canDelete: boolean;
   onToggle: (id: string) => void;
   onOpen: (id: string) => void;
-  onRemove: (id: string) => void;
+  onRemove: (id: string, reason?: "deleted" | "irrelevant") => void;
+  onSetDate: (id: string, date: string | null) => void;
+  onLink: (t: PlanTask) => void;
 }) {
   const [expanded, setExpanded] = useState(false);
-  const urgent = task.due ? daysUntil(new Date(task.due)) <= 7 : false;
+  const when = whenOf(task);
+  const urgent = when ? daysUntil(new Date(when)) <= 7 : false;
+  const official = isOfficial(task);
 
   // פתיחה נספרת, סגירה לא — מה שמעניין הוא כמה פעמים חזר אליה
   const handleExpand = () => {
@@ -983,29 +1153,10 @@ function TaskRow({
     setExpanded(!expanded);
   };
 
-  if (compact)
-    return (
-      <button
-        onClick={handleExpand}
-        className="w-full p-3.5 rounded-[14px] text-right"
-        style={{ background: "#fff", border: `1px solid ${BORDER}` }}
-      >
-        <div className="flex items-center gap-2.5">
-          <span className="text-[15px] font-bold flex-1" style={{ color: "#1c1a16" }}>{task.title}</span>
-          <span className="px-2.5 py-[3px] rounded-full text-[11px] font-bold shrink-0" style={{ background: "#f4f1ea", color: "#7a746a" }}>
-            {AREA_LABEL[task.area]}
-          </span>
-        </div>
-        {expanded && task.note && (
-          <div className="text-[13px] mt-2" style={{ color: "#5c574e", lineHeight: 1.55 }}>{task.note}</div>
-        )}
-      </button>
-    );
-
   return (
     <div
       className="p-3.5 rounded-[14px] flex gap-3"
-      style={{ background: "#fff", border: `1px solid ${urgent ? "#f3d2d2" : BORDER}` }}
+      style={{ background: "#fff", border: `1px solid ${urgent && !compact ? "#f3d2d2" : BORDER}` }}
     >
       <button
         onClick={() => onToggle(task.id)}
@@ -1016,25 +1167,142 @@ function TaskRow({
         <span style={{ width: 22, height: 22, borderRadius: 7, border: "2px solid #d8d2c6", display: "block" }} />
       </button>
       <div className="flex-1 flex flex-col gap-1.5 min-w-0">
-        <div className="text-[16px] font-bold" style={{ color: "#1c1a16" }}>{task.title}</div>
-        {task.due && (
-          <div className="text-[13px] font-semibold" style={{ color: urgent ? RED : "#7a746a" }}>
-            {dueText(task.due)}
+        <button onClick={handleExpand} className="text-right text-[15.5px] font-bold" style={{ color: "#1c1a16" }}>
+          {task.title}
+        </button>
+        {(task.due || task.plannedAt) && (
+          <div className="text-[12.5px] font-semibold flex flex-wrap gap-x-2" style={{ color: urgent ? RED : "#7a746a" }}>
+            {official && task.due ? (
+              <>
+                <span>מועד רשמי · {dueText(task.due)}</span>
+                {task.plannedAt && <span style={{ color: NAVY }}>· אני עושה את זה: {fmtDay(task.plannedAt)}</span>}
+              </>
+            ) : (
+              <span>{dueText(when!)}</span>
+            )}
           </div>
         )}
-        {task.note && (
+        {!compact && task.note && (
           <div className="text-[13px]" style={{ color: "#5c574e", lineHeight: 1.55 }}>{task.note}</div>
         )}
-        {task.id.endsWith("-olim") && <OlimCheck onNo={() => onRemove(task.id)} />}
-        <div className="flex items-center gap-2 mt-0.5">
+        {task.id.endsWith("-olim") && <OlimCheck onNo={() => onRemove(task.id, "irrelevant")} />}
+        <div className="flex items-center gap-3 mt-0.5">
           <span className="px-2.5 py-[3px] rounded-full text-[11px] font-bold" style={{ background: "#f4f1ea", color: "#7a746a" }}>
             {AREA_LABEL[task.area]}
           </span>
-          <button onClick={() => onRemove(task.id)} className="text-[12px]" style={{ color: "#a8a196" }}>
-            למחוק
+          <button onClick={handleExpand} className="text-[12.5px] font-bold" style={{ color: NAVY }} aria-expanded={expanded}>
+            {expanded ? "פחות ▴" : "פרטים ▾"}
           </button>
         </div>
+        {expanded && (
+          <TaskDetails task={task} showNote={compact} canDelete={canDelete} onRemove={onRemove} onSetDate={onSetDate} onLink={onLink} />
+        )}
       </div>
+    </div>
+  );
+}
+
+function DetailLine({ label, children }: { label: string; children: React.ReactNode }) {
+  return (
+    <div className="text-[13px]" style={{ color: "#3f3b35", lineHeight: 1.6 }}>
+      <span className="font-black" style={{ color: "#8a8377" }}>{label}: </span>{children}
+    </div>
+  );
+}
+
+/* כל מה שידוע על המשימה (נתי 30.12) — על המלגה או על המוסד, קישור עם תאריך הבדיקה, תאריך ומחיקה */
+function TaskDetails({ task, showNote, canDelete, onRemove, onSetDate, onLink }: {
+  task: PlanTask;
+  showNote: boolean;
+  canDelete: boolean;
+  onRemove: (id: string, reason?: "deleted" | "irrelevant") => void;
+  onSetDate: (id: string, date: string | null) => void;
+  onLink: (t: PlanTask) => void;
+}) {
+  const f = fundingOf(task);
+  const inst = instOf(task);
+  const official = isOfficial(task);
+  const fr = f ? freshness(f.verified) : inst ? freshness(inst.verified) : null;
+  const notVerified = f?.status === "needs-check";
+  const dateVal = official ? (task.plannedAt ? isoDay(task.plannedAt) : "") : (task.due ? isoDay(task.due) : "");
+  const link = f?.link || inst?.link || "";
+  const short = inst?.name.split(" — ")[0];
+
+  return (
+    <div className="mt-1.5 p-3 rounded-xl flex flex-col gap-2" style={{ background: "#faf8f3", border: `1px solid ${BORDER}` }}>
+      {showNote && task.note && (
+        <div className="text-[13px]" style={{ color: "#5c574e", lineHeight: 1.6 }}>{task.note}</div>
+      )}
+
+      {f && (
+        <>
+          {f.what && <DetailLine label="מה זה">{f.what}</DetailLine>}
+          {f.who && <DetailLine label="למי">{f.who}</DetailLine>}
+          {(f.amount || f.amountNote) && (
+            <DetailLine label="סכום">
+              {f.amount ? `${f.amount.toLocaleString("he-IL")} ₪` : ""}{f.amount && f.amountNote ? " · " : ""}{f.amountNote ?? ""}
+            </DetailLine>
+          )}
+          {f.covers && f.covers.length > 0 && <DetailLine label="מה מכסה">{f.covers.join(" · ")}</DetailLine>}
+          {f.windowNote && <DetailLine label="מתי">{f.windowNote}</DetailLine>}
+          {f.annualHours ? <DetailLine label="התחייבות">{f.annualHours} שעות התנדבות בשנה</DetailLine> : null}
+          {f.docs.length > 0 && <DetailLine label="מה צריך להגיש">{f.docs.join(" · ")}</DetailLine>}
+          {f.catch && <DetailLine label="שימו לב">{f.catch}</DetailLine>}
+        </>
+      )}
+
+      {inst && (
+        <>
+          {inst.support && <DetailLine label="יחידת התמיכה">{inst.support}</DetailLine>}
+          <div className="text-[12.5px] px-2.5 py-2 rounded-lg" style={{ background: "rgba(251,133,0,0.08)", color: "#8a4d00", lineHeight: 1.6 }}>
+            בשיחה — לבקש את <b>יחידת התמיכה</b>, לא את מדור הרישום. מדור הרישום לא מכיר מסלולי קבלה חלופיים.
+          </div>
+        </>
+      )}
+
+      {link && (
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+          <a
+            href={link}
+            target="_blank"
+            rel="noopener noreferrer"
+            onClick={() => onLink(task)}
+            className="text-[13.5px] font-bold underline underline-offset-2"
+            style={{ color: NAVY }}
+          >
+            {f ? "לאתר המלגה ↗" : `לאתר ${short} ↗`}
+          </a>
+          {fr && <span className="text-[11.5px]" style={{ color: fr.color }}>{notVerified ? "⚠︎ לא אומת — לבדוק עם הרכז/ת" : `נבדק אצלנו · ${fr.label.replace("עודכן ", "")}`}</span>}
+        </div>
+      )}
+
+      {task.area !== "registration" && (
+        <label className="flex flex-wrap items-center gap-2 text-[13px]" style={{ color: "#5c574e" }}>
+          {official ? "מתי אני עושה את זה:" : "תאריך:"}
+          <input
+            type="date"
+            value={dateVal}
+            max={official && task.due ? isoDay(task.due) : undefined}
+            onChange={e => onSetDate(task.id, e.target.value || null)}
+            className="p-2 rounded-lg text-[14px]"
+            style={{ border: "1px solid #d8d2c6", background: "#fff" }}
+          />
+          {dateVal && (
+            <button onClick={() => onSetDate(task.id, null)} className="text-[12px]" style={{ color: "#a8a196" }}>להסיר</button>
+          )}
+          {official && task.due && (
+            <span className="w-full text-[11.5px]" style={{ color: "#8a8377" }}>המועד הרשמי — {fmtDay(task.due)}. הוא לא משתנה מכאן.</span>
+          )}
+        </label>
+      )}
+
+      {canDelete ? (
+        <button onClick={() => onRemove(task.id)} className="self-start text-[12.5px]" style={{ color: "#a8a196" }}>
+          למחוק את המשימה
+        </button>
+      ) : (
+        <span className="text-[11.5px]" style={{ color: "#a8a196" }}>משימת העוגן — אי אפשר למחוק אותה. אפשר להחליף מוסד למעלה.</span>
+      )}
     </div>
   );
 }
