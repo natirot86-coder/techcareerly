@@ -551,7 +551,8 @@ function EnrollNudge({ short }: { short: string }) {
           aria-label={open ? "לסגור" : "נרשמת ללימודים? לשלב האחרון"}
           aria-expanded={open}
           className="w-[52px] h-[52px] rounded-full text-[22px] flex items-center justify-center shrink-0"
-          style={{ background: open ? "#fff" : NAVY, color: open ? NAVY : "#fff", border: open ? `1.5px solid ${NAVY}` : "none", boxShadow: "0 6px 20px rgba(2,62,138,0.35)" }}
+          /* כתום עם טבעת לבנה: כחול נבלע על כרטיס העוגן הכחול (30.12) */
+          style={{ background: open ? "#fff" : ORANGE, color: open ? NAVY : "#fff", border: open ? `2px solid ${NAVY}` : "2.5px solid #fff", boxShadow: "0 6px 20px rgba(0,0,0,0.22)" }}
         >
           {open ? "✕" : "🎓"}
         </button>
